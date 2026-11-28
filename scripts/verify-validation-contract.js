@@ -21,7 +21,7 @@ const SCAN_EXTENSIONS = new Set(['.md', '.json', '.yaml', '.yml', '.js', '.merma
 const EXCLUSIONS = [
   /^docs\/specs\//,
   /^docs\/decisions\//,
-  /^docs\/product\/(?:roadmap|story-map)\.md$/,
+  /^docs\/product\/discovery\//,
 ];
 const LEGACY_EXCEPTIONS = [
   {

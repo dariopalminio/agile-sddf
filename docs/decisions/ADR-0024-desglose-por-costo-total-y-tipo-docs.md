@@ -3,7 +3,7 @@ type: adr
 id: ADR-0024
 slug: desglose-por-costo-total-y-tipo-docs
 title: "Desglose de épicas por costo total y tipo de historia docs"
-status: PROPOSED
+status: ACCEPTED
 date: 2026-11-28
 supersedes: null
 superseded-by: null

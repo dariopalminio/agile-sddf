@@ -6,7 +6,7 @@ status: DONE
 substatus: DONE
 parent: null
 created: 2026-10-13
-updated: 2026-10-13
+updated: 2026-11-28
 ---
 
 # Redirección de `PROJ-01-agile-sddf`
@@ -20,4 +20,4 @@ updated: 2026-10-13
 | `project.md` — requisitos funcionales y no funcionales (§2.1–2.2) | [[requirements-index]] |
 | `project-plan.md` | [[roadmap]] |
 | `story-map.md` | [[story-map]] |
-| `context-diagram.puml` | [`architecture/c4/context-diagram.puml`](../architecture/c4/context-diagram.puml) |
+| `context-diagram.puml` | [`architecture/diagrams/context-diagram.puml`](../../architecture/diagrams/context-diagram.puml) |

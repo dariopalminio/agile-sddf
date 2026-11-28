@@ -70,4 +70,4 @@ Si la decisión afecta a una sola historia, regístrala en la sección `## Decis
 | [ADR-0021](ADR-0021-guia-de-revision-review-md.md) | Guía de revisión por proyecto en REVIEW.md | ACCEPTED | 2026-11-10 |
 | [ADR-0022](ADR-0022-workflows-sin-estados-buffer.md) | Workflows de Story y Epic sin estados buffer | ACCEPTED | 2026-11-14 |
 | [ADR-0023](ADR-0023-separar-changes-de-specs.md) | Separar los cambios en curso de la especificación viva | ACCEPTED | 2026-11-17 |
-| [ADR-0024](ADR-0024-desglose-por-costo-total-y-tipo-docs.md) | Desglose de épicas por costo total y tipo de historia docs | PROPOSED | 2026-11-28 |
+| [ADR-0024](ADR-0024-desglose-por-costo-total-y-tipo-docs.md) | Desglose de épicas por costo total y tipo de historia docs | ACCEPTED | 2026-11-28 |

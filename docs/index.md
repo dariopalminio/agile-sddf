@@ -5,7 +5,7 @@ title: "Índice de documentación"
 status: IN-PROGRESS
 substatus: IN-PROGRESS
 parent: null
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # 📚 Índice de documentación
@@ -58,13 +58,13 @@ Tres capas con jerarquía explícita: la **constitución** es el documento supre
 
 ### Producto (product/)
 
-- [[PROJ-01-agile-sddf]] — [PROJ-01-agile-sddf.md](product/PROJ-01-agile-sddf.md) — Redirección de PROJ-01-agile-sddf
 - [[product-index]] — [README.md](product/README.md) — Producto
+- [[PROJ-01-agile-sddf]] — [PROJ-01-agile-sddf.md](product/discovery/PROJ-01-agile-sddf.md) — Redirección de PROJ-01-agile-sddf
+- [[roadmap]] — [roadmap.md](product/discovery/roadmap.md) — Roadmap del producto (MVP)
+- [[stakeholders]] — [stakeholders.md](product/discovery/stakeholders.md) — Stakeholders
+- [[story-map]] — [story-map.md](product/discovery/story-map.md) — Story Map — Agile SDDF (Spec-Driven Development Framework)
 - [[objectives]] — [objectives.md](product/objectives.md) — Objetivos
 - [[person-users]] — [person-users.md](product/person-users.md) — Persona de usuario
-- [[roadmap]] — [roadmap.md](product/roadmap.md) — Roadmap del producto
-- [[stakeholders]] — [stakeholders.md](product/stakeholders.md) — Stakeholders
-- [[story-map]] — [story-map.md](product/story-map.md) — Story Map — Agile SDDF (Spec-Driven Development Framework)
 - [[vision]] — [vision.md](product/vision.md) — Visión del producto
 
 ### Requisitos (requirements/)
