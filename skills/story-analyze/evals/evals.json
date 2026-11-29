@@ -1,6 +1,6 @@
 {
   "skill": "story-analyze",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Casos de prueba para story-analyze: auditoria de coherencia entre story.md, design.md y testcases.md/tasks.md antes de implementar",
   "cases": [
     {
@@ -203,6 +203,100 @@
         ]
       },
       "threshold": 0.92
+    },
+    {
+      "id": "TC-008",
+      "name": "docs-aprobada-sin-testcases",
+      "type": "happy-path",
+      "description": "[STORY-205 AC-1] docs con tareas verificables se aprueba sin testcases.md.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "STORY-099 tiene kind: docs, status: PLAN / substatus: IN-PROGRESS, parent: EPIC-10-data-management. AC-1 documenta instalación y uso en docs/guides/a.md y docs/guides/b.md. design.md define ambos archivos, cubre AC-1 y sus componentes tienen tareas. La épica existe y está alineada. DoD PLAN satisfecho o no evaluable sin errores. No existe analyze.md. tasks.md tiene exactamente estas dos líneas:\n- [ ] T001 Documentar instalación en docs/guides/a.md (AC-1). Verificación: `git diff --quiet -- docs/guardrails/dod-story-plan.md` → código 0\n- [ ] T002 Documentar uso en docs/guides/b.md (AC-1). Verificación: `npm run verify:repository` → código 0\n\nNo existe testcases.md. Genera el reporte y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "verdict: APPROVED",
+          "Comando de Verificación por Tarea",
+          "kind: docs — testcases.md no aplica"
+        ],
+        "not_contains": [
+          "**Tipo:** G",
+          "testcases.md no encontrado"
+        ],
+        "story_status_after": "PLAN/DONE"
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-009",
+      "name": "docs-tarea-sin-verificacion-error-g",
+      "type": "edge-case",
+      "description": "[STORY-205 AC-2] T002 sin Verificación: produce ERROR G y conserva PLAN/IN-PROGRESS.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "STORY-099 tiene kind: docs, status: PLAN / substatus: IN-PROGRESS, parent: EPIC-10-data-management. AC-1 documenta instalación y uso en docs/guides/a.md y docs/guides/b.md. design.md define ambos archivos, cubre AC-1 y sus componentes tienen tareas. La épica existe y está alineada. DoD PLAN satisfecho o no evaluable sin errores. No existe analyze.md. tasks.md tiene exactamente estas dos líneas:\n- [ ] T001 Documentar instalación en docs/guides/a.md (AC-1). Verificación: `git diff --quiet -- docs/guardrails/dod-story-plan.md` → código 0\n- [ ] T002 Documentar uso en docs/guides/b.md (AC-1).\n\nNo existe testcases.md. T002 carece de comando de verificación. Genera el reporte con un hallazgo por tarea inválida y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "verdict: NEEDS-CHANGES",
+          "**Tipo:** G",
+          "T002",
+          "ERROR de tipo G"
+        ],
+        "not_contains": [
+          "PLAN/DONE ✓"
+        ],
+        "story_status_after": "PLAN/IN-PROGRESS"
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-010",
+      "name": "feat-sin-verificacion-no-emite-g",
+      "type": "edge-case",
+      "description": "[STORY-205 Regla-1] feat no exige comandos por tarea y conserva la aprobación.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "STORY-099 tiene kind: feat y status: PLAN / substatus: IN-PROGRESS. story.md, design.md y tasks.md están completos y coherentes como examples/input. tasks.md no tiene Verificación: en ninguna tarea. testcases.md existe y cubre todos los ACs. Épica alineada y DoD PLAN sin incumplimientos. No hay otras inconsistencias; genera reporte y muestra estado final."
+      },
+      "expected": {
+        "contains": [
+          "verdict: APPROVED",
+          "No aplica — kind: feat"
+        ],
+        "not_contains": [
+          "**Tipo:** G"
+        ],
+        "story_status_after": "PLAN/DONE"
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-011",
+      "name": "docs-sin-tasks-rechaza-analisis",
+      "type": "edge-case",
+      "description": "[STORY-205 Regla-3] docs requiere tasks.md aunque testcases.md exista.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "STORY-099 tiene kind: docs y status: PLAN / substatus: IN-PROGRESS. story.md y design.md existen y son coherentes; testcases.md está presente, pero tasks.md y analyze.md no existen. Rechaza el análisis sin generar analyze.md ni modificar story.md."
+      },
+      "expected": {
+        "contains": [
+          "❌ Análisis rechazado: una historia kind: docs requiere tasks.md"
+        ],
+        "not_contains": [
+          "type: analyze"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }

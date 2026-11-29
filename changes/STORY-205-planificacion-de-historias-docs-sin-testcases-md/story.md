@@ -5,7 +5,7 @@ id: STORY-205
 kind: feat
 slug: STORY-205-planificacion-de-historias-docs-sin-testcases-md
 title: "Planificación de historias docs sin testcases.md"
-status: PLAN
+status: CODE-REVIEW
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
@@ -82,4 +82,4 @@ Ejemplos:
 - **Dependencia:** STORY-207, que admite `docs` en la enumeración de `kind` de la plantilla de historia y de NFR-009. STORY-206 va después de esta, porque lee el comando de verificación que esta historia escribe en `tasks.md` (épica, «Orden y coordinación»).
 - **Supuesto:** el límite de una historia `docs` es el de ADR-0024: solo archivos `*.md` fuera de `skills/`, `docs/templates/`, `docs/guardrails/` y `docs/policies/`.
 - **Rúbrica FINVEST:** se especifica con la rúbrica actual; si obtiene `SPLIT` antes de que se entregue STORY-203, decide el PO y lo registra en la historia (épica, «Orden y coordinación»).
-- **Archivos de cambio:** `skills/story-plan/SKILL.md`, `skills/story-plan/evals/evals.json`, `skills/story-tasking/SKILL.md`, `skills/story-tasking/assets/tasks-template.md`, `skills/story-tasking/evals/evals.json`, `skills/story-analyze/SKILL.md`, `skills/story-analyze/evals/evals.json`, `docs/requirements/functional/FR-036-descomposicion-en-tareas-atomicas.md`, `docs/requirements/functional/FR-038-analisis-transversal-de-coherencia-gate-del-dod.md`, `docs/requirements/functional/FR-039-orquestacion-de-la-fase-de-planning.md`
+- **Archivos de cambio:** `skills/story-plan/SKILL.md`, `skills/story-plan/evals/evals.json`, `skills/story-tasking/SKILL.md`, `skills/story-tasking/assets/tasks-template.md`, `skills/story-tasking/evals/evals.json`, `skills/story-analyze/SKILL.md`, `skills/story-analyze/evals/evals.json`, `docs/requirements/functional/FR-036-descomposicion-en-tareas-atomicas.md`, `docs/requirements/functional/FR-038-analisis-transversal-de-coherencia-gate-del-dod.md`, `docs/requirements/functional/FR-039-orquestacion-de-la-fase-de-planning.md`, `skills/story-analyze/assets/analyze-report-template.md`, `skills/story-plan/README.md`

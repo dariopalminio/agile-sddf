@@ -6,7 +6,7 @@ slug: FR-038-analisis-transversal-de-coherencia-gate-del-dod
 title: "Análisis transversal de coherencia (gate del DoD PLAN)"
 status: active
 created: 2026-10-10
-updated: 2026-10-18
+updated: 2026-11-29
 related: []
 ---
 
@@ -25,9 +25,14 @@ el sistema SHALL promover la historia al siguiente estado habilitado del flujo.
 Los nombres canónicos de artefactos, campos, valores de estado y formato del informe 
 se especifican en el Contrato de Artefactos de Planificación.
 
+Para una historia `kind: docs`, el sistema SHALL aprobar la planificación sin `testcases.md` cuando
+no existan errores bloqueantes, SHALL exigir `tasks.md` y SHALL registrar como hallazgo de severidad
+error cada tarea sin comando de verificación. Cada hallazgo SHALL identificar la tarea y su línea;
+un rechazo SHALL conservar el estado de la historia.
+
 ## Atributos
 
 - **Prioridad**: Alta
 - **Usuario**: US-004
-- **Fuente**: `story-analyze` · STORY-059, STORY-068 · EPIC-12, EPIC-13
+- **Fuente**: `story-analyze` · STORY-059, STORY-068 · EPIC-12, EPIC-13 · STORY-205 · EPIC-031
 - **Categoría de origen**: 2.1.6 Planificación de historia (nivel L1 · fase PLAN)

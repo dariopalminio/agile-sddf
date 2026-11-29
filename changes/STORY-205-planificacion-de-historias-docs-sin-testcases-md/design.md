@@ -434,3 +434,5 @@ Ninguna. Las combinaciones de flags (D-2), la gramática (D-3) y la falta de `ta
 - **Documento afectado**: story.md
 - **Acción requerida**: añadir ambas rutas a `Archivos de cambio` (autoría manual). La superficie pasa a 12 archivos,
   3 `SKILL.md`: no supera el umbral de ADR-0024.
+- **Confirmación del PO (2026-11-29)**: «Aprobar CR-001 y editar ambos archivos». Se añadieron ambas rutas a
+  `story.md` y se aplicaron D-7 y D-10.

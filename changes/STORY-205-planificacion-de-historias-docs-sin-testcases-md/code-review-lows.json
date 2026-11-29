@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "generated": "2026-11-29",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-tasking/evals/evals.json:137-149",
+      "description": "TC-006 comprueba la presencia global de Verificación:, → código 0 y del gate, pero no que cada tarea termine con su comando y esperado, como exige AC-1. Un resultado con T001 sin sufijo y una única tarea del gate satisface todas estas aserciones; el contexto pide el comportamiento, pero no lo verifica.",
+      "hash": "e5c1e4d05db39249"
+    }
+  ]
+}

@@ -22,6 +22,8 @@ Orquesta el flujo completo de planning de una historia SDD ejecutando los sub-sk
 
 **Modo default (sin flags):** `story-design → story-tasking → story-testcases → story-analyze`
 
+Con `kind: docs`, el modo `docs` ejecuta diseño, tareas con comando de verificación y análisis, sin generar `testcases.md` (ADR-0024).
+
 **Qué hace este skill:**
 - Invoca los sub-skills en secuencia según el modo activo
 - Implementa fail-fast: un fallo en story-design, story-tasking o story-testcases detiene la cadena
@@ -43,7 +45,7 @@ story-plan   → Entry point: orquesta design → tasking → testcases → anal
      ↓
   story-design    → design.md
   story-tasking   → tasks.md            (omitido con --only-testcases)
-  story-testcases → testcases.md        (omitido con --only-tasks)
+  story-testcases → testcases.md        (omitido con --only-tasks o con kind: docs)
   story-analyze   → analyze.md + story.md → PLAN/DONE con verdict APPROVED
      ↓
 [story.md: PLAN/DONE]   → listo para story-implement o story-implement-tasks
@@ -62,7 +64,7 @@ analyze.md    → Check: coherencia entre los tres artefactos
 | Inicio del pipeline (siempre, sin condición) | `PLAN` | `IN-PROGRESS` |
 | `story-analyze` emite verdict APPROVED | `PLAN` | `DONE` (gestionado por `story-analyze`) |
 
-La transición `PLAN/IN-PROGRESS` se aplica **incondicionalmente** al iniciar, independientemente del estado previo de la historia. Esto permite re-ejecutar el pipeline sobre historias en cualquier estado.
+La transición `PLAN/IN-PROGRESS` se aplica **incondicionalmente** tras validar flags y resolver `kind`, independientemente del estado previo. Un rechazo previo a 1f no cambia el estado.
 
 ---
 
@@ -121,6 +123,7 @@ Se carga **solo** ese archivo: sus criterios son todas sus líneas `- [ ]`. `sto
 | Modo | Flags | Pipeline | Pasos |
 |---|---|---|---|
 | Default | *(ninguno)* | design → tasking → testcases → analyze | 4 |
+| Docs | *(ninguno)*, con kind: docs | design → tasking → analyze | 3 |
 | Solo tareas | `--only-tasks` | design → tasking → analyze | 3 |
 | Solo testcases | `--only-testcases` | design → testcases → analyze | 3 |
 
@@ -135,6 +138,7 @@ En cualquier modo, `--skip-analyze` elimina el paso `story-analyze` del pipeline
 - El estado `PLAN/IN-PROGRESS` se aplica incondicionalmente al iniciar, sin importar el estado previo
 - La idempotencia de cada artefacto es responsabilidad del sub-skill correspondiente
 - `--only-tasks` y `--only-testcases` son mutuamente excluyentes
+- La vía ligera se activa solo con `kind: docs`; cualquier otro valor conserva el recorrido y los flags actuales, aunque solo cambie Markdown.
 - NO modifique ningún archivo existente en el código fuente (estamos en etapa de plan de especificación, no de implementación)
 - NO genere código; estas orquestando el flujo de planificación, no implementando los artefactos técnicos
 
@@ -170,6 +174,8 @@ Detener inmediatamente. No invocar ningún sub-skill.
 - `--only-testcases` activo → modo = "only-testcases", total_pasos = 3 (o 2 con `--skip-analyze`)
 - ninguno activo → modo = "default", total_pasos = 4 (o 3 con `--skip-analyze`)
 
+El modo `docs` se resuelve en 1e tras leer `kind`: tiene 3 pasos (2 con `--skip-analyze`).
+
 #### 1c. Resolución del story_id
 
 Si no se proporcionó ningún argumento, preguntar:
@@ -184,13 +190,47 @@ Proporciona el ID (ej. STORY-057) o la ruta completa al directorio.
 2. Glob `changes/{story_id}-*/` — primera coincidencia cuyo nombre comienza con el ID
 3. Si no se encuentra: notificar y detener (ver sección Manejo de errores)
 
-#### 1e. Actualizar frontmatter a PLAN/IN-PROGRESS
+#### 1e. Leer kind y resolver la vía
+
+Leer el campo `kind` del frontmatter de `story.md` y registrar `$STORY_KIND`.
+Solo el valor literal `docs` (minúsculas, sin espacios) activa la vía ligera. Ausente, vacío
+o cualquier otro valor conserva el modo resuelto por los flags; no inferir el tipo por rutas ni por el diff.
+
+| `kind` | Flags | Modo | Pipeline | Pasos |
+|---|---|---|---|---|
+| `docs` | ninguno o `--only-tasks` | `docs` | design → tasking → analyze | 3 (2 con `--skip-analyze`) |
+| `docs` | `--only-testcases` | — | Rechazo antes de escribir el estado o invocar sub-skills | — |
+| otro o ausente | los de 1b | default / only-tasks / only-testcases | los de 1b | los de 1b |
+
+Con `kind: docs` y `--only-testcases`, emitir y detener sin escribir ningún archivo:
+```text
+❌ --only-testcases no aplica a una historia kind: docs: la vía ligera no genera testcases.md (ADR-0024).
+   Ejecuta /story-plan <story_id> sin flags.
+```
+
+Si `testcases.md` ya existe con `kind: docs`, emitir y continuar sin modificarlo:
+```text
+⚠️ testcases.md ya existe en una historia kind: docs: la vía ligera no lo usa ni lo borra (ADR-0024)
+```
+
+#### 1f. Actualizar frontmatter a PLAN/IN-PROGRESS
 
 Actualizar el frontmatter de `story.md` estableciendo `status: PLAN` / `substatus: IN-PROGRESS`.
 
 Esta actualización es **incondicional**. Si los campos `status`/`substatus` no existen, agregarlos.
 
 Mostrar confirmación de inicio con el pipeline según el modo:
+
+**Modo kind: docs:**
+```text
+🚀 Iniciando pipeline de planning para: <story_id>  [kind: docs]
+   Directorio: <ruta_directorio>
+   Estado: PLAN/IN-PROGRESS
+   Pasos: story-design → story-tasking → story-analyze
+   ℹ️ Vía ligera (ADR-0024): sin testcases.md; cada tarea declara su comando de verificación
+```
+
+La etiqueta sigue siendo `[kind: docs]` aunque se haya pasado `--only-tasks`.
 
 **Modo default:**
 ```
@@ -244,7 +284,7 @@ Invocar el skill `story-design` en modo Agent:
 
 ### Paso 3 — Invocar `story-tasking` (modo Agent)
 
-**Aplica a: modo default y modo --only-tasks**
+**Aplica a: modo default, modo --only-tasks y modo docs**
 **Omitir si: modo --only-testcases**
 
 Mostrar: `[2/<total_pasos>] → story-tasking...`
@@ -268,7 +308,7 @@ Invocar el skill `story-tasking` en modo Agent:
 ### Paso 4 — Invocar `story-testcases` (modo Agent)
 
 **Aplica a: modo default y modo --only-testcases**
-**Omitir si: modo --only-tasks**
+**Omitir si: modo --only-tasks o modo docs**
 
 En modo default el indicador es `[3/4]`; en modo `--only-testcases` es `[2/3]`.
 
@@ -299,7 +339,7 @@ Si se especificó `--skip-analyze`, saltar este paso y registrar estado: `—` (
 
 El indicador de paso varía según el modo:
 - Modo default: `[4/4]`
-- Modo `--only-tasks` o `--only-testcases`: `[3/3]`
+- Modo `--only-tasks`, `--only-testcases` o `docs`: `[3/3]`
 
 Mostrar: `[<paso_actual>/<total_pasos>] → story-analyze...`
 
@@ -331,6 +371,15 @@ Por ejemplo, `⚠️ story.md estaba en PLAN/DONE sin verdict APPROVED — resta
 Mostrar la tabla de estado acumulada según el modo activo:
 
 Con `--skip-analyze`, omitir la fila del gate de coherencia de cualquiera de las tablas siguientes y ajustar el total de pasos al número efectivamente ejecutado.
+
+**Modo kind: docs:**
+```text
+Planning: <story_id> — <título>  [kind: docs]
+Paso            │ Estado │ Artefacto
+story-design    │   ✓    │ design.md
+story-tasking   │   ✓    │ tasks.md
+story-analyze   │   ✓    │ analyze.md
+```
 
 **Modo default:**
 ```
@@ -423,6 +472,7 @@ Nota: al re-ejecutar, cada sub-skill preguntará si deseas sobreescribir los art
 | Condición | Mensaje | Acción |
 |---|---|---|
 | `--only-tasks` y `--only-testcases` simultáneos | `❌ Flags mutuamente excluyentes` | Detener inmediatamente antes de cualquier sub-skill |
+| `kind: docs` con `--only-testcases` | `❌ --only-testcases no aplica a una historia kind: docs` | Detener en 1e antes de escribir estado o invocar sub-skills |
 | Historia no encontrada | `❌ No se encontró la historia {story_id} en changes/` | Detener. Sugerir `/epic-generate-stories` |
 | `story.md` ausente | `❌ No se encontró story.md en: <ruta>` | Detener sin invocar sub-skills. Sugerir `/epic-generate-stories` |
 | Fallo en `story-design` | `[1/<N>] ✗ story-design — FALLO` | Registrar todos los pasos restantes como `—`. Ir a resumen |
@@ -437,7 +487,7 @@ Nota: al re-ejecutar, cada sub-skill preguntará si deseas sobreescribir los art
 
 - `{directorio_historia}/design.md` — diseño técnico de la historia (generado por `story-design`)
 - `{directorio_historia}/tasks.md` — plan de tareas de implementación (generado por `story-tasking`; omitido con `--only-testcases`)
-- `{directorio_historia}/testcases.md` — casos de prueba tipificados y trazables (generado por `story-testcases`; omitido con `--only-tasks`)
+- `{directorio_historia}/testcases.md` — casos de prueba tipificados y trazables (generado por `story-testcases`; omitido con `--only-tasks` o con kind: docs)
 - `{directorio_historia}/analyze.md` — reporte de coherencia entre artefactos (generado por `story-analyze`, omitido con `--skip-analyze`)
 - Estado del workitem actualizado en `story.md`:
   - `PLAN / DONE` solo con `verdict: APPROVED` de `analyze.md` (lo escribe `story-analyze`)
