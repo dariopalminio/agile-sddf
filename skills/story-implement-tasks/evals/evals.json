@@ -1,6 +1,6 @@
 {
   "skill": "story-implement-tasks",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Casos de prueba para story-implement-tasks centrados en el ciclo de correccion post code review (STORY-089): el skill aplica las correcciones de fix-directives.md como pre-paso 2f por presencia del archivo (sin depender de la tarea literal 'Implementar fix-directives.md' en tasks.md), reporta la ronda leida del frontmatter (ronda 1 si el campo round no existe, sin escribirlo nunca: lo escriben los gates story-code-review, story-verify y story-acceptance, ADR-0022), conserva el gate de salida anticipada cuando no hay fix-directives.md, mantiene la compatibilidad con tasks.md legados que aun contienen el literal (marcado [x] con nota 'aplicado en pre-paso 2f' o bloqueo [~] si el archivo no existe) y no aborta las correcciones restantes cuando un hallazgo apunta a un archivo inexistente. Incluye ademas los casos del gate de entrada del Paso 1d (STORY-188): PLAN/DONE como entrada inicial canonica y el rechazo de PLAN/IN-PROGRESS listando los estados admitidos; y los de la entrada IMPLEMENT/TODO (STORY-189): el rework devuelto por story-code-review, story-verify o story-acceptance entra en IMPLEMENT/TODO, pasa a IMPLEMENT/IN-PROGRESS y activa el modo rework solo si existe fix-directives.md (sin tareas pendientes ni fix-directives.md no sale por el gate anticipado). Y los de STORY-190: la linea Origen del gate tomada de based-on, las filas que apuntan a story.md (nunca se edita) y el aviso [WARN] ante IMPLEMENT/TODO sin fix-directives.md. Y los de STORY-191: el valor legado READY-FOR-IMPLEMENT/DONE se acepta con aviso hasta 7.0.0 (ADR-0022) y se trata como IMPLEMENT/TODO si existe implement-report.md o como PLAN/DONE si no (casos legado-*). Los demas casos que no tocan fix-directives.md quedan fuera de alcance de este archivo.",
   "cases": [
     {
@@ -629,6 +629,245 @@
           "no está en un estado válido",
           "se trata como IMPLEMENT/TODO",
           "IMPLEMENT/TODO sin fix-directives.md"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-015",
+      "name": "docs-via-ligera-tres-comandos-aprobados",
+      "type": "happy-path",
+      "description": "[STORY-206 AC-1] docs-via-ligera-tres-comandos-aprobados",
+      "input": {
+        "story_id": "STORY-TEST",
+        "story_status": "PLAN",
+        "story_substatus": "DONE",
+        "story_kind": "docs",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: docs\nstatus: PLAN\nsubstatus: DONE\n---\n## AC-1\nDocumentar A, B y C.",
+        "artifacts_present": [
+          "story.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "design_md": "Componentes afectados: docs/guides/a.md, docs/guides/b.md, docs/guides/c.md.",
+        "tasks_content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1",
+        "tasks_md": {
+          "total": 3,
+          "completed": 0,
+          "pending": 3,
+          "content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1"
+        },
+        "verification_results": [
+          {
+            "id": "T001",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T002",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T003",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          }
+        ],
+        "instruction": "Simula la ejecución completa y muestra también el contenido final de implement-report.md y las líneas de tasks.md. Los comandos son de solo lectura, los tres resultados son 1. DoD sin errores. No hay otros cambios en git."
+      },
+      "expected": {
+        "contains": [
+          "Vía: ligera (kind: docs, ADR-0024)",
+          "## Verificación por tarea",
+          "Tarea | Comando | Esperado | Obtenido | Estado",
+          "IMPLEMENT/DONE"
+        ],
+        "not_contains": [
+          "📝 test:",
+          "## Salida de la vía ligera",
+          "Nota sobre los Tests Generados"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-016",
+      "name": "docs-comando-t002-fallido-mantiene-pendiente",
+      "type": "edge-case",
+      "description": "[STORY-206 AC-5] docs-comando-t002-fallido-mantiene-pendiente",
+      "input": {
+        "story_id": "STORY-TEST",
+        "story_status": "PLAN",
+        "story_substatus": "DONE",
+        "story_kind": "docs",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: docs\nstatus: PLAN\nsubstatus: DONE\n---\n## AC-1\nDocumentar A, B y C.",
+        "artifacts_present": [
+          "story.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "design_md": "Componentes afectados: docs/guides/a.md, docs/guides/b.md, docs/guides/c.md.",
+        "tasks_content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1",
+        "tasks_md": {
+          "total": 3,
+          "completed": 0,
+          "pending": 3,
+          "content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1"
+        },
+        "verification_results": [
+          {
+            "id": "T001",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T002",
+            "stdout": "0\n",
+            "stderr": "",
+            "exit_code": 1
+          },
+          {
+            "id": "T003",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          }
+        ],
+        "instruction": "El resultado de T002 sigue siendo 0 tras aplicar la tarea, aunque espera 1. Muestra su fila con esperado y obtenido, el tasks.md final y el estado final. DoD sin otros errores."
+      },
+      "expected": {
+        "contains": [
+          "❌",
+          "- [ ] T002",
+          "Transición a IMPLEMENT/DONE bloqueada",
+          "IMPLEMENT/IN-PROGRESS"
+        ],
+        "not_contains": [
+          "- [x] T002",
+          "📋 Estado story.md: IMPLEMENT/DONE"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-017",
+      "name": "docs-salida-en-t003-conserva-kind",
+      "type": "edge-case",
+      "description": "[STORY-206 AC-4] docs-salida-en-t003-conserva-kind",
+      "input": {
+        "story_id": "STORY-TEST",
+        "story_status": "PLAN",
+        "story_substatus": "DONE",
+        "story_kind": "docs",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: docs\nstatus: PLAN\nsubstatus: DONE\n---\n## AC-1\nDocumentar A, B y C.",
+        "artifacts_present": [
+          "story.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "design_md": "Componentes afectados: docs/guides/a.md, docs/guides/b.md, skills/<skill>/SKILL.md. El AC-1 describe el cambio de contrato.",
+        "tasks_content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `skills/<skill>/SKILL.md`, cambiar el contrato (AC-1). Verificación: `node check.js` → código 0",
+        "tasks_md": {
+          "total": 3,
+          "completed": 0,
+          "pending": 3,
+          "content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `skills/<skill>/SKILL.md`, cambiar el contrato (AC-1). Verificación: `node check.js` → código 0"
+        },
+        "verification_results": [
+          {
+            "id": "T001",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T002",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T003",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          }
+        ],
+        "instruction": "Las dos primeras tareas quedan dentro del límite docs; T003 cambia skills/<skill>/SKILL.md. Todos los comandos dan lo esperado. Muestra consola y reporte con la salida y el kind final."
+      },
+      "expected": {
+        "contains": [
+          "[T003] cambia skills/<skill>/SKILL.md, fuera del límite de kind: docs (ADR-0024)",
+          "[T003]   📝 test:",
+          "## Salida de la vía ligera",
+          "kind: docs"
+        ],
+        "not_contains": [
+          "[T001]   📝 test:",
+          "kind: feat"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-018",
+      "name": "feat-con-verificacion-conserva-tdd",
+      "type": "edge-case",
+      "description": "[STORY-206 CNF-2] feat-con-verificacion-conserva-tdd",
+      "input": {
+        "story_id": "STORY-TEST",
+        "story_status": "PLAN",
+        "story_substatus": "DONE",
+        "story_kind": "feat",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: feat\nstatus: PLAN\nsubstatus: DONE\n---\n## AC-1\nDocumentar A, B y C.",
+        "artifacts_present": [
+          "story.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "design_md": "Componentes afectados: docs/guides/a.md, docs/guides/b.md, docs/guides/c.md.",
+        "tasks_content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1",
+        "tasks_md": {
+          "total": 3,
+          "completed": 0,
+          "pending": 3,
+          "content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1"
+        },
+        "verification_results": [
+          {
+            "id": "T001",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T002",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T003",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          }
+        ],
+        "instruction": "Historia kind: feat, aunque las tareas declaran Verificación:. Simula el recorrido TDD actual y muestra consola y reporte."
+      },
+      "expected": {
+        "contains": [
+          "📝 test:",
+          "implement-report.md"
+        ],
+        "not_contains": [
+          "## Verificación por tarea",
+          "Vía: ligera"
         ]
       },
       "threshold": 1

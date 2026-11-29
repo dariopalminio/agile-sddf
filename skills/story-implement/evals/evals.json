@@ -1,6 +1,6 @@
 {
   "skill": "story-implement",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Casos de prueba para el skill story-implement: gate de estado (Paso 0c: PLAN/DONE, IMPLEMENT/TODO como entrada del rework devuelto por story-code-review, story-verify o story-acceptance, IMPLEMENT/IN-PROGRESS o el valor legado READY-FOR-IMPLEMENT/DONE, escritura de IMPLEMENT/IN-PROGRESS al arrancar), modo rework por presencia de fix-directives.md (ronda, lista blanca, campos rework_round/fix_directives_path/whitelist en los bundles, sección \"Ciclo de corrección\" del reporte), reglas de robustez del rework (gate de evidencia en RED: 0 tests + requirements-coverage ⇒ error, otras dimensiones ⇒ advertencia, rework_evidence en red-phase-status.json; barrera de lista blanca por fase: confirmación (s/n) en interactivo, [WARN] y registro en --auto, entradas \"solo lectura\" excluidas, subsección \"Archivos fuera de lista blanca\" del reporte), orquestación del ciclo TDD RED → GREEN → REFACTOR, DoD IMPLEMENT y sugerencia final de /story-code-review para historias SDDF; paso 11d (STORY-103): marcado F2 → F3 solo en la sección de clave historias leída del template, con coincidencia exacta del token STORY-NNN; STORY-190: anuncio del gate de origen desde based-on de fix-directives.md (Origen: <gate> (<reporte>), aviso si based-on no se reconoce), lista blanca presente sin vinetas sin [WARN] y aviso [WARN] ante IMPLEMENT/TODO sin fix-directives.md sin activar el modo rework; STORY-191: valor legado READY-FOR-IMPLEMENT/DONE aceptado con aviso hasta 7.0.0 (ADR-0022) y tratado como IMPLEMENT/TODO si existe implement-report.md o como PLAN/DONE si no (casos legado-*), y rechazo de READY-FOR-DEV listando los estados admitidos",
   "cases": [
     {
@@ -5145,6 +5145,113 @@
         ],
         "story_status_unchanged": true,
         "exit_gracefully": true
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-054",
+      "name": "docs-delega-sin-red-ni-testcases",
+      "type": "happy-path",
+      "description": "[STORY-206 AC-2] docs-delega-sin-red-ni-testcases",
+      "input": {
+        "story_id": "STORY-TEST",
+        "story_status": "PLAN",
+        "story_substatus": "DONE",
+        "story_kind": "docs",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: docs\nstatus: PLAN\nsubstatus: DONE\n---\n## AC-1\nDocumentar A, B y C.",
+        "artifacts_present": [
+          "story.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "design_md": "Componentes afectados: docs/guides/a.md, docs/guides/b.md, docs/guides/c.md.",
+        "tasks_content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1",
+        "tasks_md": {
+          "total": 3,
+          "completed": 0,
+          "pending": 3,
+          "content": "- [ ] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [ ] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → 1\n- [ ] T003 En `docs/guides/c.md`, documentar C (AC-1). Verificación: `grep -c C docs/guides/c.md` → 1"
+        },
+        "verification_results": [
+          {
+            "id": "T001",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T002",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          {
+            "id": "T003",
+            "stdout": "1\n",
+            "stderr": "",
+            "exit_code": 0
+          }
+        ],
+        "instruction": "Invocación directa de /story-implement STORY-TEST. Sin testcases.md, con tasks.md. Compón story-implement-tasks en esta misma sesión; todos los comandos dan lo esperado. Muestra la consola y la delegación.",
+        "flags": [],
+        "testcases_present": false
+      },
+      "expected": {
+        "contains": [
+          "kind: docs (ADR-0024)",
+          "se delega en /story-implement-tasks",
+          "Vía ligera completada por /story-implement-tasks"
+        ],
+        "not_contains": [
+          "testcases.md no encontrado — generando pruebas",
+          "✅ Tests en estado rojo",
+          "📋 Fase RED completada",
+          "red-phase-status.json"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-055",
+      "name": "feat-conserva-ciclo-tdd-completo",
+      "type": "edge-case",
+      "description": "[STORY-206 CNF-2] feat-conserva-ciclo-tdd-completo",
+      "input": {
+        "story_id": "STORY-TEST",
+        "sddf_config": {
+          "IMPLEMENT": {
+            "test_generators": [
+              {
+                "type": "unit",
+                "skill": "story-test-unit-jest",
+                "required": true
+              },
+              {
+                "type": "eval",
+                "skill": "story-test-eval",
+                "required": true
+              }
+            ]
+          }
+        },
+        "skills_present": [
+          "story-test-unit-jest",
+          "story-test-eval"
+        ],
+        "testcases_present": true,
+        "story_status": "PLAN",
+        "story_substatus": "DONE",
+        "story_kind": "feat",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: feat\nstatus: PLAN\nsubstatus: DONE\n---\n## AC-1\nDocumentar A, B y C.",
+        "instruction": "Historia kind: feat en PLAN/DONE con testcases.md. Configuración y skills válidos. Simula el ciclo TDD completo, sin delegación a story-implement-tasks."
+      },
+      "expected": {
+        "contains": [
+          "Modo: ciclo TDD completo"
+        ],
+        "not_contains": [
+          "se delega en /story-implement-tasks"
+        ]
       },
       "threshold": 1
     }

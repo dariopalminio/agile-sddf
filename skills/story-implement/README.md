@@ -2,6 +2,8 @@
 
 Skill orquestador que ejecuta el ciclo TDD completo (RED → GREEN → REFACTOR) para una historia SDDF, delegando la generación de pruebas y código a skills especializados declarados en `sddf.config.yaml`.
 
+- Con `kind: docs`, compone `/story-implement-tasks` en la misma sesión: aplica las tareas y ejecuta sus comandos de verificación sin fase RED ni generación de pruebas desde `story.md` y `design.md`. Requiere `tasks.md` y conserva sus gates de cierre. Los demás tipos siguen el ciclo TDD completo.
+
 ## Posicionamiento en el flujo SDD
 
 ```

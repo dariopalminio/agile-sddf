@@ -2,6 +2,8 @@
 
 Skill que implementa el código de una historia SDD tarea por tarea siguiendo TDD.
 
+- Con `kind: docs`, aplica cada tarea sin generar tests y ejecuta su comando de `Verificación:`. Registra comando, esperado y obtenido en «Verificación por tarea» de `implement-report.md`; un fallo deja la tarea pendiente e impide `IMPLEMENT/DONE`. Si una tarea sale del límite de ADR-0024, avisa y aplica TDD desde ella, conservando `kind`.
+
 ## Posicionamiento en el Flujo SDD
 
 ```

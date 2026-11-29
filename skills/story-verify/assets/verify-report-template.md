@@ -33,6 +33,7 @@ updated: {date}
 | Failed | {failed} |
 | Skipped | {skipped} |
 | Coverage | {coverage} |
+| Comandos de verificación | {verif_summary} |
 
 ## Test Scope
 
@@ -41,6 +42,10 @@ updated: {date}
 - {e2e_tests_check} E2E tests
 - {performance_tests_check} Performance tests
 - {security_tests_check} Security tests
+
+## Comandos de verificación
+
+{verification_commands}
 
 ## Findings
 

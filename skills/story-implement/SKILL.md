@@ -29,6 +29,7 @@ story-plan → story-testcases → story-implement (ciclo TDD completo) → stor
 ```
 
 **Qué hace este skill:**
+- Con `kind: docs`, compone `/story-implement-tasks` (0c.1b) en la misma sesión para aplicar cada tarea y ejecutar su comando de verificación, sin fase RED ni generación de pruebas desde story.md/design.md. Los pasos TDD siguientes corresponden a otros kind.
 - Resuelve `REPO_ROOT` y `CLI_ROOT` localmente como Paso 0 (layout fijo, ADR-0023)
 - **Paso 0c:** gate de estado (`PLAN/DONE`, `IMPLEMENT/TODO` como entrada del rework devuelto por `story-code-review`, `story-verify` o `story-acceptance`, `IMPLEMENT/IN-PROGRESS`, o el valor legado de la ventana de transición, que se acepta con un aviso y se trata como `IMPLEMENT/TODO` o `PLAN/DONE` según exista `implement-report.md`, ADR-0022), detección del modo rework por presencia de `fix-directives.md` (ronda, hallazgos y lista blanca) y transición de `story.md` a `IMPLEMENT/IN-PROGRESS` antes de leer `sddf.config.yaml`
 - **Fase RED:** Lee `implement.test_generators` de `sddf.config.yaml`; valida skills (fail-fast); resuelve artefactos (`testcases.md` o fallback `story.md`+`design.md`); invoca cada skill de pruebas en orden con un bundle que lleva siempre `rework_round`, `fix_directives_path` y `whitelist` (`null` fuera de rework); confirma estado rojo; escribe `red-phase-status.json` (con `files_modified`, `rework_round` y `rework_evidence`)
@@ -49,6 +50,8 @@ story-plan → story-testcases → story-implement (ciclo TDD completo) → stor
 ---
 
 ### Posicionamiento
+
+Con `kind: docs`, 0c.1b compone `/story-implement-tasks` antes del arranque TDD; la evidencia es «Verificación por tarea» de `implement-report.md`. Los demás tipos conservan el ciclo siguiente.
 
 ```
 [story.md: PLAN/DONE]                 ← ejecución inicial: planificación aprobada por story-analyze
@@ -214,7 +217,7 @@ y por cada archivo: `$OUT_OF_SCOPE_LOG += {fase, archivo, origen, resolución: "
 > - **Paso 4 = GENERAR** archivos de prueba → no necesita servidor, base de datos, ni servicios externos corriendo
 > - **Paso 5 = EJECUTAR** comandos para confirmar estado rojo → puede fallar por infraestructura
 >
-> `tasks.md` es un artefacto del desarrollador y **no guía el pipeline** de `story-implement`.
+> Fuera de `kind: docs`, `tasks.md` es un artefacto del desarrollador y **no guía el pipeline** TDD de `story-implement`. Con `kind: docs` lo recorre `/story-implement-tasks` (0c.1b).
 > El pipeline está guiado exclusivamente por `sddf.config.yaml` (qué skills invocar) y `testcases.md` (qué casos generar).
 
 ---
@@ -262,6 +265,24 @@ Verifica el ID o ejecuta /epic-generate-stories para generar la historia desde s
 Detener la ejecución.
 
 Registrar `$STORY_DIR` = ruta del directorio encontrado. Los Pasos 3, 9, 10 y 11 usan `$STORY_DIR` en lugar de volver a resolver el glob.
+
+#### 0c.1b — Vía ligera (kind: docs)
+
+Leer `kind` de `story.md` y registrar `$STORY_KIND`. Solo el literal `docs` activa esta vía; ausente, vacío u otro valor continúa por 0c.2 sin mensajes nuevos.
+
+Con `docs`, mostrar:
+
+```text
+ℹ️ kind: docs (ADR-0024): vía ligera sin fase RED ni pruebas generadas — se delega en /story-implement-tasks <story_id>
+```
+
+Invocar el skill `story-implement-tasks` con `story_id` en esta misma sesión (composición inline, como story-plan): modo Agent con `$EXEC_MODE = auto` (`--auto`), modo manual en otro caso. Leer sus instrucciones antes de ejecutarlo; no lanzar un subagente ni preparar bundle o canal `.tmp/` para esta composición.
+
+Este camino no ejecuta 0c.2 a 11e, no escribe `story.md`, `.tmp/story-implement/`, `red-phase-status.json` ni `cycle-status.json`, ni lee `sddf.config.yaml › implement`. El skill compuesto es dueño de precondiciones, falta de `tasks.md` (fail-fast antes de escribir), rework, implementación, comandos, estados, checklist de épica e `implement-report.md`. Conservar sus errores y bloqueos; no afirmar éxito si se detuvo o quedó pendiente. Al volver con implementación completa, mostrar y terminar:
+
+```text
+→ Vía ligera completada por /story-implement-tasks — ver <$STORY_DIR>/implement-report.md
+```
 
 #### 0c.2 — Gate de estado
 
@@ -457,7 +478,7 @@ Los tres campos de rework (`rework_round`, `fix_directives_path`, `whitelist`) l
 > `testcases.md` está presente. El subagente generador debe leer `testcases.md` y filtrar los casos
 > del tipo que le corresponde.
 >
-> **Nota sobre tasks.md:** El skill NO lee ni considera `tasks.md` en ningún paso del ciclo TDD.
+> **Nota sobre tasks.md:** El skill NO lee ni considera `tasks.md` en ningún paso del ciclo TDD. Con `kind: docs` lo recorre `/story-implement-tasks` (0c.1b), antes de este ciclo.
 > La presencia de una tarea "T-NNN — ejecutar E2E" en `tasks.md` no reemplaza ni posterga la
 > generación del spec E2E en Paso 4. `tasks.md` es un artefacto del desarrollador, no del pipeline.
 >
@@ -1244,6 +1265,8 @@ Reglas comunes a ambos formatos:
 
 ## Manejo de errores
 
+Con `kind: docs`, propagar los errores y bloqueos de `story-implement-tasks`; no continuar por RED ni cerrar por 11c. Sin `tasks.md` el skill compuesto se detiene antes de escribir.
+
 | Condición | Mensaje | Acción |
 |---|---|---|
 | Historia no encontrada (0c.1) | `❌ No se encontró la historia {story_id} en changes/` | Detener ejecución |
@@ -1296,6 +1319,8 @@ Reglas comunes a ambos formatos:
 
 ## Arquitectura de delegación
 
+Con `kind: docs`, composición inline en la sesión principal: `story-implement → story-implement-tasks`, sin subagente, bundle ni `.tmp/story-implement/`. El skill compuesto aplica la vía ligera y su retorno a TDD si hay salida del límite. El resto de esta sección describe otros kind.
+
 ```
 story-implement (orquestador — Fase RED)
   └── {skill de tipo unit}   ← subagente, ej. story-test-unit-jest
@@ -1329,6 +1354,8 @@ La invocación sigue el contrato de 4 pasos del ADR-0002: `Read` del SKILL.md �
 ---
 
 ## Salida
+
+Con `kind: docs`, la salida es la de `story-implement-tasks`: tareas y comandos en `implement-report.md`, `story.md` y checklist de épica según sus gates. No se producen `red-phase-status.json` ni `cycle-status.json`.
 
 | Artefacto | Ruta | Descripción |
 |---|---|---|

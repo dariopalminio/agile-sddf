@@ -5,11 +5,11 @@ id: STORY-206
 kind: feat
 slug: STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd
 title: "Implementación y verificación de historias docs sin TDD"
-status: PLAN
+status: IMPLEMENT
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 related:
   - EPIC-031-optimizar-desglose-de-epicas
   - STORY-205-planificacion-de-historias-docs-sin-testcases-md
@@ -95,4 +95,4 @@ Entonces la fila de T002 en la tabla «Verificación por tarea» de "implement-r
 - Cubre la parte de implementación y verificación de **CS-5** y de **SMOKE-4** de la épica; de **CS-6**, FR-040, FR-042 y FR-044; y de **CS-7**, los `evals.json` de `story-implement-tasks`, `story-implement` y `story-verify`.
 - **Dependencia:** STORY-205, que escribe la línea `Verificación:` de cada tarea en `tasks.md` (épica, «Orden y coordinación»), y STORY-207, que admite `docs` en la enumeración de `kind` de la plantilla de historia.
 - **Rúbrica FINVEST:** se especifica con la rúbrica actual; si obtiene `SPLIT` antes de que se entregue STORY-203, decide el PO y lo registra en la historia (épica, «Orden y coordinación»).
-- **Archivos de cambio:** `skills/story-implement-tasks/SKILL.md`, `skills/story-implement-tasks/evals/evals.json`, `skills/story-implement/SKILL.md`, `skills/story-implement/evals/evals.json`, `skills/story-verify/SKILL.md`, `skills/story-verify/assets/verify-report-template.md`, `skills/story-verify/evals/evals.json`, `docs/requirements/functional/FR-040-implementacion-guiada-por-tdd.md`, `docs/requirements/functional/FR-042-implementacion-tarea-por-tarea.md`, `docs/requirements/functional/FR-044-verificacion-por-ejecucion-de-pruebas-fase-verify.md`
+- **Archivos de cambio:** `skills/story-implement-tasks/SKILL.md`, `skills/story-implement-tasks/evals/evals.json`, `skills/story-implement/SKILL.md`, `skills/story-implement/evals/evals.json`, `skills/story-verify/SKILL.md`, `skills/story-verify/assets/verify-report-template.md`, `skills/story-verify/evals/evals.json`, `docs/requirements/functional/FR-040-implementacion-guiada-por-tdd.md`, `docs/requirements/functional/FR-042-implementacion-tarea-por-tarea.md`, `docs/requirements/functional/FR-044-verificacion-por-ejecucion-de-pruebas-fase-verify.md`, `skills/story-implement-tasks/README.md`, `skills/story-implement/README.md`, `skills/story-verify/README.md`
