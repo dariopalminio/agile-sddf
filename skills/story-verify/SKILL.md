@@ -441,12 +441,12 @@ Si el directorio existe, proceder:
 
 #### Comandos de verificación de `tasks.md` (solo `kind: docs`)
 
-Después de la ejecución del modo, en todos los modos y también si hubo bloqueos, inicializar `$VERIF_ROWS = []`, `$VERIF_OK = 0`, `$VERIF_TOTAL = 0`. Con otro `kind`, no ejecutar comandos: sección `ℹ️ No aplica — kind: <kind>` (`kind: ausente` si falta).
+Después de la ejecución del modo, en todos los modos y también si hubo bloqueos, inicializar `$VERIF_ROWS = []`, `$VERIF_OK = 0`, `$VERIF_TOTAL = 0` y `$PLAN_REPAIR_TASKS = []`. Con otro `kind`, no ejecutar comandos: sección `ℹ️ No aplica — kind: <kind>` (`kind: ausente` si falta).
 
 Con `docs`, leer todas las tareas de `$STORY_DIR/tasks.md` (`[ ]`, `[x]`, `[~]`) y volver a ejecutar sus comandos según el texto común, sin reutilizar resultados de `implement-report.md` ni modificar `tasks.md`. Cada tarea suma en `$VERIF_TOTAL`, cada `✓` en `$VERIF_OK`; conservar filas con ID, comando, esperado, obtenido, estado y línea de origen. No sumar estos comandos en `$TOTAL_TESTS`, `$PASSED`, `$FAILED` ni el historial de tests.
 
 - Sin `tasks.md`, añadir `{origen: "tasks.md", motivo: "una historia kind: docs requiere tasks.md (ADR-0024)"}` a `$BLOCKED_EXECUTIONS`.
-- Sin comando válido, fila `❌` y defecto HIGH de 6d.
+- Sin comando válido, fila `❌`, añadir el ID a `$PLAN_REPAIR_TASKS` y crear el defecto HIGH de 6d. Es un defecto del plan: su autor debe repararlo antes de volver al ejecutor, que no puede editar `tasks.md` durante el rework.
 - No ejecutable, fila con `no ejecutable: <motivo>`, estado `⚠️ bloqueada` y bloqueo `{origen: "<ID> (verificación)", motivo}`, sin defecto.
 - Con `--dry-run`, leer y listar los comandos y esperados antes de la salida de simulación, sin ejecutarlos, sin escribir reportes ni cambiar estados. No pasar por el Paso 2.
 
@@ -512,6 +512,8 @@ Completar los placeholders del template con los valores recopilados:
 
 Las filas `Story`, `Date`, `Mode` y `DoD Version` de `## Summary` reutilizan `{story_id}`, `{date}`, `{mode}` y `{dod_version}`. Sustituir los placeholders después de evaluar 6e y construir 6f.
 
+Si `$PLAN_REPAIR_TASKS` no está vacía, encabezar `{recommendations}` con `Reparación del plan requerida` y los IDs y líneas afectados: el **autor del plan** corrige exclusivamente la cláusula `Verificación:` mediante autoría manual o `/story-tasking {story_id}`, conservando IDs, estados y el resto del plan. Después ejecuta `/story-analyze {story_id}` para revalidarlo; solo con el plan corregido y revalidado vuelve a `/story-implement {story_id}` (o `/story-implement-tasks {story_id}`). VERIFY no repara el plan ni invoca esos skills: conserva los defectos, el rechazo y las directivas hasta repetir los gates.
+
 #### 6d. Construcción de findings
 
 Formato de cada finding (CRITICAL/HIGH/MEDIUM/LOW):
@@ -530,7 +532,7 @@ Formato de cada finding (CRITICAL/HIGH/MEDIUM/LOW):
 Con `$STORY_KIND = docs`, añadir por cada fila `❌` un defecto `[HIGH]`:
 
 - Por resultado: título `Comando de verificación de <ID> sin el resultado esperado`; `Location` = `<ID> (tasks.md:<línea>)` (no comienza por una ruta); `Expected` = esperado; `Actual` = obtenido; `Fix` = `Haz que <comando entre backticks> dé <esperado> corrigiendo lo que aplica <ID>`. En 6h.2 corresponde `Archivo:Línea = —`: la corrección va al componente del criterio, sin editar el plan.
-- Por falta de comando válido: título `Comando de verificación de <ID> ausente o inválido`; `Location` = `changes/<STORY-NNN>-<slug>/tasks.md:<línea>`; esperado = línea Verificación: válida; actual = obtenido; Fix = declarar su comando y esperado de solo lectura. En 6h.2 la fila apunta a `tasks.md`.
+- Por falta de comando válido: título `Comando de verificación de <ID> ausente o inválido`; `Location` = `changes/<STORY-NNN>-<slug>/tasks.md:<línea>`; esperado = línea Verificación: válida; actual = obtenido; Fix = `Reparación del plan requerida: el autor del plan corrige la cláusula Verificación: de <ID> mediante autoría manual o /story-tasking {story_id}, conservando IDs, estados y el resto del plan; después revalida con /story-analyze {story_id} antes de volver a implementación`. En 6h.2 la fila apunta a `tasks.md` como evidencia del defecto del plan, sin autorizar al ejecutor a editarlo.
 - No ejecutables y falta de `tasks.md` son bloqueos, sin defecto. No convertirlos en fallos por ausencia de resultados.
 
 Si no hay findings: incluir `> Sin defectos encontrados en esta ejecución.`
@@ -625,6 +627,8 @@ Resolver la plantilla de `fix-directives.md` (primera coincidencia):
 
 Completar los placeholders: `{{STORY_ID}}`, `{{STORY_TITLE}}`, `{{DATE}}` (fecha actual), `{{MAX_SEVERITY}}` = `$MAX_SEVERITY`, `{{ROUND}}` = `$ROUND`, `{{BASED_ON}}` = `verify-report.md`, `{{TOTAL_BLOCKING}}` = `$TOTAL_BLOCKING`, `{{INSTRUCTIONS_TABLE}}` = las filas de 6h.2 y `{{WHITELIST}}` = la lista blanca de 6h.2. Las anotaciones `escritor:` de la plantilla (las líneas `# escritor:` y los demás comentarios `#` del frontmatter, y los comentarios `<!-- escritor: … -->` del cuerpo) no se copian a `fix-directives.md`: se omiten esas líneas (principio 13 de `docs/constitution.md`).
 
+Si `$PLAN_REPAIR_TASKS` no está vacía, adaptar únicamente el primer paso del ciclo de corrección del documento generado: `1. Reparación del plan requerida: el autor del plan corrige las cláusulas de <IDs> a mano o con /story-tasking {story_id}, preserva IDs, estados y el resto de tasks.md y revalida con /story-analyze {story_id}; solo después vuelve a /story-implement {story_id} o /story-implement-tasks {story_id}.` Mantener la estructura de la plantilla y sus demás pasos, sin editar el archivo de plantilla. La lista blanca localiza el defecto; no cambia el contrato que prohíbe al ejecutor reparar `tasks.md`.
+
 Guardar en `$STORY_DIR/fix-directives.md`, sobrescribiendo si ya existe (la versión previa se reemplaza completa; solo `round` conserva continuidad).
 
 Mostrar:
@@ -662,7 +666,9 @@ Mostrar en pantalla:
    Alternativa (tasks.md presente): /story-implement-tasks {story_id}      (solo si $TASKS_EXISTS = true)
 ```
 
-La línea de alternativa se omite por completo cuando `$TASKS_EXISTS = false`. El ejecutor parte de `fix-directives.md` (6h), la única señal de rework: nunca lee `verify-report.md`.
+Si `$PLAN_REPAIR_TASKS` no está vacía, sustituir las dos líneas que recomiendan ejecutar implementación por `→ Reparación del plan requerida: autor del plan — <IDs>; corrige las cláusulas a mano o con /story-tasking {story_id} y revalida con /story-analyze {story_id} antes de volver al ejecutor`. Esta condición también rige en 7b: no mostrar la recomendación inmediata de implementación ni su alternativa. Se mantienen `NEEDS-CHANGES`, `IMPLEMENT/TODO` y las directivas de 6h, sin invocar al escritor del plan ni al ejecutor.
+
+Sin reparación del plan pendiente, la línea de alternativa se omite por completo cuando `$TASKS_EXISTS = false`. El ejecutor parte de `fix-directives.md` (6h), la única señal de rework: nunca lee `verify-report.md`.
 
 **Si `$VERDICT = BLOCKED`**:
 ```
@@ -697,8 +703,9 @@ Solo con `$STORY_KIND = docs`, añadir tras `Tests:` la línea ` Comandos de ver
 📋 Estado story.md: VERIFY/DONE ✓                         (si APPROVED)
 📋 Estado story.md: IMPLEMENT/TODO (NEEDS-CHANGES) ⚠️     (si NEEDS-CHANGES)
 📋 Fix directives: {$STORY_DIR}/fix-directives.md (ronda {N})   (si NEEDS-CHANGES y 6h lo escribió)
-→ Ejecuta /story-implement {story_id}                     (si NEEDS-CHANGES)
-   Alternativa (tasks.md presente): /story-implement-tasks {story_id}   (si NEEDS-CHANGES y $TASKS_EXISTS = true)
+→ Reparación del plan requerida: autor del plan — <IDs>; /story-tasking {story_id} y /story-analyze {story_id} antes de volver al ejecutor (si NEEDS-CHANGES y $PLAN_REPAIR_TASKS no está vacía)
+→ Ejecuta /story-implement {story_id}                     (si NEEDS-CHANGES y $PLAN_REPAIR_TASKS está vacía)
+   Alternativa (tasks.md presente): /story-implement-tasks {story_id}   (si NEEDS-CHANGES y $TASKS_EXISTS = true y $PLAN_REPAIR_TASKS está vacía)
 📋 Estado story.md: VERIFY/BLOCKED ⛔                      (si BLOCKED)
 
 ✅ Verificación completa                   (si APPROVED)

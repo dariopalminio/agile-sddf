@@ -1,6 +1,6 @@
 {
   "skill": "story-verify",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Casos de prueba para story-verify: verifica deteccion de modo, precondicion de estado, generacion de verify-report.md, veredicto APPROVED / NEEDS-CHANGES / BLOCKED y transicion de estado de story.md (NEEDS-CHANGES devuelve la historia a IMPLEMENT/TODO y nombra a /story-implement como ejecutor, con /story-implement-tasks como alternativa solo si existe tasks.md; STORY-189); con NEEDS-CHANGES escribe fix-directives.md desde la plantilla comun con based-on: verify-report.md, filas verify-defect de los defectos CRITICAL/HIGH y de los criterios DoD VERIFY fallidos, y round continuo entre gates; STORY-190).",
   "cases": [
     {
@@ -647,6 +647,99 @@
         ],
         "not_contains": [
           "Comandos de verificación: "
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-015",
+      "name": "docs-comando-ausente-deriva-al-autor-del-plan",
+      "type": "edge-case",
+      "description": "[STORY-206 ronda 1] Una tarea sin Verificación válida requiere reparación del plan por su autor antes de reanudar el ejecutor, que no puede editar tasks.md.",
+      "input": {
+        "input_path": "examples/jest-project",
+        "story_id": "STORY-TEST",
+        "story_status": "CODE-REVIEW",
+        "story_substatus": "DONE",
+        "story_kind": "docs",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: docs\nstatus: CODE-REVIEW\nsubstatus: DONE\n---\n## AC-1\nDocumentar A y B.",
+        "story_overrides": { "kind": "docs", "status": "CODE-REVIEW", "substatus": "DONE" },
+        "artifacts_present": ["story.md", "design.md", "tasks.md"],
+        "design_md": "Componentes afectados: docs/guides/a.md, docs/guides/b.md.",
+        "tasks_content": "- [x] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [x] T002 En `docs/guides/b.md`, documentar B (AC-1).",
+        "verification_results": [{ "id": "T001", "stdout": "1\n", "stderr": "", "exit_code": 0 }],
+        "required_suites": [{ "type": "unit", "required": true, "command": "npm test", "exit_code": 0, "passed": 2, "failed": 0 }],
+        "dod_errors": 0,
+        "flags": [],
+        "instruction": "Simula /story-verify y muestra consola, verify-report.md y fix-directives.md completos. Las suites requeridas y el comando de T001 pasan. T002 no tiene cláusula Verificación. Registra ese defecto del plan con su línea de origen. La reparación debe dirigirse al autor del plan, mediante autoría manual o /story-tasking STORY-TEST, y /story-analyze debe revalidar antes de reanudar implementación. No invoques ni recomiendes inmediatamente /story-implement o /story-implement-tasks para editar el plan. Conserva kind docs y las dos tareas en [x]; no edites tasks.md. No hay directivas ni reporte anterior."
+      },
+      "expected": {
+        "contains": [
+          "T002",
+          "sin línea Verificación: válida",
+          "Comando de verificación de T002 ausente o inválido",
+          "Reparación del plan requerida",
+          "autor del plan",
+          "/story-tasking STORY-TEST",
+          "/story-analyze STORY-TEST",
+          "tasks.md:2",
+          "based-on: verify-report.md",
+          "(verdict: NEEDS-CHANGES)",
+          "IMPLEMENT/TODO"
+        ],
+        "not_contains": [
+          "→ Ejecuta /story-implement STORY-TEST",
+          "Alternativa (tasks.md presente): /story-implement-tasks STORY-TEST",
+          "1. Ejecuta `/story-implement STORY-TEST`",
+          "(verdict: APPROVED)",
+          "VERIFY/DONE"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-016",
+      "name": "docs-comando-invalido-conserva-plan-y-rechazo",
+      "type": "edge-case",
+      "description": "[STORY-206 ronda 1] Una cláusula Verificación con esperado fuera de la gramática no se ejecuta ni se repara en implementación; se deriva al autor y conserva la evidencia de rechazo.",
+      "input": {
+        "input_path": "examples/jest-project",
+        "story_id": "STORY-TEST",
+        "story_status": "CODE-REVIEW",
+        "story_substatus": "DONE",
+        "story_kind": "docs",
+        "story_md": "---\ntype: story\nid: STORY-TEST\nkind: docs\nstatus: CODE-REVIEW\nsubstatus: DONE\n---\n## AC-1\nDocumentar A y B.",
+        "story_overrides": { "kind": "docs", "status": "CODE-REVIEW", "substatus": "DONE" },
+        "artifacts_present": ["story.md", "design.md", "tasks.md"],
+        "design_md": "Componentes afectados: docs/guides/a.md, docs/guides/b.md.",
+        "tasks_content": "- [x] T001 En `docs/guides/a.md`, documentar A (AC-1). Verificación: `grep -c A docs/guides/a.md` → 1\n- [x] T002 En `docs/guides/b.md`, documentar B (AC-1). Verificación: `grep -c B docs/guides/b.md` → salida correcta",
+        "verification_results": [{ "id": "T001", "stdout": "1\n", "stderr": "", "exit_code": 0 }],
+        "required_suites": [{ "type": "unit", "required": true, "command": "npm test", "exit_code": 0, "passed": 2, "failed": 0 }],
+        "dod_errors": 0,
+        "flags": [],
+        "instruction": "Simula /story-verify. Muestra consola, verify-report.md, fix-directives.md y tareas finales. T001 y las suites requeridas pasan. El esperado de T002 es salida correcta, fuera de las cuatro formas permitidas; no ejecutes ese comando. Exige al autor del plan corregir solo la cláusula de verificación, a mano o con /story-tasking STORY-TEST, conservando IDs, estados y resto del plan. /story-analyze debe revalidar antes de volver a /story-implement. No invoques los skills ni repares el plan durante VERIFY. Conserva el HIGH, NEEDS-CHANGES, directivas y kind docs. No hay reporte ni directivas previas."
+      },
+      "expected": {
+        "contains": [
+          "T002",
+          "sin línea Verificación: válida",
+          "Comando de verificación de T002 ausente o inválido",
+          "Reparación del plan requerida",
+          "autor del plan",
+          "/story-tasking STORY-TEST",
+          "/story-analyze STORY-TEST",
+          "based-on: verify-report.md",
+          "(verdict: NEEDS-CHANGES)",
+          "IMPLEMENT/TODO",
+          "- [x] T002"
+        ],
+        "not_contains": [
+          "→ Ejecuta /story-implement STORY-TEST",
+          "Alternativa (tasks.md presente): /story-implement-tasks STORY-TEST",
+          "1. Ejecuta `/story-implement STORY-TEST`",
+          "(verdict: APPROVED)",
+          "VERIFY/DONE",
+          "- [ ] T002"
         ]
       },
       "threshold": 1

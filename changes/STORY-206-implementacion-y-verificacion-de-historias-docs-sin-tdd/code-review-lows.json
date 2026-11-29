@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "generated": "2026-11-29",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-implement-tasks/evals/evals.json:637-637",
+      "description": "Faltan evals de re-comprobación de tareas completadas y de salida heredada durante reanudación.",
+      "hash": "73f9a897320ccc87"
+    },
+    {
+      "id": "L2",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-implement-tasks/evals/evals.json:683-683",
+      "description": "TC-015, TC-012 y TC-013 no comprueban filas concretas con comando, esperado y obtenido en los reportes.",
+      "hash": "f767815a9b720c71"
+    }
+  ]
+}
