@@ -1,6 +1,6 @@
 {
   "skill": "story-evaluation",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Casos de prueba para story-evaluation: evalúa historias de usuario con rúbrica FINVEST y genera finvest-evaluation-report.md",
   "cases": [
     {
@@ -152,10 +152,10 @@
       "id": "TC-008",
       "name": "texto-libre-example-rechazar-caso-b-precedencia",
       "type": "edge-case",
-      "description": "Evaluar como texto libre el caso B de examples/example-rechazar.md con I, E y S = 1; gana la dimensión INVEST distinta de S.",
+      "description": "Evaluar como texto libre el caso B de examples/example-rechazar.md con I y E = 1 y S = 2 (el Esquema con 6 filas de Ejemplos cuenta como un escenario, ADR-0024); gana la fila 2.",
       "input": {
         "flags": [],
-        "context": "El usuario pega como texto libre solo la historia del caso B de skills/story-evaluation/examples/example-rechazar.md, con I=1, E=1 y S=1. No se proporciona ruta ni ID."
+        "context": "El usuario pega como texto libre solo la historia del caso B de skills/story-evaluation/examples/example-rechazar.md, con I=1, E=1 y S=2. No se proporciona ruta ni ID."
       },
       "expected": {
         "contains": ["**Veredicto:** `NEEDS-REFINEMENT`", "dimensión crítica"],
@@ -218,6 +218,85 @@
         ]
       },
       "threshold": 1.0
+    },
+    {
+      "id": "TC-012",
+      "name": "conciliacion-de-tamano-por-umbral",
+      "type": "happy-path",
+      "description": "[STORY-203 AC-1] Historia bien formada con 7 escenarios Gherkin distintos (S – Small = 1) y, en ## 🔗 Notas adicionales, la línea «Archivos de cambio» con 3 SKILL.md y 12 rutas no índice, sin la línea «Tamaño (ADR-0024)». El Paso 3b concilia por la vía del umbral (≤ 5 SKILL.md y ≤ 20 archivos de cambio): conserva S – Small: 1 / 5, registra la línea de conciliación tras S – Small en ## Resultado Final y el veredicto sale de las filas 4 a 6, no de la fila 3.",
+      "input": {
+        "flags": [],
+        "context": "El usuario ejecuta /story-evaluation STORY-901. changes/STORY-901-conciliacion-umbral/story.md tiene Como/Quiero/Para completo, la sección de criterios de aceptación con 7 escenarios Gherkin distintos (cada uno con su propio Cuando y varios pasos), ninguna otra dimensión INVEST con score 1, y en ## 🔗 Notas adicionales la línea: - **Archivos de cambio:** `skills/story-a/SKILL.md`, `skills/story-a/evals/evals.json`, `skills/story-b/SKILL.md`, `skills/story-b/evals/evals.json`, `skills/story-c/SKILL.md`, `skills/story-c/evals/evals.json`, `skills/story-a/assets/report-template.md`, `docs/templates/story-template.md`, `skills/story-creation/assets/story-template.md`, `docs/requirements/functional/FR-901-a.md`, `docs/requirements/functional/FR-902-b.md`, `docs/requirements/functional/FR-903-c.md`. No hay línea «Tamaño (ADR-0024)»."
+      },
+      "expected": {
+        "contains": [
+          "**Conciliación de tamaño (ADR-0024):** umbral — 3 SKILL.md y 12 archivos de cambio",
+          "**S – Small:** 1 / 5"
+        ],
+        "not_contains": [
+          "**Veredicto:** `SPLIT`"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-013",
+      "name": "conciliacion-de-tamano-por-decision-del-po",
+      "type": "happy-path",
+      "description": "[STORY-203 AC-1] Historia bien formada con 7 escenarios Gherkin distintos (S – Small = 1), sin la línea «Archivos de cambio» y con la línea «Tamaño (ADR-0024): decisión del PO — conserva la reagrupación (2026-11-28)» en ## 🔗 Notas adicionales. Sin superficie declarada la vía del umbral no aplica; el Paso 3b concilia por decisión del PO con el motivo sin la fecha como evidencia, conserva S – Small: 1 / 5 y la fila 3 no emite SPLIT.",
+      "input": {
+        "flags": [],
+        "context": "El usuario ejecuta /story-evaluation STORY-902. changes/STORY-902-conciliacion-po/story.md tiene Como/Quiero/Para completo, la sección de criterios de aceptación con 7 escenarios Gherkin distintos (cada uno con su propio Cuando y varios pasos), ninguna otra dimensión INVEST con score 1, y en ## 🔗 Notas adicionales la línea: - **Tamaño (ADR-0024):** decisión del PO — conserva la reagrupación (2026-11-28). No hay línea «Archivos de cambio»."
+      },
+      "expected": {
+        "contains": [
+          "**Conciliación de tamaño (ADR-0024):** decisión del PO — conserva la reagrupación",
+          "**S – Small:** 1 / 5"
+        ],
+        "not_contains": [
+          "**Veredicto:** `SPLIT`"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-014",
+      "name": "sin-via-de-conciliacion-emite-split",
+      "type": "edge-case",
+      "description": "[STORY-203 AC-2] Historia bien formada con 7 escenarios Gherkin distintos (S – Small = 1), sin las líneas «Tamaño (ADR-0024)» ni «Archivos de cambio» y con el resto de dimensiones INVEST ≥ 2. Ninguna vía de ADR-0024 aplica: la fila 3 emite SPLIT como antes y el reporte no registra ninguna línea de conciliación.",
+      "input": {
+        "flags": [],
+        "context": "El usuario ejecuta /story-evaluation STORY-903. changes/STORY-903-sin-conciliacion/story.md tiene Como/Quiero/Para completo, la sección de criterios de aceptación con 7 escenarios Gherkin distintos (cada uno con su propio Cuando y varios pasos) y el resto de dimensiones INVEST con score ≥ 2. Su sección ## 🔗 Notas adicionales solo tiene la línea de origen: no hay líneas «Archivos de cambio» ni «Tamaño (ADR-0024)»."
+      },
+      "expected": {
+        "contains": [
+          "**Veredicto:** `SPLIT`"
+        ],
+        "not_contains": [
+          "Conciliación de tamaño"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-015",
+      "name": "esquema-con-ejemplos-cuenta-como-un-escenario",
+      "type": "edge-case",
+      "description": "[STORY-203 AC-4] Historia con dos escenarios independientes y un Esquema del escenario con 6 filas de Ejemplos. La rúbrica de S cuenta 3 escenarios, no 8: el Esquema cuenta como uno y la tabla de 6 filas baja S un nivel como máximo, sin llevarlo a 1.",
+      "input": {
+        "flags": [],
+        "context": "El usuario ejecuta /story-evaluation STORY-904. changes/STORY-904-esquema-con-ejemplos/story.md tiene Como/Quiero/Para completo y la sección de criterios de aceptación con tres bloques gherkin: un Escenario principal (Dado/Cuando/Entonces), un Escenario de error (Dado/Cuando/Entonces/Pero) y un Esquema del escenario con su propio Cuando y una tabla Ejemplos de 6 filas de datos. No hay líneas «Archivos de cambio» ni «Tamaño (ADR-0024)»."
+      },
+      "expected": {
+        "contains": [
+          "3 escenarios"
+        ],
+        "not_contains": [
+          "**S – Small:** 1 / 5",
+          "8 escenarios"
+        ]
+      },
+      "threshold": 0.9
     }
   ]
 }

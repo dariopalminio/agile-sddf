@@ -136,7 +136,7 @@ Ejemplos:
 
 #### Veredicto
 
-**Veredicto:** `NEEDS-REFINEMENT` — dimensión crítica: I, E, S = 1
+**Veredicto:** `NEEDS-REFINEMENT` — dimensión crítica: I, E = 1
 
 #### Fase 1: Evaluación de Formato (F — Gateway)
 
@@ -158,10 +158,10 @@ Ejemplos:
 | **N** – Negociable | 2 | La solución técnica (microservicios) está pre-decidida; no deja espacio para explorar alternativas |
 | **V** – Valiosa | 3 | Valor real pero indirecto; "escalabilidad" sin métrica de negocio concreta |
 | **E** – Estimable | ⚠️ 1 | Imposible de estimar: alcance desconocido, tecnología de orquestación no decidida, número de módulos indefinido |
-| **S** – Small | ⚠️ 1 | Épica: 6 filas en Ejemplos + múltiples módulos = ≥6 escenarios efectivos |
+| **S** – Small | 2 | 3 escenarios: el Esquema con 6 filas de `Ejemplos` cuenta como uno (nivel 3); la tabla de ≥ 4 filas baja S un nivel, a 2, y sus filas no son escenarios (ADR-0024) |
 | **T** – Testeable | 2 | Scenario Outline con datos concretos es un punto positivo, pero requiere infraestructura completa para validar |
 
-**INVEST_Score = (1 + 2 + 3 + 1 + 1 + 2) / 6 = 10 / 6 = 1.67 / 5.0**
+**INVEST_Score = (1 + 2 + 3 + 1 + 2 + 2) / 6 = 11 / 6 = 1.83 / 5.0**
 
 #### Resultado Final
 
@@ -170,16 +170,16 @@ Ejemplos:
 **N – Negociable:** 2 / 5
 **V – Valiosa:** 3 / 5
 **E – Estimable:** 1 / 5 ⚠️ CRÍTICO
-**S – Small:** 1 / 5 ⚠️ CRÍTICO
+**S – Small:** 2 / 5
 **T – Testeable:** 2 / 5
 
-**FINVEST Score:** (4.6 + 1.67) / 2 = **3.1 / 5.0** (pero 3 dimensiones con score = 1 → veto automático)
+**FINVEST Score:** (4.6 + 1.83) / 2 = **3.2 / 5.0** (pero 2 dimensiones con score = 1 → veto automático)
 
 #### Comentarios y Recomendaciones
 
 - **I – Independencia (1):** Esta historia es una épica sistémica. Convertirla en épica y dividir en historias por módulo (ej. "Migrar módulo de usuarios a microservicio").
 - **E – Estimable (1):** Crear spike técnico de 1–2 sprints para definir tecnología de contenedores, estrategia de datos y patrones de comunicación antes de cualquier historia de migración.
-- **S – Small (1):** El Scenario Outline con 6 módulos revela el alcance épico. Cada módulo = una historia independiente.
 - **N – Negociable (2):** Describir el problema, no la solución: "el módulo de pagos cae bajo carga de Black Friday" en lugar de prescribir microservicios.
+- **S – Small (2):** Las 6 filas del Scenario Outline son datos de un mismo escenario, no 6 escenarios (ADR-0024); aun así nombran 6 módulos, y cada módulo = una historia independiente.
 - **V – Valiosa (3):** Conectar a métrica concreta: "reducir downtime de pagos de 2% a < 0.1% en picos".
 - **Acción:** Convertir en épica → Spike técnico → Dividir en historias por módulo.

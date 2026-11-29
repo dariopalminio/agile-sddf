@@ -6,7 +6,7 @@ slug: FR-034-orquestacion-del-ciclo-de-especificacion-con-gate
 title: "Orquestación del ciclo de especificación con gate anti-bucle"
 status: active
 created: 2026-10-10
-updated: 2026-10-10
+updated: 2026-11-29
 related: []
 ---
 
@@ -18,7 +18,8 @@ El sistema SHALL orquestar el ciclo completo creación → evaluación → divis
 → mejora, apoyándose en el agente `story-product-owner` para fortalecer la redacción antes de
 re-evaluar. SHALL solicitar confirmación explícita del usuario antes de cada iteración
 adicional, ofreciendo tres salidas: seguir iterando, cerrar manualmente, o dejar en curso para
-retomar después. Salida exitosa: historia en `SPECIFY/DONE`.
+retomar después. SHALL NOT invocar la división cuando el reporte FINVEST registra una
+conciliación de tamaño (ADR-0024). Salida exitosa: historia en `SPECIFY/DONE`.
 
 ## Atributos
 

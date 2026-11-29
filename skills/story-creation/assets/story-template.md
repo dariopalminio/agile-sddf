@@ -80,4 +80,4 @@ Ejemplos:
 - **Notas UX/UI:** [enlace a prototipo]
 - **Datos de prueba:** [si son relevantes]
 - **Archivos de cambio:** `<ruta/relativa/a/REPO_ROOT>`, `<otra/ruta>` — rutas literales entre backticks, sin globs; solo los archivos que la historia crea, modifica o borra (ADR-0024) <!-- línea opcional · escritor: defecto · autoría manual -->
-- **Tamaño (ADR-0024):** excepción C-<n> | decisión del PO — <motivo> (<YYYY-MM-DD>) <!-- línea opcional · escritor: autoría manual -->
+- **Tamaño (ADR-0024):** excepción C-<n> | decisión del PO — <motivo> (<YYYY-MM-DD>) <!-- línea opcional · escritor: autoría manual · story-split (solo «excepción C-<n>», con confirmación humana) -->

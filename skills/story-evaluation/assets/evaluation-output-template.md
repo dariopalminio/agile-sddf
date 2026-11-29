@@ -57,6 +57,8 @@ _(Solo se completa si F_score ≥ 2.5)_
 **V – Valiosa:** {V} / 5
 **E – Estimable:** {E} / 5
 **S – Small:** {S} / 5
+{conciliacion_tamano}
+<!-- Solo con S = 1 y una vía de ADR-0024 aplicable (Paso 3b): línea «**Conciliación de tamaño (ADR-0024):** …»; si no, retirar este marcador y el comentario. -->
 **T – Testeable:** {T} / 5
 
 **FINVEST Score:** {FINVEST_score} / 5.0

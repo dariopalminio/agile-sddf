@@ -184,8 +184,9 @@ Para la historia activa:
    - `verdict` del frontmatter del `finvest-evaluation-report.md` recién generado
    - Dimensiones débiles
    - Recomendaciones accionables
+   - `Conciliación de tamaño`: la línea `**Conciliación de tamaño (ADR-0024):** <vía> — <evidencia>` de `## Resultado Final`, si existe
 3. Actualizar la tabla de backlog con el veredicto obtenido
-4. Mostrar al usuario un resumen corto de la evaluación
+4. Mostrar al usuario un resumen corto de la evaluación. Si el reporte registra la línea de conciliación, con cualquier veredicto, incluir `ℹ️ Tamaño conciliado (ADR-0024): <vía> — <evidencia>; no se invoca story-split.`
 
 **Si el veredicto es `APPROVED`:**
 1. **Verificación DoD SPECIFY:** resolver el DoD de la etapa `specify` según `## DoD aplicable` y evaluar
@@ -202,7 +203,11 @@ Para la historia activa:
 
 ### Paso 4 — Intentar split después de evaluación no aprobada
 
-Si el veredicto es `SPLIT`, o es `NEEDS-REFINEMENT` y `## Resultado Final` del reporte contiene `**S – Small:** 1 / 5`, ejecutar `story-split` después de mostrar el resumen de la evaluación. Antes de invocarlo, mostrar `▶ Invocando story-split sobre <STORY-NNN>.`
+Si el veredicto es `SPLIT`, o es `NEEDS-REFINEMENT` y `## Resultado Final` del reporte contiene `**S – Small:** 1 / 5` **sin** la línea `**Conciliación de tamaño (ADR-0024):**`, ejecutar `story-split` después de mostrar el resumen de la evaluación. Antes de invocarlo, mostrar `▶ Invocando story-split sobre <STORY-NNN>.`
+
+Con la línea de conciliación, el tamaño ya está conciliado (ADR-0024): no invocar `story-split` (el aviso `ℹ️ Tamaño conciliado` ya se mostró en el Paso 3) y continuar al Paso 5A si el veredicto no es `APPROVED`.
+
+**Si `story-split` informa `excepción C-<k> registrada`** (su Paso 7b, con la confirmación `s` del usuario): no hay historias derivadas y la historia sigue activa. Volver al Paso 3 **una sola vez** para re-evaluarla; la confirmación `s` cuenta como la decisión explícita del usuario del Paso 6. La re-evaluación encuentra la excepción y concilia el tamaño; si aun así el reporte no registra la conciliación, no volver a invocar `story-split` y continuar al Paso 5A.
 
 **Si `story-split` devuelve historias derivadas útiles:**
 1. Registrar cada historia hija con un nuevo ID (`ST-00X`)
@@ -256,6 +261,7 @@ Si el veredicto es `NEEDS-REFINEMENT`, si la historia sigue activa después del 
    - Fortalecer valor, claridad y testabilidad
    - Sugerir simplificaciones o recortes de alcance si conviene
 4. Aplicar las mejoras al archivo manteniendo `status: SPECIFY` / `substatus: IN-PROGRESS`
+5. El rol `product-owner` no escribe ni edita la línea `Tamaño (ADR-0024)` de `## 🔗 Notas adicionales`: la decisión del PO la escribe solo el PO, a mano (ADR-0024). Si el rol propone conservar la historia entera, se lo dice al PO para que la escriba él.
 
 ---
 

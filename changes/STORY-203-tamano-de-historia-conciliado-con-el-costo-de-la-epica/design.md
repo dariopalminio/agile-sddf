@@ -9,7 +9,7 @@ substatus: IN-PROGRESS
 parent: null
 story: STORY-203
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 related:
   - STORY-203-tamano-de-historia-conciliado-con-el-costo-de-la-epica
   - STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias
@@ -436,3 +436,41 @@ re-evaluación tras la excepción) se deciden en D-1, D-3, D-7 y D-6.
 - **Documento afectado**: tasks.md
 - **Acción requerida**: implementar STORY-203 después de STORY-207 (o al menos después de su tarea de plantilla); la
   primera tarea de `tasks.md` verifica la precondición.
+
+### CR-002
+
+- **Tipo**: decisión de implementación
+- **Descripción**: cuatro ajustes que D-6, D-7, D-11 y la verificación de T017 no preveían:
+  1. **TC-011 de story-specify:** `not_contains` usa `dividida en historias derivadas` en lugar de
+     `historias derivadas`. El resumen final del Paso 7 de `/story-specify` siempre escribe `Historias derivadas
+     creadas: [lista]`, aunque la lista esté vacía, así que el literal de D-11 haría fallar el caso con un
+     comportamiento correcto. `dividida en historias derivadas` es la nota que el Paso 2 pone a una historia dividida.
+  2. **Aviso de conciliación en `/story-specify`:** `ℹ️ Tamaño conciliado (ADR-0024): …; no se invoca story-split.` se
+     muestra en el resumen del Paso 3 con cualquier veredicto, no solo en el Paso 4. Con la conciliación, el veredicto
+     puede ser `APPROVED`, y esa rama del Paso 3 pasa a la historia siguiente sin llegar al Paso 4. El Paso 4 remite al
+     aviso ya mostrado.
+  3. **`/story-split` con texto libre:** con la opción `s` y una entrada de tipo A no hay `story.md` que escribir; el
+     Paso 7b muestra la línea para que el autor la copie a mano. «Modos de ejecución» exceptúa del modo automático la
+     confirmación del Paso 7b (D-7.5).
+  4. **Comando de T017:** `git diff -U0 -- skills/story-evaluation/SKILL.md | grep -c -E "^[-+]\| [12456] \|"` da `2`,
+     no `0`. La fila de score 1 de la rúbrica de S (`| 1 | Épica / Demasiado grande | …`), que D-5 cambia, también
+     coincide con la expresión. CNF-2 se comprobó sobre la sección del Paso 4: sus filas 1, 2, 4, 5 y 6 no cambian, y
+     todos los fragmentos del diff caen en «Qué hace», los Pasos 3 a 5 y la rúbrica de S.
+- **Documento afectado**: design.md (D-6, D-7, D-11) y tasks.md (T017)
+- **Acción requerida**: ninguna. Aplicada en `skills/story-specify/SKILL.md`, `skills/story-specify/evals/evals.json` y
+  `skills/story-split/SKILL.md` el 2026-11-29.
+
+### CR-003
+
+- **Tipo**: componente no previsto (rework de `/story-code-review`, ronda 1)
+- **Descripción**: D-5 cambia la rúbrica de S, pero «Componentes afectados» no incluía el ejemplo de referencia que
+  puntuaba S con el conteo retirado. El Caso B de `skills/story-evaluation/examples/example-rechazar.md` daba S = 1 por
+  contar las 6 filas de `Ejemplos` como escenarios. Con D-5 son 3 escenarios (nivel 3), que la tabla baja a 2. El
+  veredicto sigue siendo `NEEDS-REFINEMENT` por la fila 2, ahora con I, E = 1. `INVEST_Score` sube de 1.67 a 1.83,
+  `FINVEST Score` de 3.1 a 3.2, y el veto cuenta 2 dimensiones con score 1, no 3.
+- **Documento afectado**: design.md («Componentes afectados»)
+- **Acción requerida**: ninguna. Aplicada el 2026-11-29 en `skills/story-evaluation/examples/example-rechazar.md` y, con
+  aprobación humana (fuera de la lista blanca de `fix-directives.md`), en `skills/story-evaluation/SKILL.md` (lista de
+  ejemplos: «fila 2: I, E = 1») y en `description` y `context` de TC-008 de `skills/story-evaluation/evals/evals.json`
+  (S = 2). TC-008 conserva `id`, `name`, `contains` y `not_contains`, y `version` no cambia, porque esta historia ya la
+  subió a 1.3.0.

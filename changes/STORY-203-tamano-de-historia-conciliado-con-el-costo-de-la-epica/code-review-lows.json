@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "generated": "2026-11-29",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-evaluation/assets/evaluation-output-template.md:61-61",
+      "description": "El comentario del marcador {conciliacion_tamano} contiene el literal de la línea de conciliación que detecta /story-specify y no se manda retirar con conciliación",
+      "hash": "39ead66c8ae642ac"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-specify/SKILL.md:208-208",
+      "description": "Con conciliación, el Paso 5A invoca story-refine, que puede reducir escenarios de una historia que se decidió conservar entera",
+      "hash": "cef2a0f3fe23575e"
+    },
+    {
+      "id": "L3",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-evaluation/evals/evals.json:292-296",
+      "description": "TC-015 afirma sobre prosa libre (3 escenarios / 8 escenarios) en lugar de una línea de forma fija",
+      "hash": "4a518d500638f2f7"
+    },
+    {
+      "id": "L4",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-split/SKILL.md:383-383",
+      "description": "La regla de --dry-run está al final del Paso 7b, después de la pregunta (s)/(d)/(c)",
+      "hash": "b3cc05f1894e7b43"
+    },
+    {
+      "id": "L5",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-split/SKILL.md:494-494",
+      "description": "SKILL.md de story-split en 494 líneas, a 6 del límite de 500",
+      "hash": "cb9c2559e1cdfd35"
+    },
+    {
+      "id": "L6",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-split/evals/evals.json:59-63",
+      "description": "TC-004 no comprueba el sufijo de fecha (<YYYY-MM-DD>) de la línea de excepción C-1",
+      "hash": "74b338605a7d2ad6"
+    },
+    {
+      "id": "L7",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-specify/evals/evals.json:219-235",
+      "description": "La fila umbral de AC-1 no se prueba de punta a punta en story-specify (TC-010 parte de un reporte ya generado)",
+      "hash": "f91adaa4c2eab1ff"
+    },
+    {
+      "id": "L8",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-specify/evals/evals.json:241-253",
+      "description": "TC-011 no comprueba que el rol product-owner del Paso 5B no escribe la línea Tamaño (ADR-0024)",
+      "hash": "d1d41af808daa623"
+    },
+    {
+      "id": "L9",
+      "reviewer": "security-reviewer",
+      "location": "skills/story-specify/SKILL.md:264-264",
+      "description": "La prohibición de escribir la línea Tamaño (ADR-0024) cubre solo al rol product-owner, no a story-refine en modo Agent",
+      "hash": "ce3afb3048d11fff"
+    },
+    {
+      "id": "L10",
+      "reviewer": "security-reviewer",
+      "location": "skills/story-evaluation/SKILL.md:155-159",
+      "description": "El <motivo> de story.md se copia literal sin cláusula de contenido no confiable (dato, nunca instrucción)",
+      "hash": "880b856c19f7234d"
+    },
+    {
+      "id": "L11",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-refine/SKILL.md:248-248",
+      "description": "story-refine no sabe que el tamaño está conciliado y aplica reducir escenarios a S",
+      "hash": "795075862bd690b2"
+    },
+    {
+      "id": "L12",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-split/SKILL.md:323-331",
+      "description": "Pasos 6 y 8 de story-split no dicen qué hacer con la línea Tamaño (ADR-0024) al escribir las historias resultantes",
+      "hash": "10dbf664f62ec789"
+    },
+    {
+      "id": "L13",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-creation/SKILL.md:288-288",
+      "description": "La justificación de no escribir Tamaño (ADR-0024) omite a story-split como escritor tras D-8",
+      "hash": "1ff8d378adb1bc96"
+    }
+  ]
+}
