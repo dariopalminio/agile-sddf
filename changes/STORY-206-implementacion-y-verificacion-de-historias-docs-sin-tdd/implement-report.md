@@ -89,7 +89,7 @@ La implementación inicial está en el commit `98d9e428`; se conserva su superfi
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
-| JSON e inventario de story-verify | ✓ | Versión 1.5.0, 16 IDs únicos; TC-001…014 iguales a HEAD mediante comparación profunda |
+| JSON e inventario de story-verify | ✓ | Versión 1.5.0, 16 IDs únicos; TC-001…014 iguales al commit de entrada `98d9e428` mediante comparación profunda |
 | Integración del rework | ✓ estático | `.tmp/story-implement/STORY-206/check-routing.cjs`: derivación presente en reporte, directivas y consola; no se modifica el contrato de escritura de story-implement-tasks |
 | Texto común ADR-0024 | ✓ | El bloque compartido de story-verify y story-implement-tasks sigue siendo idéntico |
 | Caracteres invisibles | ✓ | Sin BOM, controles Unicode invisibles/bidireccionales ni secuencias ANSI en las dos fuentes editadas |
