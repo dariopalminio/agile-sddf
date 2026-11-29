@@ -5,7 +5,7 @@ id: STORY-202
 kind: feat
 slug: STORY-202-revision-del-desglose-al-generar-historias
 title: "Revisión del desglose al generar historias"
-status: PLAN
+status: CODE-REVIEW
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
@@ -67,7 +67,7 @@ Entonces ninguna línea se fusiona y se genera un "story.md" por línea F2
 - **Regla-1:** la revisión MUST ejecutarse antes de asignar IDs y considerar solo las líneas F1; las líneas F2 y F3 y sus `story.md` no se fusionan ni cambian de `kind` → cubierta por [AC-1, AC-2]
 - **Regla-2:** el skill MUST proponer las fusiones que piden C-1 (superficie de cambio), C-3 (micro-historia) y C-4 (documentación que se valida en conjunto) de ADR-0024, y avisar de C-5 (objetivos mezclados) sin fusionar ni bloquear la generación → cubierta por [AC-1, AC-2, AC-3]
 - **Regla-3:** una fusión MUST escribirse en `epic.md` solo con confirmación humana; sin ella, las líneas F1 conservan byte a byte su nombre y su descripción, y la propuesta va al resumen → cubierta por [AC-1, AC-2]
-- **Regla-4:** cada `story.md` generado MUST declarar la línea `Archivos de cambio` con la superficie que el skill infiere de la línea y de las notas de la épica, y MUST llevar `kind: docs` solo si toda esa superficie cae dentro del límite de `docs` de ADR-0024 → cubierta por [AC-1, AC-3]
+- **Regla-4:** cada `story.md` generado MUST declarar la línea `Archivos de cambio` cuando infiere al menos un archivo, con la superficie que el skill infiere de la línea y de las notas de la épica, y MUST llevar `kind: docs` solo si toda esa superficie cae dentro del límite de `docs` de ADR-0024 → cubierta por [AC-1, AC-3]
 - **Regla-5:** `/epic-generate-all-stories` MUST aplicar la misma revisión a cada épica que procesa → cubierta por [AC-2]
 
 ## ⚙️ Criterios no funcionales específicos *(si aplica)*

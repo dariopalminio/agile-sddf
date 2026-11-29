@@ -19,12 +19,14 @@ Escanea todos los **directorios** de épica en `changes/`, lee `epic.md` de cada
 **Qué hace este skill:**
 - Descubre automáticamente todas las épicas en `changes/`
 - Detecta conflictos anticipadamente y consulta al usuario antes de comenzar el procesamiento
-- Genera un `story.md` por cada feature de cada épica, respetando el template canónico en tiempo de ejecución
-- Produce un resumen consolidado con el estado de cada historia generada, saltada o fallida
+- Revisa el desglose de las líneas F1 de cada épica antes de asignar IDs (Paso 2a de `epic-generate-stories`, ADR-0024) y propone fusiones que solo se aplican con confirmación
+- Genera un `story.md` por cada feature de cada épica, respetando el template canónico en tiempo de ejecución, con la línea `Archivos de cambio` de su superficie inferida y `kind: docs` si toda cae dentro del límite de `docs`
+- Produce un resumen consolidado con el estado de cada historia generada, saltada o fallida, y la revisión del desglose de cada épica
 
 **Qué NO hace este skill:**
 - Validar la calidad FINVEST de las historias generadas → usar `/story-evaluation`
-- Modificar los archivos de épica existentes
+- Modificar los archivos de épica fuera de la sección de historias (salvo `updated:`)
+- Fusionar ni cambiar el `kind` de historias ya creadas (F2 o F3)
 - Reemplazar la lógica de `/epic-generate-stories` — la replica en modo batch sin invocarlo
 
 ---
@@ -57,15 +59,15 @@ Sin parámetros — el skill no expone flags ni argumentos posicionales.
 
 ## Modos de ejecución
 
-- **Manual** (`/epic-generate-all-stories`): interactivo cuando hay conflictos (pregunta al usuario cómo manejarlos); sin conflictos, procesa sin interacción adicional
-- **Automático**: invocado por orquestador — reporta resultado sin interacción adicional
+- **Manual** (`/epic-generate-all-stories`): interactivo cuando hay conflictos (pregunta al usuario cómo manejarlos) o propuestas de fusión (una pregunta por propuesta, que nombra la épica); sin ellos, procesa sin interacción adicional
+- **Automático**: invocado por orquestador — reporta resultado sin interacción adicional y no aplica fusiones: las propuestas quedan en el resumen
 
 ---
 
 ## Restricciones / Reglas
 
 - El skill **no valida** calidad FINVEST — en flujo batch la validación INVEST se delega al paso posterior `/story-evaluation` para no bloquear la generación masiva de historias; ejecutar `/story-evaluation` sobre cada historia generada como siguiente paso obligatorio
-- El skill **solo modifica** los archivos de épica para asignar IDs a las historias planificadas (F1 → F2), con las mismas reglas que `epic-generate-stories` (Pasos 1b, 2 y 2b, aplicados por referencia): solo se reescriben esas líneas de la sección de clave `historias` y `updated:` del frontmatter
+- El skill **solo modifica** los archivos de épica para asignar IDs a las historias planificadas (F1 → F2) y, con confirmación, fusionar líneas F1, con las mismas reglas que `epic-generate-stories` (Pasos 1b, 2, 2a y 2b, aplicados por referencia): solo se reescriben esas líneas de la sección de clave `historias` y `updated:` del frontmatter
 - Los IDs `STORY-NNN` se asignan con un **contador global al batch**: dos épicas nunca reciben el mismo ID
 - El skill procesa **todas** las historias de cada épica (F1, F2 y F3)
 - Las secciones de la épica se localizan por su `clave:` en el template de épica, nunca por su título
@@ -164,13 +166,14 @@ Si no existe, crearlo antes de continuar. Nunca se crea el layout anterior ni `c
 
 Iterar sobre cada archivo de épica en el orden alfabético establecido en el Paso 1. Para cada épica, ejecutar los siguientes sub-pasos:
 
-#### 4a. Extraer historias y asignar IDs (por referencia a `epic-generate-stories`)
+#### 4a. Extraer historias, revisar el desglose y asignar IDs (por referencia a `epic-generate-stories`)
 
 Aplicar a la épica, **por referencia** (composición inline, sin duplicar sus reglas), los pasos de `epic-generate-stories`:
 
 - **Paso 1b** — título de la sección con `clave: historias` leído del template (resuelto una vez para todo el batch).
 - **Paso 2** — extraer las líneas de nivel superior de esa sección con los formatos F1/F2/F3 del dominio; capturar **ID**, **Nombre**, **Descripción** y **Estado**.
-- **Paso 2b** — asignar `STORY-NNN` a cada F1 y reescribirla como F2 `- [ ] **STORY-NNN** — <Nombre>: <desc>` en esa épica (resto del archivo intacto salvo `updated:`), con una diferencia: `MAX_ID` se calcula **una sola vez** al inicio del batch y el contador es **global**: cada ID asignado se suma al contador antes de pasar a la siguiente historia o épica, de modo que ningún `STORY-NNN` se repite entre épicas.
+- **Paso 2a** — revisar el desglose de las líneas F1 de esa épica (superficie inferida, complejidad, C-1, C-3, C-4, umbral de tamaño y C-5 de ADR-0024) antes de su Paso 2b. En modo manual, la pregunta de cada propuesta nombra la épica: `¿Aplicar la fusión <n> de <EPIC-NNN-slug>? (s / n)` (solo `s` confirma); en modo automático no se fusiona.
+- **Paso 2b** — asignar `STORY-NNN` a cada F1 de la lista que deja el Paso 2a (una línea fusionada cuenta como una) y reescribirla como F2 `- [ ] **STORY-NNN** — <Nombre>: <desc>` en esa épica (resto del archivo intacto salvo `updated:`), con una diferencia: `MAX_ID` se calcula **una sola vez** al inicio del batch y el contador es **global**: cada ID asignado se suma al contador antes de pasar a la siguiente historia o épica, de modo que ningún `STORY-NNN` se repite entre épicas. Con fusiones confirmadas, el contador asigna menos IDs.
 
 **Si la épica no tiene la sección de clave `historias` o no contiene historias reconocibles:**
 - Registrar: `[nombre-epica] — saltada (sin historias)`; si falta la sección, añadir `→ si se creó con una versión anterior del template: /memory-system migrate --from=epic-template-v1`
@@ -225,16 +228,18 @@ Crear el directorio `changes/STORY-[NNN]-[nombre-kebab]/` si no existe, luego cr
 
 Al completar el frontmatter del archivo generado, usar:
 - `status: SPECIFY` — estado inicial de toda historia generada desde una épica planificada (pendiente de refinamiento). No usar un estado posterior (`PLAN` o siguientes): saltaría los gates SPECIFY y PLAN que la máquina de estados declara secuenciales
-- `kind: feat` — tipo de historia por defecto; cambiar a `fix`, `chore` o `hotfix` según la naturaleza del trabajo (determina el prefijo de rama)
+- `kind` — el que deriva el Paso 4e de `epic-generate-stories` de la superficie inferida: `docs` si toda cae dentro del límite de `docs`; si no, `feat` por defecto, o `fix`, `chore` u `hotfix` según la naturaleza del trabajo (determina el prefijo de rama)
 - `parent: <EPIC-NN>-<slug>` — el **nombre del directorio** de la épica de origen (ej. `EPIC-01-features-spec-builder`), no el ID desnudo
 
-Si no se puede leer el template, generar el archivo con la siguiente estructura de fallback:
+Las notas adicionales llevan la línea `Archivos de cambio` (solo con superficie inferida) y, en una historia fusionada, la nota `Origen`, con las reglas del Paso 4e de `epic-generate-stories`; nunca la línea `Tamaño (ADR-0024)`.
+
+Si no se puede leer el template, generar el archivo con la siguiente estructura de fallback (`kind` y notas con las mismas reglas):
 
 ```markdown
 ---
 type: story
 id: <STORY-NNN>
-kind: feat
+kind: <kind derivado>
 slug: <nombre-del-directorio-de-historia>
 title: "<Nombre de la feature>"
 status: SPECIFY
@@ -278,6 +283,8 @@ Entonces [mensaje de error o comportamiento alternativo]
 
 Generado automáticamente desde la épica: [nombre del archivo de épica]
 Feature origen: [ID] — [Nombre de la feature]
+
+- **Archivos de cambio:** `<ruta>`, `<ruta>`
 ```
 
 ---
@@ -310,8 +317,14 @@ Al finalizar el procesamiento de todas las épicas, mostrar el resumen:
 ### Épicas sin historias (no procesadas)
 - changes/EPIC-NNN-nombre/
 
+### Revisión del desglose (ADR-0024) — <EPIC-NNN-slug>
+- Fusión 1 · C-1 (`skills/<skill>/SKILL.md`) · «<Nombre 1>» + «<Nombre 2>» — no confirmada
+...
+
 **Siguiente paso:** Ejecuta `/story-evaluation` para verificar la calidad de las historias generadas, o `/story-specify` para especificarlas de forma interactiva.
 ```
+
+Hay un bloque `Revisión del desglose` por cada épica con líneas F1 o con algún `story.md` generado sin superficie, con las formas fijas del Paso 5 de `epic-generate-stories` (propuesta con su estado, umbral, C-3 sin hermana, C-5, superficie vacía, template sin notas o `- Sin propuestas de fusión ni avisos`).
 
 ---
 
@@ -329,5 +342,5 @@ Al finalizar el procesamiento de todas las épicas, mostrar el resumen:
 
 ## Salida
 
-- Directorios `changes/STORY-[NNN]-[nombre-kebab]/story.md` creados — una historia por feature de cada épica procesada
-- Resumen consolidado con: épicas procesadas, historias generadas, historias saltadas, épicas sin historias
+- Directorios `changes/STORY-[NNN]-[nombre-kebab]/story.md` creados — una historia por feature de cada épica procesada (una por línea fusionada), con la línea `Archivos de cambio` cuando hay superficie inferida
+- Resumen consolidado con: épicas procesadas, historias generadas, historias saltadas, épicas sin historias y un bloque `Revisión del desglose` por épica

@@ -538,3 +538,16 @@ se registran como CR-001 y CR-002.
 - **Documento afectado**: design.md
 - **Acción requerida**: ninguna en `story.md`. Regla-2 pide las fusiones que pide C-3, y sobre una línea F1 solo se
   puede evaluar esa rama. TC-007 fija la interpretación.
+
+### CR-003
+
+- **Tipo**: decisión de implementación (recomendación 1 de `analyze.md`)
+- **Descripción**: el punto 3 de D-3 no fijaba el límite del comando de skill, y la ruta
+  `docs/guides/story-splitting-guide.md` de TC-009, TC-006 y TC-007 contiene la subcadena `/story-split`. El Paso 2a
+  exige que el `/<skill>` vaya precedido por el inicio de la línea, un espacio, un backtick o un paréntesis, y toma
+  como nombre la secuencia completa de minúsculas, dígitos y guiones que sigue a la barra. Los casos usan la guía
+  `docs/guides/corte-de-historias.md`. D-8 reutiliza la misma regla, porque nombra «el comando de un skill de su
+  superficie».
+- **Documento afectado**: design.md (D-3, D-13)
+- **Acción requerida**: ninguna. Aplicada en `skills/epic-generate-stories/SKILL.md` (Paso 2a) y en los dos
+  `evals.json` el 2026-11-29.
