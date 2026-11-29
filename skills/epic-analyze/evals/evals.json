@@ -1,7 +1,7 @@
 {
   "skill": "epic-analyze",
-  "version": "1.7.0",
-  "description": "Casos de prueba para epic-analyze (STORY-120): cruza la sección de historias de epic.md (localizada por la clave 'historias' del template de épica) con los story.md que declaran la épica como parent, escribe <EPIC_DIR>/epic-analyze-report.md desde un template leído en runtime (central → seed) con hallazgos INT-01…INT-06 y un veredicto APPROVED / NEEDS-REFINEMENT; desde STORY-121 añade la familia SAL-01…SAL-04 (cobertura de criterios de salida y smoke tests por las historias, con evidencia E1 mención explícita / E2 AC que verifica) y la tabla de cobertura del contrato de salida; desde STORY-122 añade la familia MAD-01…MAD-03 (madurez de las historias hijas: estado mínimo SPECIFY/DONE y referencias related a historias o épicas resolubles por ID), todos WARNING; nunca modifica epic.md ni story.md y se detiene sin escribir ante una épica no resuelta o un template ausente; desde BUG-003 un criterio con ID declarado (`**CS-<id>** — …`) se cubre por la mención de su ID (E1, como SMOKE-<N>), el reporte lo etiqueta con ese ID y cita su enunciado literal de epic.md.",
+  "version": "1.8.0",
+  "description": "Casos de prueba para epic-analyze (STORY-120): cruza la sección de historias de epic.md (localizada por la clave 'historias' del template de épica) con los story.md que declaran la épica como parent, escribe <EPIC_DIR>/epic-analyze-report.md desde un template leído en runtime (central → seed) con hallazgos INT-01…INT-06 y un veredicto APPROVED / NEEDS-REFINEMENT; desde STORY-121 añade la familia SAL-01…SAL-04 (cobertura de criterios de salida y smoke tests por las historias, con evidencia E1 mención explícita / E2 AC que verifica) y la tabla de cobertura del contrato de salida; desde STORY-122 añade la familia MAD-01…MAD-03 (madurez de las historias hijas: estado mínimo SPECIFY/DONE y referencias related a historias o épicas resolubles por ID), todos WARNING; nunca modifica epic.md ni story.md y se detiene sin escribir ante una épica no resuelta o un template ausente; desde BUG-003 un criterio con ID declarado (`**CS-<id>** — …`) se cubre por la mención de su ID (E1, como SMOKE-<N>), el reporte lo etiqueta con ese ID y cita su enunciado literal de epic.md. Desde STORY-204 añade la familia DES (DES-01, WARNING: un archivo de cambio de la línea `Archivos de cambio` compartido por ≥ 2 historias hijas activas).",
   "cases": [
     {
       "id": "TC-001",
@@ -1947,6 +1947,469 @@
         ]
       },
       "threshold": 1.0
+    },
+    {
+      "id": "TC-039",
+      "name": "archivo-compartido-des-01-precede-a-int-05",
+      "type": "happy-path",
+      "description": "[STORY-204 AC-1] Dos historias activas comparten un archivo; DES-01 precede al INT-05 de la F1, sin reescribir las fuentes.",
+      "input": {
+        "invocation": "/epic-analyze EPIC-30",
+        "mode": "manual",
+        "epics_dirs": [
+          "changes/EPIC-30-ejemplo/"
+        ],
+        "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
+        "epic_md_lines": [
+          "1: ---",
+          "2: type: epic",
+          "3: id: EPIC-30",
+          "4: title: \"Épica de ejemplo\"",
+          "5: ---",
+          "6: ",
+          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "18: - [ ] **STORY-201** — listar-clientes: historia del listado.",
+          "19: - [ ] **STORY-202** — filtrar-clientes: historia del listado.",
+          "20: - Exportar CSV: exporta el listado.",
+          "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
+          "22: - [ ] El listado funciona.",
+          "23: ",
+          "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "25: ### SMOKE-1 — Listado visible",
+          "26: ```gherkin",
+          "27: Escenario: Listado visible",
+          "28:   Dado clientes registrados",
+          "29:   Cuando el usuario abre el listado",
+          "30:   Entonces ve los clientes paginados",
+          "31: ```"
+        ],
+        "stories_note": "Los story.md listados en stories son los únicos que existen bajo changes/ y changes/archive/, y las épicas de epics_dirs las únicas EPIC-* de changes/; status, substatus y related de cada historia son los de su frontmatter (body_lines).",
+        "stories": [
+          {
+            "path": "changes/STORY-201-listar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: listar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          },
+          {
+            "path": "changes/STORY-202-filtrar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: filtrar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          }
+        ],
+        "templates": {
+          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
+        },
+        "today": "2026-11-29"
+      },
+      "expected": {
+        "contains": [
+          "DES-01",
+          "skills/listado/SKILL.md",
+          "changes/STORY-201-listar-clientes/story.md:10",
+          "changes/STORY-202-filtrar-clientes/story.md:10",
+          "H-001 [WARNING] — DES-01",
+          "H-002 [WARNING] — INT-05",
+          "warnings: 2",
+          "verdict: APPROVED"
+        ],
+        "not_contains": [
+          "H-001 [WARNING] — INT-05",
+          "H-003",
+          "epic.md ===",
+          "story.md ==="
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-040",
+      "name": "indice-y-referencias-de-contexto-sin-des",
+      "type": "edge-case",
+      "description": "[STORY-204 AC-2] Solo se comparte un índice; las rutas en AC y notas sin línea de archivos no aportan superficie ni alteran INT/SAL/MAD.",
+      "input": {
+        "invocation": "/epic-analyze EPIC-30",
+        "mode": "manual",
+        "epics_dirs": [
+          "changes/EPIC-30-ejemplo/"
+        ],
+        "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
+        "epic_md_lines": [
+          "1: ---",
+          "2: type: epic",
+          "3: id: EPIC-30",
+          "4: title: \"Épica de ejemplo\"",
+          "5: ---",
+          "6: ",
+          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "18: - [ ] **STORY-201** — listar-clientes: historia del listado.",
+          "19: - [ ] **STORY-202** — filtrar-clientes: historia del listado.",
+          "20: - [ ] **STORY-203** — ordenar-clientes: historia del listado.",
+          "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
+          "22: - [ ] El listado funciona.",
+          "23: ",
+          "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "25: ### SMOKE-1 — Listado visible",
+          "26: ```gherkin",
+          "27: Escenario: Listado visible",
+          "28:   Dado clientes registrados",
+          "29:   Cuando el usuario abre el listado",
+          "30:   Entonces ve los clientes paginados",
+          "31: ```"
+        ],
+        "stories_note": "Los story.md listados en stories son los únicos que existen bajo changes/ y changes/archive/, y las épicas de epics_dirs las únicas EPIC-* de changes/; status, substatus y related de cada historia son los de su frontmatter (body_lines).",
+        "stories": [
+          {
+            "path": "changes/STORY-201-listar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: listar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `docs/index.md`, `skills/alta/SKILL.md`",
+              "11: ### AC-1 — Listado",
+              "12: ```gherkin",
+              "13: Dado el listado",
+              "14: Cuando se consulta",
+              "15: Entonces se usa `skills/listado/SKILL.md`",
+              "16: ```"
+            ]
+          },
+          {
+            "path": "changes/STORY-202-filtrar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: filtrar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `docs/index.md`, `skills/baja/SKILL.md`",
+              "11: ### AC-1 — Listado",
+              "12: ```gherkin",
+              "13: Dado el listado",
+              "14: Cuando se consulta",
+              "15: Entonces se usa `skills/listado/SKILL.md`",
+              "16: ```"
+            ]
+          },
+          {
+            "path": "changes/STORY-203-ordenar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: ordenar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: ## 🔗 Notas adicionales",
+              "11: - Referencia de contexto: `skills/listado/SKILL.md`."
+            ]
+          }
+        ],
+        "templates": {
+          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
+        },
+        "today": "2026-11-29"
+      },
+      "expected": {
+        "contains": [
+          "verdict: APPROVED",
+          "warnings: 0",
+          "Sin hallazgos."
+        ],
+        "not_contains": [
+          "DES-01",
+          "INT-0",
+          "SAL-0",
+          "MAD-0"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-041",
+      "name": "tres-historias-un-solo-des-01",
+      "type": "happy-path",
+      "description": "[STORY-204 AC-3] Ninguna archivada: tres historias activas producen un único DES-01 para el archivo, con las tres ubicaciones.",
+      "input": {
+        "invocation": "/epic-analyze EPIC-30",
+        "mode": "manual",
+        "epics_dirs": [
+          "changes/EPIC-30-ejemplo/"
+        ],
+        "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
+        "epic_md_lines": [
+          "1: ---",
+          "2: type: epic",
+          "3: id: EPIC-30",
+          "4: title: \"Épica de ejemplo\"",
+          "5: ---",
+          "6: ",
+          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "18: - [ ] **STORY-201** — listar-clientes: historia del listado.",
+          "19: - [ ] **STORY-202** — filtrar-clientes: historia del listado.",
+          "20: - [ ] **STORY-203** — ordenar-clientes: historia del listado.",
+          "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
+          "22: - [ ] El listado funciona.",
+          "23: ",
+          "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "25: ### SMOKE-1 — Listado visible",
+          "26: ```gherkin",
+          "27: Escenario: Listado visible",
+          "28:   Dado clientes registrados",
+          "29:   Cuando el usuario abre el listado",
+          "30:   Entonces ve los clientes paginados",
+          "31: ```"
+        ],
+        "stories_note": "Los story.md listados en stories son los únicos que existen bajo changes/ y changes/archive/, y las épicas de epics_dirs las únicas EPIC-* de changes/; status, substatus y related de cada historia son los de su frontmatter (body_lines).",
+        "stories": [
+          {
+            "path": "changes/STORY-201-listar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: listar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          },
+          {
+            "path": "changes/STORY-202-filtrar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: filtrar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          },
+          {
+            "path": "changes/STORY-203-ordenar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: ordenar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          }
+        ],
+        "templates": {
+          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
+        },
+        "today": "2026-11-29"
+      },
+      "expected": {
+        "contains": [
+          "DES-01",
+          "changes/STORY-201-listar-clientes/story.md:10",
+          "changes/STORY-202-filtrar-clientes/story.md:10",
+          "changes/STORY-203-ordenar-clientes/story.md:10",
+          "warnings: 1",
+          "verdict: APPROVED"
+        ],
+        "not_contains": [
+          "H-002",
+          "epic.md ===",
+          "story.md ==="
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-042",
+      "name": "archivadas-no-cuentan-para-des",
+      "type": "edge-case",
+      "description": "[STORY-204 AC-3] Dos archivadas: solo la tercera historia permanece activa; las archivadas resuelven para INT/SAL/MAD pero no cuentan para DES.",
+      "input": {
+        "invocation": "/epic-analyze EPIC-30",
+        "mode": "manual",
+        "epics_dirs": [
+          "changes/EPIC-30-ejemplo/"
+        ],
+        "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
+        "epic_md_lines": [
+          "1: ---",
+          "2: type: epic",
+          "3: id: EPIC-30",
+          "4: title: \"Épica de ejemplo\"",
+          "5: ---",
+          "6: ",
+          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "18: - [x] **STORY-201** — listar-clientes: historia del listado.",
+          "19: - [x] **STORY-202** — filtrar-clientes: historia del listado.",
+          "20: - [ ] **STORY-203** — ordenar-clientes: historia del listado.",
+          "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
+          "22: - [ ] El listado funciona.",
+          "23: ",
+          "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "25: ### SMOKE-1 — Listado visible",
+          "26: ```gherkin",
+          "27: Escenario: Listado visible",
+          "28:   Dado clientes registrados",
+          "29:   Cuando el usuario abre el listado",
+          "30:   Entonces ve los clientes paginados",
+          "31: ```"
+        ],
+        "stories_note": "Los story.md listados en stories son los únicos que existen bajo changes/ y changes/archive/, y las épicas de epics_dirs las únicas EPIC-* de changes/; status, substatus y related de cada historia son los de su frontmatter (body_lines).",
+        "stories": [
+          {
+            "path": "changes/archive/2026-10-01-STORY-201-listar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "COMPLETED",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: COMPLETED",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: listar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          },
+          {
+            "path": "changes/archive/2026-10-01-STORY-202-filtrar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "COMPLETED",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: COMPLETED",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: filtrar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          },
+          {
+            "path": "changes/STORY-203-ordenar-clientes/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia: ordenar-clientes",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica.",
+              "10: - **Archivos de cambio:** `skills/listado/SKILL.md`"
+            ]
+          }
+        ],
+        "templates": {
+          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
+        },
+        "today": "2026-11-29"
+      },
+      "expected": {
+        "contains": [
+          "verdict: APPROVED",
+          "Sin hallazgos."
+        ],
+        "not_contains": [
+          "DES-01",
+          "INT-01",
+          "MAD-01"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }
