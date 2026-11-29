@@ -6,7 +6,7 @@ kind: feat
 slug: STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd
 title: "Implementación y verificación de historias docs sin TDD"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
 updated: 2026-11-28
@@ -34,7 +34,7 @@ Dado una historia STORY-NNN con "kind: docs" en "PLAN/DONE" cuyas tareas de "tas
 Cuando el usuario ejecuta "/story-implement-tasks STORY-NNN", "/story-code-review STORY-NNN" y "/story-verify STORY-NNN"
 Entonces no se creó ningún archivo de test
   Y la tabla «Verificación por tarea» de "implement-report.md" registra el comando de cada tarea con su resultado esperado y el obtenido
-  Y "verify-report.md" emite "APPROVED" con esos comandos como evidencia
+  Y "verify-report.md" emite "APPROVED" con esos comandos como evidencia, además de las suites "required: true"
 ```
 
 ### AC-2 - Escenario alternativo – /story-implement sin fase RED
@@ -56,17 +56,26 @@ Entonces "verify-report.md" registra el comando de T002 con el resultado obtenid
 
 ### AC-4 - Escenario alternativo – Tarea fuera del límite de docs
 ```gherkin
-Dado una historia STORY-NNN con "kind: docs" cuya tarea T003 cambia "skills/<skill>/SKILL.md"
+Dado una historia STORY-NNN con "kind: docs" en "PLAN/DONE" cuya tarea T003 cambia "skills/<skill>/SKILL.md"
 Cuando el usuario ejecuta "/story-implement-tasks STORY-NNN"
 Entonces al llegar a T003 emite un aviso que nombra T003 y "skills/<skill>/SKILL.md"
   Y aplica TDD desde T003, con el aviso registrado en "implement-report.md"
   Pero "story.md" conserva "kind: docs"
 ```
 
+### AC-5 - Escenario alternativo / error – Comando que falla al implementar
+```gherkin
+Dado una historia STORY-NNN con "kind: docs" en "PLAN/DONE" cuyo comando de verificación de T002 no da el resultado esperado después de aplicarla
+Cuando el usuario ejecuta "/story-implement-tasks STORY-NNN"
+Entonces la fila de T002 en la tabla «Verificación por tarea» de "implement-report.md" registra el resultado obtenido
+  Y T002 no queda marcada como "[x]" en "tasks.md"
+  Pero "story.md" no pasa a "IMPLEMENT/DONE"
+```
+
 ## Reglas (reglas de negocio) *(si aplica)*
 - **Regla-1:** en una historia `docs`, `/story-implement-tasks` y `/story-implement` MUST NOT generar pruebas ni ejecutar la fase RED: aplican cada tarea y ejecutan su comando de verificación → cubierta por [AC-1, AC-2]
-- **Regla-2:** `/story-implement-tasks` MUST registrar cada tarea en la tabla «Verificación por tarea» de `implement-report.md`, con las columnas `Tarea | Comando | Esperado | Obtenido | Estado`; una tarea cuyo comando no da el resultado esperado no está terminada → cubierta por [AC-1]
-- **Regla-3:** `/story-verify` MUST volver a ejecutar los comandos que declara `tasks.md`, registrar cada uno con su resultado en `verify-report.md` y emitir `APPROVED` solo si todos dan el resultado esperado → cubierta por [AC-1, AC-3]
+- **Regla-2:** `/story-implement-tasks` MUST registrar cada tarea en la tabla «Verificación por tarea» de `implement-report.md`, con las columnas `Tarea | Comando | Esperado | Obtenido | Estado`; una tarea cuyo comando no da el resultado esperado no está terminada → cubierta por [AC-1, AC-5]
+- **Regla-3:** `/story-verify` MUST volver a ejecutar los comandos que declara `tasks.md`, registrar cada uno con su resultado en `verify-report.md` y emitir `APPROVED` solo si todos dan el resultado esperado; las suites `required: true` de `sddf.config.yaml › verify` y el DoD VERIFY se siguen aplicando, y los comandos se suman como evidencia → cubierta por [AC-1, AC-3]
 - **Regla-4:** una tarea que cambia un archivo fuera del límite de `docs` de ADR-0024 MUST producir un aviso con la tarea y el archivo, registrado en `implement-report.md`, y el recorrido completo desde esa tarea; el ejecutor MUST NOT cambiar `kind`, porque no es su escritor (principio 13 de la constitución) → cubierta por [AC-4]
 
 ## ⚙️ Criterios no funcionales específicos *(si aplica)*

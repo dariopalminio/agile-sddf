@@ -6,7 +6,7 @@ kind: feat
 slug: STORY-204-aviso-de-sobre-desglose-en-epic-analyze
 title: "Aviso de sobre-desglose en epic-analyze"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
 updated: 2026-11-28
@@ -31,8 +31,10 @@ En EPIC-029, aun después de reagrupar de 14 a 8 historias, STORY-188 a STORY-19
 ### AC-1 - Escenario principal – Dos historias hijas cambian el mismo SKILL.md
 ```gherkin
 Dado una épica con dos historias hijas en "SPECIFY/DONE" cuyas líneas "Archivos de cambio" citan "skills/<skill>/SKILL.md"
+  Y una línea F1 en su índice
 Cuando el usuario ejecuta "/epic-analyze" sobre la épica
 Entonces "epic-analyze-report.md" tiene un hallazgo WARNING "DES-01" con la ruta "skills/<skill>/SKILL.md" y la ubicación "<ruta del story.md>:<línea>" de cada historia
+  Y ese hallazgo precede en el reporte al "INT-05" de la línea F1
   Y "epic.md" y los dos "story.md" no cambian
 ```
 
@@ -40,6 +42,7 @@ Entonces "epic-analyze-report.md" tiene un hallazgo WARNING "DES-01" con la ruta
 ```gherkin
 Dado una épica con dos historias hijas cuyas líneas "Archivos de cambio" solo comparten "docs/index.md"
   Y que citan el mismo "skills/<skill>/SKILL.md" solo en sus criterios de aceptación
+  Y una tercera historia hija, sin la línea "Archivos de cambio", que cita ese "SKILL.md" en sus notas adicionales
 Cuando el usuario ejecuta "/epic-analyze" sobre la épica
 Entonces "epic-analyze-report.md" no tiene hallazgos "DES-01"
   Y los hallazgos de las familias INT, SAL y MAD son los mismos que sin la familia DES

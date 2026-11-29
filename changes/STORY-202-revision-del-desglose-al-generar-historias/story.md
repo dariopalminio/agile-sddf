@@ -6,7 +6,7 @@ kind: feat
 slug: STORY-202-revision-del-desglose-al-generar-historias
 title: "Revisión del desglose al generar historias"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
 updated: 2026-11-28
@@ -37,32 +37,35 @@ Entonces "epic.md" queda con dos líneas F2, una de ellas la fusión de las dos 
   Y se genera un "story.md" por línea F2, cada uno con su línea "Archivos de cambio"
 ```
 
-### AC-2 - Escenario alternativo / error – Fusión sin confirmar en /epic-generate-all-stories
+### AC-2 - Escenario alternativo / error – Fusión propuesta sin confirmar en /epic-generate-all-stories
 ```gherkin
-Dado la misma épica con tres historias planificadas (F1)
-Cuando el usuario ejecuta "/epic-generate-all-stories" y no confirma la fusión propuesta para esa épica
-Entonces "epic.md" queda con tres líneas F2 cuyo nombre y descripción son byte a byte los de las líneas F1
-  Y se genera un "story.md" por línea F2
-  Pero el resumen lista la fusión propuesta con el criterio de ADR-0024 que la motiva
+Escenario: Fusión propuesta sin confirmar, según el criterio que la motiva
+  Dado una épica con tres historias planificadas (F1), dos de ellas <motivo>
+  Cuando el usuario ejecuta "/epic-generate-all-stories" y no confirma la fusión propuesta para esa épica
+  Entonces "epic.md" queda con tres líneas F2 cuyo nombre y descripción son byte a byte los de las líneas F1
+    Y se genera un "story.md" por línea F2
+    Pero el resumen lista la fusión propuesta con el criterio <criterio> de ADR-0024
+Ejemplos:
+  | motivo                                                                                                                        | criterio |
+  | con cambios de complejidad local en el mismo "skills/<skill>/SKILL.md"                                                        | C-1      |
+  | comparten un archivo de cambio y los cambios de una son solo mecánicos                                                        | C-3      |
+  | cambian guías distintas de "docs/guides/", dos cada una y con cambios locales, que verifica el mismo grep de un criterio de salida | C-4      |
 ```
 
-### AC-3 - Escenario con datos – Aviso de objetivos mezclados y tipo docs
+### AC-3 - Escenario alternativo – Revisión sin fusiones: objetivos mezclados y tipo docs
 ```gherkin
-Escenario: Revisión de una épica sin fusiones que proponer
-  Dado una épica cuyas historias planificadas (F1) no cumplen C-1, C-3 ni C-4 de ADR-0024
-    Y <situación>
-  Cuando el usuario ejecuta "/epic-generate-stories" sobre la épica
-  Entonces ninguna línea se fusiona
-    Y <resultado>
-Ejemplos:
-  | situación                                                                                            | resultado                                                                       |
-  | las líneas forman dos grupos que no comparten archivos de cambio, criterios de salida ni smoke tests | el resumen avisa que la épica mezcla objetivos (C-5) y sugiere separarla        |
-  | una línea solo cambia Markdown de "docs/guides/" y otra cambia "skills/<skill>/SKILL.md"             | el "story.md" de la primera tiene "kind: docs" y el de la segunda, "kind: feat" |
+Dado una épica con dos historias planificadas (F1) que no cumplen C-1, C-3 ni C-4 de ADR-0024
+  Y no comparten archivos de cambio, criterios de salida ni smoke tests
+  Y una de ellas solo cambia Markdown de "docs/guides/" y la otra cambia "skills/<skill>/SKILL.md"
+Cuando el usuario ejecuta "/epic-generate-stories" sobre la épica
+Entonces ninguna línea se fusiona y se genera un "story.md" por línea F2
+  Y el resumen avisa que la épica mezcla objetivos (C-5) y sugiere separarla
+  Y el "story.md" de la primera tiene "kind: docs" y el de la segunda, "kind: feat"
 ```
 
 ## Reglas (reglas de negocio) *(si aplica)*
 - **Regla-1:** la revisión MUST ejecutarse antes de asignar IDs y considerar solo las líneas F1; las líneas F2 y F3 y sus `story.md` no se fusionan ni cambian de `kind` → cubierta por [AC-1, AC-2]
-- **Regla-2:** el skill MUST proponer las fusiones que piden C-1 (superficie de cambio), C-3 (micro-historia) y C-4 (documentación que se valida en conjunto) de ADR-0024, y avisar de C-5 (objetivos mezclados) sin fusionar ni bloquear la generación → cubierta por [AC-1, AC-3]
+- **Regla-2:** el skill MUST proponer las fusiones que piden C-1 (superficie de cambio), C-3 (micro-historia) y C-4 (documentación que se valida en conjunto) de ADR-0024, y avisar de C-5 (objetivos mezclados) sin fusionar ni bloquear la generación → cubierta por [AC-1, AC-2, AC-3]
 - **Regla-3:** una fusión MUST escribirse en `epic.md` solo con confirmación humana; sin ella, las líneas F1 conservan byte a byte su nombre y su descripción, y la propuesta va al resumen → cubierta por [AC-1, AC-2]
 - **Regla-4:** cada `story.md` generado MUST declarar la línea `Archivos de cambio` con la superficie que el skill infiere de la línea y de las notas de la épica, y MUST llevar `kind: docs` solo si toda esa superficie cae dentro del límite de `docs` de ADR-0024 → cubierta por [AC-1, AC-3]
 - **Regla-5:** `/epic-generate-all-stories` MUST aplicar la misma revisión a cada épica que procesa → cubierta por [AC-2]

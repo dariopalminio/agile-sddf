@@ -6,7 +6,7 @@ kind: feat
 slug: STORY-203-tamano-de-historia-conciliado-con-el-costo-de-la-epica
 title: "Tamaño de historia conciliado con el costo de la épica"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
 updated: 2026-11-28
@@ -28,12 +28,17 @@ La rúbrica de S cuenta cada fila de `Ejemplos` como un escenario (`skills/story
 
 ## ✅ Criterios de aceptación (escenarios Gherkin)
 
-### AC-1 - Escenario principal – Historia grande por decisión del PO
+### AC-1 - Escenario principal – Historia grande con el tamaño conciliado
 ```gherkin
-Dado una historia STORY-NNN con "S – Small = 1" y, en sus notas adicionales, la línea "Tamaño (ADR-0024): decisión del PO — <motivo> (<YYYY-MM-DD>)"
-Cuando el usuario ejecuta "/story-specify STORY-NNN"
-Entonces "finvest-evaluation-report.md" no tiene "verdict: SPLIT", conserva "S – Small: 1 / 5" y registra la línea "Conciliación de tamaño (ADR-0024): decisión del PO — <motivo>"
-  Y "/story-specify" no invoca "/story-split"
+Escenario: Historia grande conciliada por <vía>
+  Dado una historia STORY-NNN con "S – Small = 1" y, en sus notas adicionales, <líneas>
+  Cuando el usuario ejecuta "/story-specify STORY-NNN"
+  Entonces "finvest-evaluation-report.md" no tiene "verdict: SPLIT", conserva "S – Small: 1 / 5" y registra la línea "Conciliación de tamaño (ADR-0024): <vía> — <evidencia>"
+    Y "/story-specify" no invoca "/story-split"
+Ejemplos:
+  | vía             | líneas                                                                                                     | evidencia                            |
+  | umbral          | la línea "Archivos de cambio" con 3 "SKILL.md" y 12 archivos, sin la línea "Tamaño (ADR-0024)"             | 3 "SKILL.md" y 12 archivos de cambio |
+  | decisión del PO | la línea "Tamaño (ADR-0024): decisión del PO — <motivo> (<YYYY-MM-DD>)", sin la línea "Archivos de cambio" | <motivo>                             |
 ```
 
 ### AC-2 - Escenario alternativo / error – Sin vía de conciliación
