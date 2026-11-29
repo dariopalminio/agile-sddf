@@ -5,11 +5,11 @@ id: STORY-207
 kind: feat
 slug: STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias
 title: "Tipo docs en la plantilla, el dominio y las guías"
-status: PLAN
+status: CODE-REVIEW
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 related:
   - EPIC-031-optimizar-desglose-de-epicas
   - STORY-202-revision-del-desglose-al-generar-historias
@@ -100,4 +100,4 @@ Ejemplos:
 - **Punto de partida (medido el 2026-11-28):** el grep de CS-1 devuelve 15 líneas en 13 archivos, 2 de ellas de STORY-202. `README.md:518` está en la guía de migración desde 1.x: el diseño decide si nombra `docs` o deja de enumerar los valores.
 - **Plantilla compartida con STORY-203:** allí el cambio de las dos copias es mecánico (una anotación `escritor:`), así que C-1 de ADR-0024 no obliga a fusionarlas; DES-01 lo avisará igual, porque no mira la complejidad del cambio.
 - **Rúbrica FINVEST:** se especifica con la rúbrica actual; si obtiene `SPLIT` antes de que se entregue STORY-203, decide el PO y lo registra en la historia (épica, «Orden y coordinación»).
-- **Archivos de cambio:** `docs/templates/story-template.md`, `skills/story-creation/assets/story-template.md`, `skills/story-creation/SKILL.md`, `skills/story-creation/evals/evals.json`, `skills/header-aggregation/SKILL.md`, `skills/header-aggregation/evals/evals.json`, `docs/constitution.md`, `docs/domains/domain.md`, `docs/domains/domain-story-lifecycle.md`, `docs/requirements/non-functional/NFR-009-metadatos-de-trazabilidad-en-todos-los-documentos.md`, `README.md`, `docs/guides/flight-leves-model.md`, `docs/guides/branching-strategy-sddf-git-flow.md`, `docs/guides/organization-of-artifacts.md`, `docs/guides/skill-structural-pattern.md`
+- **Archivos de cambio:** `docs/templates/story-template.md`, `skills/story-creation/assets/story-template.md`, `skills/story-creation/SKILL.md`, `skills/story-creation/evals/evals.json`, `skills/header-aggregation/SKILL.md`, `skills/header-aggregation/evals/evals.json`, `skills/header-aggregation/examples/con-frontmatter/changes/STORY-903-fixture-kind-docs/story.md`, `docs/constitution.md`, `docs/domains/domain.md`, `docs/domains/domain-story-lifecycle.md`, `docs/requirements/non-functional/NFR-009-metadatos-de-trazabilidad-en-todos-los-documentos.md`, `README.md`, `docs/guides/flight-leves-model.md`, `docs/guides/branching-strategy-sddf-git-flow.md`, `docs/guides/organization-of-artifacts.md`, `docs/guides/skill-structural-pattern.md`

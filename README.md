@@ -515,7 +515,7 @@ La versión 2.0.0 cambió el nivel intermedio de `release` a `epic`, numeró los
 Después de renombrar los directorios y referencias internas:
 
 1. Conserva el número de cada historia al pasar de `FEAT-NNN` a `STORY-NNN`.
-2. Añade o revisa el campo `kind` de cada historia (`feat`, `fix`, `chore` u `hotfix`).
+2. Añade o revisa el campo `kind` de cada historia (`feat`, `fix`, `chore` u `hotfix`; `docs` no se asigna a las historias migradas, ADR-0024).
 3. Elimina a mano skills `release-*` y templates históricos que queden huérfanos: el instalador copia, pero no borra artefactos obsoletos.
 4. Reinstala con `npx agile-sddf install --target <runtime> --force`.
 

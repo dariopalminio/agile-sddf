@@ -108,7 +108,7 @@ La lógica de dominio vive en los templates (estructura) y en los agentes (crite
 Los requisitos usan `FR-NNN`/`NFR-NNN` y no son work items.
 
 El prefijo del ID nombra el **nivel**, nunca el tipo de trabajo. El tipo de una historia
-(`feat` / `fix` / `chore` / `hotfix`) vive en el campo `kind` del frontmatter y en el prefijo
+(`feat` / `fix` / `chore` / `hotfix` / `docs`) vive en el campo `kind` del frontmatter y en el prefijo
 de su rama. No se admiten prefijos de ID por tipo (`BUG-`, `CHORE-`): rompen el globbing por nivel.
 
 ### 8. Frontmatter YAML en documentos generados
@@ -117,7 +117,7 @@ de su rama. No se admiten prefijos de ID por tipo (`BUG-`, `CHORE-`): rompen el 
 ---
 type: epic | story | product | requirement | srs | wiki
 id: EPIC-NN | STORY-NNN | FR-NNN | NFR-NNN
-kind: feat | fix | chore | hotfix             # solo si type = story
+kind: feat | fix | chore | hotfix | docs      # solo si type = story
 kind: functional | non-functional             # solo si type = requirement
 slug: nombre-kebab
 status: BACKLOG | DISCOVERY | PLANNING | ...

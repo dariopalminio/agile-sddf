@@ -20,7 +20,7 @@ Los campos se omiten cuando no aplican al tipo.
 alwaysApply: false                         # solo story, epic y wiki
 type: <epic | story | product | requirement | srs | wiki>
 id: <EPIC-NN | STORY-NNN | FR-NNN | NFR-NNN>
-kind: <feat | fix | chore | hotfix | functional | non-functional>
+kind: <feat | fix | chore | hotfix | docs | functional | non-functional>
 slug: <nombre-kebab>
 title: "<Título legible del documento>"
 status: <valor según tipo>

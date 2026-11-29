@@ -150,6 +150,16 @@ Si el usuario no proporcionó suficiente información, preguntar:
 
 Si el input es suficiente, inferir los valores razonablemente sin preguntar.
 
+#### Identificar los archivos de cambio
+
+Los **archivos de cambio** de la necesidad son las **rutas literales de archivo** (con extensión, relativas a `REPO_ROOT`) que la necesidad cita como archivos a crear, modificar o borrar (ADR-0024). Se registran en el orden en que la necesidad las cita.
+
+- Una ruta cuenta aunque el archivo todavía no exista (archivo a crear): el límite de `docs` es por ruta, no por existencia.
+- Un directorio (`docs/guides/`), un glob (`docs/**/*.md`), un archivo nombrado sin su ruta («la guía de ramas») o un skill nombrado por su comando (`/story-split`) **no identifican un archivo**: no se infieren rutas a partir de ellos.
+- Los artefactos de la propia historia (`changes/STORY-NNN-<slug>/`) no son archivos de cambio.
+
+Si la necesidad no cita ninguna ruta literal de archivo, la historia no tiene archivos de cambio identificados: no se pregunta la lista. Los archivos de cambio deciden la propuesta de `kind` y la línea `Archivos de cambio` del Paso 7.
+
 ---
 
 ### Paso 4 — Redactar `Como/Quiero/Para`
@@ -246,9 +256,37 @@ Si el directorio `STORY-{NNN}-{slug}/` ya existe, incrementar NNN hasta encontra
 
 En el archivo `story.md`, completar los campos del frontmatter con los valores resueltos:
 - `id: STORY-{NNN}`
-- `kind: feat` — tipo de historia por defecto; preguntar al usuario si el trabajo es una corrección (`fix`), una tarea técnica (`chore`) o urgente en producción (`hotfix`). Determina el prefijo de rama
+- `kind: <tipo elegido>` — tipo de historia; determina el prefijo de rama. Se decide con la propuesta y la pregunta del tipo de abajo
 - `slug: STORY-{NNN}-{slug}`
 - `status: SPECIFY` — estado inicial de toda historia creada directamente
+
+##### Propuesta de `kind`
+
+La propuesta la decide la primera fila que coincide, a partir de los archivos de cambio identificados en el Paso 3:
+
+| # | Condición | Propuesta | Motivo que se muestra |
+|---|---|---|---|
+| 1 | No hay archivos de cambio identificados | `feat`, salvo que la necesidad declare una corrección (`fix`), una tarea técnica (`chore`) o una urgencia en producción (`hotfix`), como hoy; no propone `docs` | — |
+| 2 | Algún archivo de cambio no termina en `.md`, o su ruta empieza por `skills/`, `docs/templates/`, `docs/guardrails/` o `docs/policies/` | la misma de la fila 1 | `docs no se propone: <archivo> sale del límite de docs (ADR-0024)`, con el primer archivo fuera del límite |
+| 3 | Todos los archivos de cambio caen dentro del límite de `docs` | `docs` | `todos los archivos de cambio caen dentro del límite de docs (ADR-0024)` |
+
+**Límite de `docs` (ADR-0024):** una historia `docs` solo crea, modifica o borra archivos `*.md` fuera de `skills/`, `docs/templates/`, `docs/guardrails/` y `docs/policies/`. Sigue una vía ligera, sin `testcases.md` ni TDD, que se activa solo con `kind: docs`. `docs` se ofrece siempre entre las opciones: la tabla solo decide la propuesta, y el usuario puede elegir cualquier valor.
+
+##### Pregunta del tipo
+
+- **Modo manual:** antes de guardar, preguntar con esta línea fija, seguida del motivo de la tabla si lo hay. Una respuesta vacía acepta la propuesta.
+
+  ```
+  ¿Tipo de la historia? feat | fix | chore | hotfix | docs (propuesto: <kind>)
+  ```
+
+- **Modo automático:** no preguntar; usar la propuesta.
+
+#### Completar las líneas opcionales de las notas adicionales
+
+- **`Archivos de cambio`:** si el Paso 3 identificó al menos un archivo de cambio, escribir en la sección de notas adicionales la línea `- **Archivos de cambio:** ` seguida de las rutas, cada una entre backticks, separadas por `, ` y en el orden en que la necesidad las cita. Se escribe cualquiera que sea el tipo elegido. Sin archivos identificados, omitir la línea.
+- **`Tamaño (ADR-0024)`:** nunca escribirla; su escritor es la autoría manual.
+- Las demás líneas de ejemplo de la sección se omiten cuando no tienen contenido, como las secciones `*(si aplica)*`.
 
 #### Mostrar resumen
 
@@ -260,6 +298,9 @@ Después de guardar, mostrar en la conversación:
 [Historia completa en formato story-template.md]
 
 ---
+**Tipo de la historia:** <kind> — opciones: feat | fix | chore | hotfix | docs
+[Motivo de la propuesta de kind, si la tabla lo define]
+
 **Nota FINVEST:** Esta historia está lista para evaluarse con `/story-evaluation`.
 ```
 

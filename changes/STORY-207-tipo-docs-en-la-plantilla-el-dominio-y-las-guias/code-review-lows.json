@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "generated": "2026-11-29",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/domains/domain-story-lifecycle.md:133-134",
+      "description": "Filas PLAN/IMPLEMENT, viñeta Docs y párrafo Límite de docs describen como vigente una vía ligera que aún no implementa ningún skill (STORY-205/206)",
+      "hash": "951d53540636ccbe"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-creation/SKILL.md:270-270",
+      "description": "Límite de docs por prefijo literal sin normalizar la ruta (separador  barra invertida , ./, .., absoluta); fusionado con Security-Reviewer",
+      "hash": "8453d66d50743718"
+    },
+    {
+      "id": "L3",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-creation/SKILL.md:130-130",
+      "description": "Señal del Tipo B (contiene / o  barra invertida , o termina en .md) confunde prosa que cita rutas con una ruta",
+      "hash": "265fcf2e79447bc8"
+    },
+    {
+      "id": "L4",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-creation/SKILL.md:273-273",
+      "description": "El límite de docs se repite en la fila 2 y en el párrafo Límite de docs: tercer punto de cambio no previsto en F-6",
+      "hash": "935162dbfc38ae86"
+    },
+    {
+      "id": "L5",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-creation/SKILL.md:269-269",
+      "description": "Referencia temporal «como hoy» en la fila 1",
+      "hash": "3403613a8f8ef65c"
+    },
+    {
+      "id": "L6",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-creation/evals/evals.json:130-130",
+      "description": "Aserciones de TC-006…TC-008 más débiles que sus casos (segunda ruta, propuesto: docs, archivo del motivo)",
+      "hash": "96f473ca0cecd5bc"
+    },
+    {
+      "id": "L7",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-creation/SKILL.md:158-158",
+      "description": "El Dado de AC-3 admite una necesidad que solo nombra el directorio, que recibe feat según D-4",
+      "hash": "917bddd30f952cbe"
+    },
+    {
+      "id": "L8",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias/story.md:81-81",
+      "description": "CNF-1 (evals antes que SKILL.md) no comprobable en git sin commits",
+      "hash": "c55fdf8613958847"
+    },
+    {
+      "id": "L9",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias/testcases.md:70-86",
+      "description": "Test Cases Progress con las 17 entradas en [ ] y evals EV-001…EV-005 sin ejecutar",
+      "hash": "7b1bad15b70e3356"
+    },
+    {
+      "id": "L10",
+      "reviewer": "integration-reviewer",
+      "location": "docs/templates/story-template.md:82-82",
+      "description": "Placeholder de Archivos de cambio entre backticks con la forma de una ruta literal",
+      "hash": "6c88fe9fa5070328"
+    },
+    {
+      "id": "L11",
+      "reviewer": "integration-reviewer",
+      "location": "skills/header-aggregation/evals/evals.json:151-151",
+      "description": "La description de TC-006 omite alwaysApply entre los campos que faltan al fixture",
+      "hash": "220709edeba28c04"
+    },
+    {
+      "id": "L12",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias/design.md:401-402",
+      "description": "Autoevaluación dice que story-creation lee ADR-0024; el skill incorpora el límite y solo lee la plantilla",
+      "hash": "6784cc4117c17336"
+    },
+    {
+      "id": "L13",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias/testcases.md:46-48",
+      "description": "IT-003…IT-005 sin referencia D-N de diseño",
+      "hash": "12960b514e4bf72e"
+    },
+    {
+      "id": "L14",
+      "reviewer": "security-reviewer",
+      "location": "docs/domains/domain-story-lifecycle.md:133-134",
+      "description": "Filas PLAN/IMPLEMENT omiten que el comando de verificación es de solo lectura y se ejecuta desde REPO_ROOT",
+      "hash": "951d53540636ccbe"
+    },
+    {
+      "id": "L15",
+      "reviewer": "security-reviewer",
+      "location": "skills/story-creation/SKILL.md:201-201",
+      "description": "PREEXISTENTE: ejemplo Gherkin con ana@ejemplo.com, dominio no reservado",
+      "hash": "3a8facc081e7ac17"
+    }
+  ]
+}

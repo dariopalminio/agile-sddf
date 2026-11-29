@@ -7,7 +7,7 @@ status: PLAN
 substatus: IN-PROGRESS
 parent: null
 created: 2026-11-25
-updated: 2026-11-28
+updated: 2026-11-29
 related: []
 ---
 
@@ -25,7 +25,7 @@ Reducir el costo total de proceso de una épica (artefactos, puertas humanas y c
 
 ## Historias
 
-- [ ] **STORY-207** — Tipo docs en la plantilla, el dominio y las guías: Como Solo Builder que crea una historia que solo cambia documentación, quiero que `/story-creation` me ofrezca el tipo `docs` al preguntar el tipo de la historia, y que la plantilla de historia y los documentos y skills que enumeran `kind` lo definan junto a `feat`, `fix`, `chore` y `hotfix`, con las líneas opcionales `Archivos de cambio` y `Tamaño (ADR-0024)` en la plantilla, para que mis historias de documentación declaren desde su creación el tipo que activa la vía ligera de ADR-0024, sin editar `kind` a mano
+- [x] **STORY-207** — Tipo docs en la plantilla, el dominio y las guías: Como Solo Builder que crea una historia que solo cambia documentación, quiero que `/story-creation` me ofrezca el tipo `docs` al preguntar el tipo de la historia, y que la plantilla de historia y los documentos y skills que enumeran `kind` lo definan junto a `feat`, `fix`, `chore` y `hotfix`, con las líneas opcionales `Archivos de cambio` y `Tamaño (ADR-0024)` en la plantilla, para que mis historias de documentación declaren desde su creación el tipo que activa la vía ligera de ADR-0024, sin editar `kind` a mano
 - [ ] **STORY-202** — Revisión del desglose al generar historias: Como Solo Builder que genera las historias de una épica, quiero que `/epic-generate-stories` y `/epic-generate-all-stories` revisen las historias planificadas antes de asignarles ID, me propongan fusionar las que cambian los mismos archivos, las micro-historias y la documentación que se valida en conjunto, me avisen si la épica mezcla objetivos y generen con `kind: docs` las historias que solo cambian documentación, para corregir el desglose cuando todavía no hay ningún `story.md` que reagrupar
 - [ ] **STORY-203** — Tamaño de historia conciliado con el costo de la épica: Como Solo Builder que especifica una historia que FINVEST considera demasiado grande, quiero que `/story-evaluation` no emita `SPLIT` cuando el ADR-0024 lo justifica (umbral de costo, excepción documentada o decisión del PO registrada en la historia) y no cuente como escenarios las filas de datos de un mismo escenario, que `/story-split` no divida cuando el corte comparte archivos o exige coordinar el orden entre hermanas y que `/story-specify` no invoque el split sobre una historia con esa decisión, para no aprobar a mano un veredicto `SPLIT` ni volver a partir lo que ya se reagrupó
 - [ ] **STORY-204** — Aviso de sobre-desglose en epic-analyze: Como PO que revisa una épica antes de aprobarla, quiero que `/epic-analyze` emita un hallazgo WARNING cuando dos o más historias hijas cambian el mismo archivo, con el archivo y las historias, para reagrupar antes de planificar y no pagar varias veces el diseño, la revisión y la verificación del mismo `SKILL.md`

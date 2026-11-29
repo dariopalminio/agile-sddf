@@ -32,7 +32,7 @@ Segun el modelo de delivery se puede adoptar estrategias específicas de branchi
 
 ### Batch Delivery Branching
 
-En este esquema las historias se agrupan en releases (liberación por lote) en un flujo que se basa en una jerarquía de ramas de tres niveles: `main` → `epic/` → (`feat/`/`fix`/`chore`).
+En este esquema las historias se agrupan en releases (liberación por lote) en un flujo que se basa en una jerarquía de ramas de tres niveles: `main` → `epic/` → (`feat/`/`fix`/`chore`/`docs`).
 
 ```
 main  o----------------------------------o (tag v1.0.2)
@@ -65,7 +65,7 @@ main  o----------------------------------o (tag v1.0.2)
     feat/<story-id> o--------------------o
 ```
 
-- **Nombres de ramas**: `<kind>/<story-id>-<slug>`, donde `<kind>` es el campo `kind` del frontmatter de la historia — `feat/`, `fix/`, `chore/` o `hotfix/` (ej. `fix/STORY-087-error-in-npm-install-locally`). El ID nombra el **nivel** (L1) y `kind` el **tipo** de trabajo.
+- **Nombres de ramas**: `<kind>/<story-id>-<slug>`, donde `<kind>` es el campo `kind` del frontmatter de la historia — `feat/`, `fix/`, `chore/`, `hotfix/` o `docs/` (ej. `fix/STORY-087-error-in-npm-install-locally`); una historia `docs` usa `docs/<STORY-NNN>-<slug>`. El ID nombra el **nivel** (L1) y `kind` el **tipo** de trabajo.
 - **Rama principal**: `main` – representa producción. Todo commit en `main` debe ser desplegable.  
 - **Ramas de historia**: `feat/<story-id>` – se crean desde `main`, contienen toda la especificación, diseño, tareas y código de la historia.  
 - **Conventional Commits**: `feat:`, `fix:`, `docs:`, `chore:`, etc.

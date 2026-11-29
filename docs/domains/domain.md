@@ -6,7 +6,7 @@ project: agile-sddf
 version: "1.0"
 status: draft
 created: 2026-09-12
-updated: 2026-11-14
+updated: 2026-11-29
 ---
 # Agile SDDF — Contexto de dominio
 
@@ -158,7 +158,7 @@ work items como estado actual sin verificarlos en el filesystem.
 | BR-004 | Debe verificarse el WIP limit de `IN-PROGRESS` antes de activar un nuevo ítem por nivel (constitución §9); la cola de listos es una consulta y no tiene límite. | Work items. |
 | BR-005 | Los gates exigen precondiciones y DoD antes de una transición; rechazo o fallo produce bloqueo o rework. | Pipelines. |
 | BR-006 | `SHIP` y `COMPLETED` de épica no los escribe automáticamente un skill; son manuales o de CI/CD. `DELIVER` de story lo escribe `story-delivery` y `COMPLETED` de story lo escribe `story-complete`, ambos solo con confirmación humana. | Transiciones terminales. |
-| BR-007 | El tipo de una historia vive en `kind` (`feat`, `fix`, `chore`, `hotfix`), no en el prefijo `STORY-*`. | Stories. |
+| BR-007 | El tipo de una historia vive en `kind` (`feat`, `fix`, `chore`, `hotfix`, `docs`), no en el prefijo `STORY-*`. | Stories. |
 | BR-008 | Un ADR aceptado no se edita: un ADR nuevo lo reemplaza mediante `superseded-by`. | Decisiones de arquitectura. |
 | BR-009 | La fuente de skills y agentes es la raíz del repositorio; las carpetas de runtime son salidas instaladas. | Distribución. |
 | BR-010 | Los templates se resuelven como copia central activa → seed del skill con advertencia → error. | Generación de artefactos. |

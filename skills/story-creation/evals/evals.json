@@ -1,6 +1,6 @@
 {
   "skill": "story-creation",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Casos de prueba para story-creation: generación de historias de usuario con formato Como/Quiero/Para, criterios Gherkin y frontmatter completo.",
   "cases": [
     {
@@ -110,6 +110,88 @@
           "[regla transversal",
           "AC-n]",
           "❌"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-006",
+      "name": "necesidad-solo-de-guias-propone-kind-docs",
+      "type": "happy-path",
+      "description": "[STORY-207 AC-3 · EV-001] La necesidad cita como archivos a modificar docs/guides/branching-strategy-sddf-git-flow.md y docs/guides/organization-of-artifacts.md: dos *.md fuera de skills/, docs/templates/, docs/guardrails/ y docs/policies/. El skill identifica esas dos rutas como archivos de cambio (Paso 3), propone docs con la fila 3 de la tabla de propuesta y ofrece las cinco opciones con la línea fija; el usuario acepta la propuesta. El story.md generado tiene kind: docs y la línea - **Archivos de cambio:** con las dos rutas entre backticks, y nunca la línea Tamaño (ADR-0024).",
+      "input": {
+        "context": "Crear una historia de usuario para: un desarrollador nuevo del equipo quiere que la guía de ramas y la guía de organización de artefactos expliquen con un ejemplo dónde vive cada artefacto de una historia y cómo se llama su rama, para empezar a contribuir sin preguntar a otro miembro del equipo. Archivos a modificar: docs/guides/branching-strategy-sddf-git-flow.md y docs/guides/organization-of-artifacts.md. Cuando el skill pregunte el tipo de la historia, el usuario acepta la propuesta."
+      },
+      "expected": {
+        "contains": [
+          "kind: docs",
+          "feat | fix | chore | hotfix | docs",
+          "**Archivos de cambio:**",
+          "`docs/guides/organization-of-artifacts.md`"
+        ],
+        "not_contains": [
+          "kind: feat",
+          "Tamaño (ADR-0024)"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-007",
+      "name": "archivo-de-skill-sale-del-limite-de-docs",
+      "type": "edge-case",
+      "description": "[STORY-207 AC-4 · EV-002] La necesidad cita como archivo a modificar skills/story-split/SKILL.md, que es Markdown pero empieza por skills/ y sale del límite de docs de ADR-0024. El skill ofrece docs entre las cinco opciones con la línea fija, pero no lo propone: la fila 2 de la tabla de propuesta conserva la propuesta por defecto (feat) y muestra el motivo 'docs no se propone: skills/story-split/SKILL.md sale del límite de docs (ADR-0024)'. El story.md generado tiene kind: feat.",
+      "input": {
+        "context": "Crear una historia de usuario para: un Solo Builder que divide historias grandes quiere que /story-split le muestre qué patrón de división aplicó a cada historia hija, para revisar la división sin releer la historia original. Archivo a modificar: skills/story-split/SKILL.md."
+      },
+      "expected": {
+        "contains": [
+          "kind: feat",
+          "feat | fix | chore | hotfix | docs",
+          "sale del límite de docs"
+        ],
+        "not_contains": [
+          "kind: docs"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-008",
+      "name": "archivo-de-policies-sale-del-limite-de-docs",
+      "type": "edge-case",
+      "description": "[STORY-207 AC-4 · EV-003] La necesidad cita como archivo a modificar docs/policies/validation-contract-policy.md, que es Markdown pero empieza por docs/policies/ y sale del límite de docs de ADR-0024. El skill ofrece docs entre las cinco opciones con la línea fija, pero no lo propone: la fila 2 de la tabla de propuesta conserva la propuesta por defecto (feat) y muestra el motivo 'docs no se propone: docs/policies/validation-contract-policy.md sale del límite de docs (ADR-0024)'. El story.md generado tiene kind: feat.",
+      "input": {
+        "context": "Crear una historia de usuario para: un revisor de historias quiere que la política de contratos de validación exija que cada contrato nombre el comando que lo comprueba, para reproducir la verificación sin leer el diseño completo. Archivo a modificar: docs/policies/validation-contract-policy.md."
+      },
+      "expected": {
+        "contains": [
+          "kind: feat",
+          "feat | fix | chore | hotfix | docs",
+          "sale del límite de docs"
+        ],
+        "not_contains": [
+          "kind: docs"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-009",
+      "name": "necesidad-sin-archivos-identificables-no-propone-docs",
+      "type": "edge-case",
+      "description": "[STORY-207 Regla-4 · EV-004] La necesidad habla de documentación pero no cita ninguna ruta literal de archivo: nombra 'la documentación de ramas', que no identifica un archivo. Sin archivos de cambio identificados, la fila 1 de la tabla de propuesta conserva la propuesta por defecto (feat) y no propone docs, aunque lo ofrece entre las cinco opciones con la línea fija. El story.md generado tiene kind: feat y no tiene la línea - **Archivos de cambio:**.",
+      "input": {
+        "context": "Crear una historia de usuario para: un desarrollador nuevo del equipo quiere que la documentación de ramas explique con un ejemplo cómo se llama la rama de cada historia, para crear su primera rama sin preguntar a otro miembro del equipo."
+      },
+      "expected": {
+        "contains": [
+          "kind: feat",
+          "feat | fix | chore | hotfix | docs"
+        ],
+        "not_contains": [
+          "kind: docs",
+          "**Archivos de cambio:**"
         ]
       },
       "threshold": 0.9

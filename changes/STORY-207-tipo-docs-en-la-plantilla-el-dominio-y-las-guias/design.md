@@ -420,3 +420,24 @@ D-7 y D-11.
   inferencia).
 - **Documento afectado**: design.md
 - **Acción requerida**: ninguna en `story.md`; TC-006 fija la interpretación.
+
+### CR-003
+
+- **Tipo**: decisión de implementación
+- **Descripción**: la fila 1 de D-5 se redactó en `skills/story-creation/SKILL.md` como «`feat`, salvo que la necesidad
+  declare una corrección (`fix`), una tarea técnica (`chore`) o una urgencia en producción (`hotfix`), como hoy; no
+  propone `docs`» (recomendación 1 de `analyze.md`). Fija `feat` como propuesta por defecto, como exige Regla-4, y evita
+  que una necesidad de documentación sin archivos (TC-009) se proponga como `chore`. La línea sigue en el grep de AC-1
+  y nombra `docs`: el contrato 2 sigue en 15.
+- **Documento afectado**: design.md (D-5, fila 1)
+- **Acción requerida**: ninguna.
+
+### CR-004
+
+- **Tipo**: decisión de implementación
+- **Descripción**: además de la línea 68, la jerarquía de ramas de batch delivery de
+  `docs/guides/branching-strategy-sddf-git-flow.md:35` añade `docs` (`` (`feat/`/`fix`/`chore`/`docs`) ``), porque una
+  historia `docs` de una épica también cuelga de `epic/` (recomendación 2 de `analyze.md`, Regla-1). La línea no
+  nombra `hotfix` y no entra en el grep de AC-1.
+- **Documento afectado**: design.md (D-9, fila de la guía de ramas)
+- **Acción requerida**: ninguna.
