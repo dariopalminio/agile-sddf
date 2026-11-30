@@ -1,20 +1,55 @@
 {
   "version": 1,
-  "generated": "2026-11-29",
+  "generated": "2026-11-30",
   "entries": [
     {
       "id": "L1",
       "reviewer": "tech-lead-reviewer",
-      "location": "skills/story-implement-tasks/evals/evals.json:637-637",
-      "description": "Faltan evals de re-comprobación de tareas completadas y de salida heredada durante reanudación.",
-      "hash": "73f9a897320ccc87"
+      "location": "skills/story-verify/SKILL.md:630-630",
+      "description": "La ruta de reparación del plan se redacta cinco veces con variantes, sin fuente común.",
+      "hash": "b436594c25fa016c"
     },
     {
       "id": "L2",
-      "reviewer": "product-owner-reviewer",
-      "location": "skills/story-implement-tasks/evals/evals.json:683-683",
-      "description": "TC-015, TC-012 y TC-013 no comprueban filas concretas con comando, esperado y obtenido en los reportes.",
-      "hash": "f767815a9b720c71"
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-verify/SKILL.md:515-515",
+      "description": "La ruta no avisa de que /story-analyze APPROVED deja story.md en PLAN/DONE.",
+      "hash": "7f4b6c88a853a001"
+    },
+    {
+      "id": "L3",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-implement-tasks/SKILL.md:481-489",
+      "description": "2f sin regla explícita para una fila verify-defect sobre tasks.md; 3.0 da — y no ❌ a una tarea [x] sin comando válido.",
+      "hash": "777d8a5e1e155c8b"
+    },
+    {
+      "id": "L4",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-verify/SKILL.md:669-669",
+      "description": "La secuencia de estados vía /story-analyze (PLAN/DONE) no se documenta.",
+      "hash": "422ec8775507a4a9"
+    },
+    {
+      "id": "L5",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd/design.md:306-308",
+      "description": "design.md no recoge la derivación al autor del plan ni story-verify v1.5.0 con TC-015/TC-016.",
+      "hash": "86bc5aa4b8cac667"
+    },
+    {
+      "id": "L6",
+      "reviewer": "integration-reviewer",
+      "location": "docs/guardrails/dod-story-implement.md:40-40",
+      "description": "f09bdacf modifica un criterio del DoD IMPLEMENT fuera de alcance y de la lista blanca.",
+      "hash": "06ba6d524bf6dc97"
+    },
+    {
+      "id": "L7",
+      "reviewer": "security-reviewer",
+      "location": "skills/story-verify/SKILL.md:116-116",
+      "description": "Ningún ejecutor contrasta el comando de Verificación: con la lista de solo lectura de story-tasking.",
+      "hash": "e7348f1bf07d60bc"
     }
   ]
 }

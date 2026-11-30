@@ -4,7 +4,7 @@ story: STORY-206
 title: "Fix Directives: STORY-206"
 date: 2026-11-29
 max-severity: MEDIUM
-round: 1
+round: 2
 based-on: code-review-report.md
 ---
 
@@ -16,7 +16,7 @@ based-on: code-review-report.md
 - **Veredicto de origen:** `NEEDS-CHANGES` (`code-review-report.md`)
 - **Severidad máxima:** MEDIUM
 - **Total de hallazgos bloqueantes:** 2
-- **Ronda:** 1
+- **Ronda:** 2
 
 ## Instrucciones de corrección
 
@@ -24,8 +24,8 @@ Una fila por bloqueante que cuenta para el veredicto del gate de origen; un mism
 
 | # | Archivo:Línea | Dimensión | Severidad | Hallazgo | Acción requerida |
 |---|---------------|-----------|-----------|----------|-----------------|
-| 1 | skills/story-verify/SKILL.md:533 | integration-architecture | MEDIUM | La nueva directiva por comando ausente o inválido exige editar `tasks.md`, pero `story-implement-tasks` 2f.3 prohíbe esa escritura. Fallo: historia docs rechazada por un comando inválido → el rework no puede repararlo y VERIFY repite el mismo HIGH | Definir en VERIFY una derivación explícita al escritor del plan antes de volver al ejecutor, conservando el rechazo y la evidencia hasta que la cláusula esté reparada. Si se elige permitir la reparación en el ejecutor, alinear su contrato y sus evals con esa excepción acotada, revisando antes la lista blanca. |
-| 2 | docs/guardrails/dod-story-code-review.md:20 | DoD-CODE-REVIEW | MEDIUM | Sin tareas pendientes en `tasks.md` (si existe el archivo): T022 sigue en `[ ]` en `changes/STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd/tasks.md:69` y el reporte confirma que faltan resultados manuales | Obtener del humano los resultados de los nueve casos nuevos y las regresiones de `story-implement-tasks`, `story-implement` y `story-verify`; registrar esa evidencia en los artefactos de la historia y cerrar T022 solo con resultados suficientes. Es cierre humano pendiente, no una instrucción para ejecutar evals automáticamente ni editar el guardrail. |
+| 1 | skills/story-verify/SKILL.md:515 | code-quality, integration-architecture | MEDIUM | La derivación al autor del plan (repetida en las líneas 535, 630, 669 y 706, y fijada por TC-015/TC-016 en `skills/story-verify/evals/evals.json:683` y `:729`) ofrece `/story-tasking {story_id}` para corregir solo la cláusula `Verificación:` «conservando IDs, estados y el resto del plan». `story-tasking` no tiene ese modo: con `tasks.md` existente solo ofrece `(r) Regenerar` o `(n) No modificar` (`skills/story-tasking/SKILL.md:201-208`) y su plantilla genera todas las tareas en `- [ ]`. Fallo: VERIFY rechaza una historia `docs` porque T002 no tiene `Verificación:` válida → el autor ejecuta `/story-tasking STORY-NNN` → con `(r)` se reescribe `tasks.md` con todas las tareas en `[ ]` y posibles IDs renumerados (se pierden los `[x]` y la fila `tasks.md:<línea>` de las directivas deja de coincidir); con `(n)` la cláusula sigue sin reparar y el siguiente VERIFY repite el mismo HIGH. Reportado por: Tech-Lead-Reviewer (code-quality, MEDIUM), Integration-Reviewer (integration-architecture, MEDIUM). | Sustituir `/story-tasking {story_id}` por una vía que sí conserve el plan: autoría manual, o `/story-analyze {story_id}` (hallazgo tipo G) → `/story-fix-plan {story_id}` (conserva el estado de los checkboxes) → `/story-analyze {story_id}`. Aplicarlo con el mismo texto en las cinco apariciones (515, 535, 630, 669 y 706) y actualizar los `contains` de TC-015/TC-016 de `skills/story-verify/evals/evals.json` (principio 11; ese archivo queda fuera de la lista blanca y requiere confirmación del ejecutor, como en la ronda 1). |
+| 2 | docs/guardrails/dod-story-code-review.md:20 | DoD-CODE-REVIEW | MEDIUM | Sin tareas pendientes en `tasks.md` (si existe el archivo): T022 sigue en `[ ]` en `changes/STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd/tasks.md:69`; `implement-report.md` confirma que los resultados de los evals manuales no se han registrado. | Obtener del humano los resultados de `npm run test:eval -- story-implement-tasks`, `-- story-implement` y `-- story-verify` (casos nuevos TC-015…TC-018, TC-054…TC-055, TC-012…TC-016 de story-verify y regresiones), registrarlos en `implement-report.md` y cerrar T022 solo con esa evidencia. Es un cierre humano: no ejecutar evals automáticamente ni editar el guardrail. |
 
 ## Lista blanca de archivos permitidos para modificar
 
@@ -35,8 +35,6 @@ Los siguientes archivos pueden ser modificados al aplicar las correcciones:
 - `docs/guardrails/dod-story-code-review.md` (hallazgo #2; **solo lectura**: referencia del criterio incumplido, no autoriza modificar ni debilitar el DoD).
 
 No deben modificarse archivos fuera de esta lista sin previa aprobación.
-
-El hallazgo #2 requiere evidencia y cierre humano de T022 en los artefactos de la historia. El ejecutor conserva el pendiente mientras esa evidencia no exista.
 
 ## Ciclo de corrección
 
