@@ -5,7 +5,7 @@ id: STORY-203
 kind: feat
 slug: STORY-203-tamano-de-historia-conciliado-con-el-costo-de-la-epica
 title: "Tamaño de historia conciliado con el costo de la épica"
-status: VERIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28

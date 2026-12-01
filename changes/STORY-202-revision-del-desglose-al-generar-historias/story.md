@@ -5,7 +5,7 @@ id: STORY-202
 kind: feat
 slug: STORY-202-revision-del-desglose-al-generar-historias
 title: "Revisión del desglose al generar historias"
-status: VERIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28

@@ -5,7 +5,7 @@ id: STORY-207
 kind: feat
 slug: STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias
 title: "Tipo docs en la plantilla, el dominio y las guías"
-status: VERIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28

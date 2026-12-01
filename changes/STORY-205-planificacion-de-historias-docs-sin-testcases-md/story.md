@@ -5,7 +5,7 @@ id: STORY-205
 kind: feat
 slug: STORY-205-planificacion-de-historias-docs-sin-testcases-md
 title: "Planificación de historias docs sin testcases.md"
-status: VERIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
