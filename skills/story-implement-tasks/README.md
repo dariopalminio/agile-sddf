@@ -53,7 +53,7 @@ Al alcanzar `IMPLEMENT/DONE`, el skill también actualiza el checklist en el `ep
 `implement-report.md` — Reporte de implementación con:
 - Tabla de estado por tarea (ID, descripción, estado, archivos generados)
 - Lista de tareas bloqueadas (si las hay) con razón y acción recomendada
-- Nota sobre la ejecución manual de tests
+- Nota sobre la ejecución manual de tests (solo recorrido TDD; con `kind: docs` sin salida se emite en su lugar la oración de vía ligera — ver SKILL.md 4a)
 
 ## Uso
 

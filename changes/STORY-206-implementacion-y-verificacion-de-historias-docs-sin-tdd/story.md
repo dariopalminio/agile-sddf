@@ -5,11 +5,11 @@ id: STORY-206
 kind: feat
 slug: STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd
 title: "Implementación y verificación de historias docs sin TDD"
-status: CODE-REVIEW
+status: VERIFY
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-11-30
 related:
   - EPIC-031-optimizar-desglose-de-epicas
   - STORY-205-planificacion-de-historias-docs-sin-testcases-md

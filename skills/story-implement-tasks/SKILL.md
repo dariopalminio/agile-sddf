@@ -671,7 +671,9 @@ Generar `implement-report.md` en el directorio de la historia.
 
 El reporte **no se actualiza incrementalmente**: se genera como artefacto de cierre al finalizar todas las tareas. En la vía ligera, la columna `Archivos generados` de la tabla de estado lista los archivos cambiados. Las secciones de verificación y salida de abajo son condicionales.
 
-**Nota condicional:** con `kind: docs` y sin salida, sustituir «Nota sobre los Tests Generados» y su contenido por `Vía ligera (kind: docs, ADR-0024): no se generaron tests; la evidencia es la tabla «Verificación por tarea».` Con salida, conservar la nota de tests porque hay pruebas desde la tarea de salida.
+**Nota condicional (regla canónica para la sección de tests):**
+- Con `kind: docs` sin salida (y sin salida heredada): no emitir el título «Nota sobre los Tests Generados» ni su contenido. Emitir en su lugar, sin título, exactamente: `Vía ligera (kind: docs, ADR-0024): no se generaron tests; la evidencia es la tabla «Verificación por tarea».`
+- Con `kind: docs` con salida o salida heredada, o con otro `kind`: conservar el título y el contenido de la sección «Nota sobre los Tests Generados» del template (hay tests desde la tarea de salida o del ciclo TDD).
 
 **Estructura del reporte:**
 
@@ -785,6 +787,8 @@ Construir la cobertura con todos los AC de story.md y las referencias entre par�
 
 ## Nota sobre los Tests Generados
 
+<!-- Solo en recorrido TDD: kind distinto de docs, o kind: docs con salida o salida heredada. Con kind: docs sin salida (y sin herencia) omitir esta sección y su título, y emitir en su lugar, sin título, exactamente: Vía ligera (kind: docs, ADR-0024): no se generaron tests; la evidencia es la tabla «Verificación por tarea». -->
+
 Los tests generados deben ejecutarse manualmente con el runner del proyecto.
 Este skill genera el código pero no ejecuta ni verifica que los tests pasen.
 
@@ -880,6 +884,8 @@ Buscar el archivo `epic.md` correspondiente en `changes/<parent>/epic.md`; si no
 
 Con `kind: docs` incluir «Verificación por tarea» siempre; «Salida de la vía ligera» solo si hubo salida o se heredó. Para otros `kind`, omitir ambas secciones y sus títulos.
 
+La sección «Nota sobre los Tests Generados» se rige por la nota condicional de 4a: solo en recorrido TDD (otro `kind`, o `docs` con salida o salida heredada); con `docs` sin salida, omitir el título y el contenido, y emitir la oración de vía ligera.
+
 Incluir la sección `## Correcciones de fix-directives.md (ronda N)` **solo si `$FIX_DIRECTIVES_APPLIED = true`**, con `N = $FIX_ROUND`, la lista de archivos corregidos (`$FIX_CORRECTED`) y los hallazgos omitidos por archivo inexistente (`$FIX_SKIPPED`).
 
 Incluir la sección "Tareas Bloqueadas" **solo si hay al menos una tarea con estado `- [~]`**. Listar cada tarea bloqueada con su razón de bloqueo y la acción recomendada para desbloquearla.
@@ -903,10 +909,7 @@ Revisa la sección "Tareas Bloqueadas" en implement-report.md para los detalles.
 
 #### 4f. Nota sobre los tests
 
-Solo en el recorrido TDD (otro `kind` o salida del límite), añadir al reporte; con `docs` sin salida usar la nota de vía ligera de 4a:
-```
-Los tests generados deben ejecutarse manualmente con el runner del proyecto.
-```
+Aplicar la nota condicional de 4a: en recorrido TDD (otro `kind` o salida del límite) la sección del reporte incluye «Los tests generados deben ejecutarse manualmente con el runner del proyecto.»; con `docs` sin salida no se emite la sección (título ni contenido), solo la oración de vía ligera de 4a.
 
 ### Manejo de errores
 
