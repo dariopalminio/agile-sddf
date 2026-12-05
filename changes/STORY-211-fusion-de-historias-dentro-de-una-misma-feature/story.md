@@ -5,7 +5,7 @@ id: STORY-211
 kind: feat
 slug: STORY-211-fusion-de-historias-dentro-de-una-misma-feature
 title: "Fusión de historias dentro de una misma feature"
-status: SPECIFY
+status: PLAN
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
