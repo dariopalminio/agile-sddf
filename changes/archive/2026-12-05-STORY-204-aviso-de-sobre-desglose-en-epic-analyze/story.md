@@ -5,11 +5,11 @@ id: STORY-204
 kind: feat
 slug: STORY-204-aviso-de-sobre-desglose-en-epic-analyze
 title: "Aviso de sobre-desglose en epic-analyze"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-031-optimizar-desglose-de-epicas
 created: 2026-11-28
-updated: 2026-11-30
+updated: 2026-12-05
 related:
   - EPIC-031-optimizar-desglose-de-epicas
   - STORY-202-revision-del-desglose-al-generar-historias

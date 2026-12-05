@@ -157,8 +157,8 @@ Tres capas con jerarquía explícita: la **constitución** es el documento supre
 
 ### Épicas
 
-- [[EPIC-031-optimizar-desglose-de-epicas]] — [epic.md](../changes/EPIC-031-optimizar-desglose-de-epicas/epic.md) — Optimizar el desglose de épicas en historias
-- [intent.md](../changes/EPIC-031-optimizar-desglose-de-epicas/intent.md) — Intención: Optimizar el desglose de épicas en historias ⚠️ sin frontmatter
+- [[EPIC-031-optimizar-desglose-de-epicas]] — [epic.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/epic.md) — Optimizar el desglose de épicas en historias
+- [intent.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/intent.md) — Intención: Optimizar el desglose de épicas en historias ⚠️ sin frontmatter
 
 ### Historias de usuario
 
