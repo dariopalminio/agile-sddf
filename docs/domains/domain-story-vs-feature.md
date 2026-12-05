@@ -7,6 +7,16 @@ Puede contener requerimientos (Requirement) funcionales (FRs) o no funcionales (
 
 Una Story se corresponde con Features y Scenarios dentro de la documentación viva.
 
+## Dominio, capacidad y feature
+
+- **Dominio:** un área funcional del producto, como compras.
+- **Capacidad:** una capacidad reconocible dentro de ese dominio, como gestionar pedidos.
+- **Feature:** describe un comportamiento dentro de una capacidad, como cancelar un pedido.
+
+Las definiciones vienen del [glosario del dominio](glossary.md) y forman la jerarquía `dominio → capacidad → feature → historia`.
+
+La feature no es un work item ni una capacidad: la historia es la unidad de trabajo que la implementa. Los work items se describen en la [jerarquía de work items](domain-work-item-hierarchy.md).
+
 ```mermaid
 flowchart TD
     subgraph PlanificacionDelCambio ["Changes - Planificación Ágil (Temporal)"]
@@ -19,7 +29,11 @@ flowchart TD
     end
 
     subgraph DocumentacionSpecViva ["Specs - Documentación Viva - Archivo .feature (Permanente)"]
-        FEAT["Feature<br/>(Capacidad del sistema)"]
+        DOM["Dominio<br/>(Área funcional del producto)"]
+        CAP["Capacidad<br/>(Capacidad reconocible dentro de un dominio)"]
+        DOM -->|"agrupa (1 a N)"| CAP
+        CAP -->|"agrupa (1 a N)"| FEAT
+        FEAT["Feature<br/>(Comportamiento dentro de una capacidad)"]
         RULE["Rule (Opcional)<br/>(Regla de negocio específica)"]
         SCEN["Scenario / Example<br/>(Gherkin Ejemplo concreto en estilo declarativo)"]
         STEPS["Pasos Gherkin<br/>(Given / When / Then)"]

@@ -1,7 +1,7 @@
 ---
 type: product
 slug: roadmap
-title: "Roadmap del producto"
+title: "Roadmap del producto (MVP)"
 status: IN-PROGRESS
 substatus: TODO
 parent: null
@@ -9,7 +9,7 @@ created: 2026-10-10
 updated: 2026-10-10
 ---
 
-# Roadmap del producto
+# Roadmap del producto (MVP)
 
 > Origen: plan de épicas de `project-plan.md` (PROJ-01, eliminado), migrado por [[asegurar-dos-niveles-de-flujo-epics-stories]]. El objetivo de negocio vive en [[objectives]].
 > La lista de épicas es una foto a la fecha de migración; no se sincroniza sola con el estado de cada épica.
@@ -33,16 +33,16 @@ Foto del 2026-10-10: 23 épicas. Valores copiados del frontmatter de cada epic.m
 | EPIC-10 | [[EPIC-10-mejora-estructura-artefactos-nuevos-skills]] | Mejora en estructura de artefactos y nuevos skills | COMPLETED | DONE |
 | EPIC-11 | [[EPIC-11-centralizar-templates]] | Centralizar templates de spec en directorio compartido | COMPLETED | DONE |
 | EPIC-12 | [[EPIC-12-story-sdd-workflow]] | Story SDD Workflow - comandos del flujo de story | COMPLETED | DONE |
-| EPIC-13 | [[quality-gates-con-dod-en-story-workflow]] | Quality Gates con DoD en Story Workflow | DEFINE | IN-PROGRESS |
+| EPIC-13 | [[quality-gates-con-dod-en-story-workflow]] | Quality Gates con DoD en Story Workflow | COMPLETED | DONE |
 | EPIC-14 | [[fabrica-de-skills]] | Fábrica de Skills | COMPLETED | DONE |
 | EPIC-15 | [[e2e-capability]] | Skills de Testing Especializado y E2E Capability | COMPLETED | DONE |
 | EPIC-16 | [[EPIC-16-enhancement-and-security]] | enhancement and security improvements for skills (Safe Enhancement & Fortify Skills) | COMPLETED | DONE |
-| EPIC-17 | [[remediating-and-improvement]] | Remediating and Improvement | DEVELOP | DONE |
+| EPIC-17 | [[remediating-and-improvement]] | Remediating and Improvement | COMPLETED | DONE |
 | EPIC-18 | [[workflow-hardening]] | Workflow Hardening — Robustecer el flujo de Story y Release | COMPLETED | DONE |
-| EPIC-19 | [[EPIC-19-framework-consistency]] | Framework Consistency — Coherencia de vocabulario, instalación, seguridad y ciclo de corrección | DEVELOP | IN-PROGRESS |
-| EPIC-20 | [[EPIC-20-memory-system]] | Memory System — Sistema de memoria unificado y agnóstico al harness | DEFINE | TODO |
-| EPIC-21 | [[EPIC-21-colapsar-specs-dos-niveles]] | Colapsar specs/ a dos niveles y eliminar 01-projects/ | DEFINE | IN-PROGRESS |
-| EPIC-22 | [[EPIC-22-epic-analyze]] | Skill `epic-analyze`: análisis de una épica antes de desarrollarla | DEVELOP | DONE |
+| EPIC-19 | [[EPIC-19-framework-consistency]] | Framework Consistency — Coherencia de vocabulario, instalación, seguridad y ciclo de corrección | COMPLETED | DONE |
+| EPIC-20 | [[EPIC-20-memory-system]] | Memory System — Sistema de memoria unificado y agnóstico al harness | COMPLETED | DONE |
+| EPIC-21 | [[EPIC-21-colapsar-specs-dos-niveles]] | Colapsar specs/ a dos niveles y eliminar 01-projects/ | COMPLETED | DONE |
+| EPIC-22 | [[EPIC-22-epic-analyze]] | Skill `epic-analyze`: análisis de una épica antes de desarrollarla | COMPLETED | DONE |
 
 ## Plan original (2026-04-20)
 

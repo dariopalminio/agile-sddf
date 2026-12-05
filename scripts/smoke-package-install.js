@@ -115,19 +115,29 @@ function assertNoRuntimeDirectories(base, runtimes, mode) {
   }
 }
 
-function packageTarball(repoRoot, packDir) {
-  const invocation = npmInvocation(['pack', '--json', '--ignore-scripts', '--pack-destination', packDir]);
-  const output = run(invocation.command, invocation.args, { cwd: repoRoot });
+function parsePackFilename(output, packageName) {
   let result;
   try {
     result = JSON.parse(output);
   } catch (error) {
     throw new Error(`npm pack no devolvió JSON válido: ${error.message}`);
   }
-  if (!Array.isArray(result) || result.length !== 1 || typeof result[0].filename !== 'string') {
+  // npm 12 devuelve un objeto indexado por nombre en lugar de un arreglo.
+  if (result && typeof result === 'object' && !Array.isArray(result)
+    && Object.keys(result).length === 1 && Object.hasOwn(result, packageName)) {
+    result = [result[packageName]];
+  }
+  const filename = result?.[0]?.filename;
+  if (!Array.isArray(result) || result.length !== 1 || typeof filename !== 'string' || !filename.trim()) {
     throw new Error('npm pack no devolvió exactamente un tarball con filename.');
   }
-  const tarball = path.resolve(packDir, result[0].filename);
+  return filename;
+}
+
+function packageTarball(repoRoot, packDir, packageName) {
+  const invocation = npmInvocation(['pack', '--json', '--ignore-scripts', '--pack-destination', packDir]);
+  const output = run(invocation.command, invocation.args, { cwd: repoRoot });
+  const tarball = path.resolve(packDir, parsePackFilename(output, packageName));
   if (!fs.existsSync(tarball)) throw new Error(`npm pack no creó ${tarball}`);
   return tarball;
 }
@@ -275,7 +285,7 @@ function smokePackageInstall({ repoRoot = REPO_ROOT, keep = process.env.SDDF_SMO
     fs.mkdirSync(consumerDir);
     fs.mkdirSync(homeDir);
 
-    const tarball = packageTarball(repoRoot, packDir);
+    const tarball = packageTarball(repoRoot, packDir, sourceManifest.name);
     const sourceRuntimes = readJson(path.join(repoRoot, 'config', 'runtimes.json')).runtimes;
     assertNoRuntimeDirectories(consumerDir, sourceRuntimes, 'local');
     assertNoRuntimeDirectories(homeDir, sourceRuntimes, 'global');
@@ -324,6 +334,7 @@ module.exports = {
   assertSameTree,
   assertNoLifecycleInstall,
   assertNoRuntimeDirectories,
+  parsePackFilename,
   verifyPackageBin,
   smokePackageInstall,
 };

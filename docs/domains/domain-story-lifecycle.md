@@ -130,8 +130,8 @@ stateDiagram-v2
 | Status | Descripción | Actor | Substatus inicial |
 |--------|-------------|-------|-------------------|
 | `SPECIFY` | Se define el comportamiento de la historia: formato Como/Quiero/Para, criterios de aceptación con escenarios Gherkin. Fase funcional sin decisiones técnicas. | PO / PM | `IN-PROGRESS` |
-| `PLAN` | Se diseña la solución técnica: `design.md`, `tasks.md`, `testcases.md`. Se estima esfuerzo y se define el enfoque (TDD/BDD). Termina en `PLAN/DONE` cuando `story-analyze` emite `APPROVED`. | Equipo | `IN-PROGRESS` |
-| `IMPLEMENT` | Se codifica la historia siguiendo TDD/BDD (Rojo-Verde-Refactor). Se escriben pruebas y código de producción. `IMPLEMENT/TODO` indica un rework pendiente si existe `fix-directives.md`. | Equipo / IA | `IN-PROGRESS` |
+| `PLAN` | Se diseña la solución técnica: `design.md`, `tasks.md`, `testcases.md`. Se estima esfuerzo y se define el enfoque (TDD/BDD). Termina en `PLAN/DONE` cuando `story-analyze` emite `APPROVED`. Una historia `kind: docs` (ADR-0024) no genera `testcases.md`: cada tarea de `tasks.md` declara al final su comando de verificación (`` Verificación: `<comando>` → <resultado esperado> ``). | Equipo | `IN-PROGRESS` |
+| `IMPLEMENT` | Se codifica la historia siguiendo TDD/BDD (Rojo-Verde-Refactor). Se escriben pruebas y código de producción. `IMPLEMENT/TODO` indica un rework pendiente si existe `fix-directives.md`. Una historia `kind: docs` no ejecuta la fase RED ni genera pruebas: comprueba cada tarea con su comando de verificación. | Equipo / IA | `IN-PROGRESS` |
 | `CODE-REVIEW` | Se revisa el código implementado para garantizar calidad, estándares y coherencia con el diseño. | Revisor | `IN-PROGRESS` |
 | `VERIFY` | Se ejecutan pruebas automatizadas (unitarias, integración, E2E, regresión) en entorno controlado. | CI / Equipo | `IN-PROGRESS` |
 | `ACCEPTANCE` | Validación humana de la historia contra los criterios de aceptación de `SPECIFY`. El humano decide si el valor es entregable. | PO / QA | `IN-PROGRESS` |

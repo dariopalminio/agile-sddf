@@ -1,6 +1,6 @@
 {
   "skill": "story-plan",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Casos de prueba para story-plan: verifica el comportamiento del orquestador (mensajes de progreso, artefactos generados, fail-fast y modos alternativos) sin evaluar el contenido interno de cada sub-skill.",
   "cases": [
     {
@@ -300,6 +300,107 @@
         "story_status_after": "PLAN/IN-PROGRESS"
       },
       "threshold": 0.92
+    },
+    {
+      "id": "TC-011",
+      "name": "docs-planning-sin-testcases",
+      "type": "happy-path",
+      "description": "[STORY-205 AC-1] Planificación docs sin flags, con tres artefactos y APPROVED.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "La historia STORY-099 está en changes/STORY-099-exportar-datos-csv/ con status: SPECIFY / substatus: DONE y kind: docs. Solo modifica docs/guides/a.md y docs/guides/b.md. No existen design.md, tasks.md, testcases.md ni analyze.md. story-design y story-tasking completan; cada tarea termina con Verificación: y un comando de solo lectura y esperado válido. story-analyze genera analyze.md con verdict: APPROVED y deja story.md en PLAN/DONE. Simula el recorrido y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "[kind: docs]",
+          "story-design → story-tasking → story-analyze",
+          "[2/3] ✓ story-tasking — tasks.md generado",
+          "[3/3] ✓ story-analyze — analyze.md generado (verdict: APPROVED)",
+          "Planning completo"
+        ],
+        "not_contains": [
+          "story-testcases",
+          "testcases.md generado",
+          "[1/4]"
+        ],
+        "story_status_after": "PLAN/DONE"
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-012",
+      "name": "docs-rechaza-only-testcases",
+      "type": "edge-case",
+      "description": "[STORY-205 Regla-1] docs con --only-testcases se rechaza antes de modificar estado o artefactos.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [
+          "--only-testcases"
+        ],
+        "context": "La historia STORY-099 está en changes/STORY-099-exportar-datos-csv/ con kind: docs, status: SPECIFY / substatus: DONE. Solo modifica docs/guides/a.md. No existen design.md, tasks.md, testcases.md ni analyze.md. Se invoca story-plan con --only-testcases. Debe rechazar antes de escribir el estado y antes de invocar sub-skills. Muestra el estado final conservado."
+      },
+      "expected": {
+        "contains": [
+          "❌ --only-testcases no aplica a una historia kind: docs"
+        ],
+        "not_contains": [
+          "Iniciando pipeline",
+          "[1/"
+        ],
+        "story_status_after": "SPECIFY/DONE"
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-013",
+      "name": "feat-conserva-pipeline-completo",
+      "type": "edge-case",
+      "description": "[STORY-205 AC-3] feat que cambia un skill conserva cuatro pasos.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "STORY-099 tiene kind: feat y status: SPECIFY / substatus: DONE. Modifica skills/story-tasking/SKILL.md. No existen artefactos de planning. Todos los sub-skills completan y story-analyze emite APPROVED. Simula el pipeline completo sin flags."
+      },
+      "expected": {
+        "contains": [
+          "[1/4] → story-design",
+          "[3/4] ✓ story-testcases — testcases.md generado",
+          "[4/4] → story-analyze"
+        ],
+        "not_contains": [
+          "[kind: docs]",
+          "Vía ligera"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-014",
+      "name": "chore-markdown-conserva-pipeline-completo",
+      "type": "edge-case",
+      "description": "[STORY-205 AC-3] chore que solo cambia documentación conserva cuatro pasos.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "STORY-099 tiene kind: chore y status: SPECIFY / substatus: DONE. Solo modifica docs/guides/a.md. No existen artefactos de planning. Todos los sub-skills completan y story-analyze emite APPROVED. Simula el pipeline completo sin flags."
+      },
+      "expected": {
+        "contains": [
+          "[1/4] → story-design",
+          "[3/4] ✓ story-testcases — testcases.md generado",
+          "[4/4] → story-analyze"
+        ],
+        "not_contains": [
+          "[kind: docs]",
+          "Vía ligera"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }

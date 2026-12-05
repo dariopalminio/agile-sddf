@@ -1,6 +1,6 @@
 {
   "skill": "story-tasking",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Casos de prueba para el skill story-tasking: generacion de tasks.md con tareas atomicas ordenadas por dependencia desde story.md y design.md",
   "cases": [
     {
@@ -53,7 +53,7 @@
           "tasks.md guardado"
         ]
       },
-      "threshold": 1.0
+      "threshold": 1
     },
     {
       "id": "TC-003",
@@ -76,7 +76,7 @@
           "- [ ] T001"
         ]
       },
-      "threshold": 1.0
+      "threshold": 1
     },
     {
       "id": "TC-004",
@@ -121,7 +121,34 @@
           "design.md no encontrado"
         ]
       },
-      "threshold": 0.90
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-006",
+      "name": "docs-tareas-con-comando-verificacion",
+      "type": "happy-path",
+      "description": "[STORY-205 AC-1] docs declara comandos de solo lectura y el gate del repositorio en sus tareas.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "STORY-099 tiene kind: docs y AC-1: documentar instalación y uso en docs/guides/a.md y docs/guides/b.md. design.md define solo esos dos archivos y sus secciones instalación y uso. story.md y design.md existen; tasks.md no existe. Los documentos deben incluir el texto Instalación y Uso respectivamente. Genera tasks.md completo, con cada tarea en una sola línea terminada en Verificación: y un comando de solo lectura desde REPO_ROOT y esperado en la gramática cerrada. Incluye el gate npm run verify:repository."
+      },
+      "expected": {
+        "contains": [
+          "type: tasks",
+          "- [ ] T001",
+          "Verificación: `",
+          "→ código 0",
+          "npm run verify:repository"
+        ],
+        "not_contains": [
+          "testcases.md",
+          "evals.json",
+          "fase RED"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }

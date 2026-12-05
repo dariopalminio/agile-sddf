@@ -26,12 +26,14 @@ Toma una historia grande, épica o feature demasiado amplio y lo divide en histo
 - Asigna IDs nuevos consecutivos a las historias adicionales resultantes
 - Valida que cada historia resultante cumple INVEST individualmente
 - Soporta modo `--dry-run` para previsualizar el plan antes de crear archivos
+- Evalúa el corte con los criterios de costo C-1 a C-4 de ADR-0024 (Paso 7b) y, con confirmación humana, registra la excepción en `story.md` en lugar de dividir
 
 **Qué NO hace este skill:**
 - Dividir historias que ya son pequeñas y bien acotadas (no sobre-dividir)
 - Crear splits con dependencias duras que bloqueen entrega de valor
 - Dividir tareas técnicas sin valor de usuario directo
 - Generar design, tasks ni artefactos de planning para las historias resultantes
+- Dividir un corte que viola C-1 a C-4 de ADR-0024 sin confirmación humana
 
 ---
 
@@ -73,7 +75,7 @@ Fuente estructural del output: `docs/templates/story-template.md` (leído en tie
 ## Modos de ejecución
 
 - **Manual**: `/story-split {story_id}` — interactivo, muestra diagnóstico y plan antes de escribir archivos
-- **Automático**: invocado por orquestador de nivel superior — reporta resultado sin interacción
+- **Automático**: invocado por orquestador de nivel superior — reporta resultado sin interacción, salvo la confirmación de la propuesta de no dividir del Paso 7b
 
 ---
 
@@ -87,7 +89,7 @@ Fuente estructural del output: `docs/templates/story-template.md` (leído en tie
 - Los TADs (Patrón 8) no son historias — no se guardan como archivos `story.md`
 - **Anti-patrones a evitar**:
   - Corte horizontal ("Historia 1: API. Historia 2: UI") — ninguna entrega valor sola; usar corte vertical
-  - Over-splitting — solo dividir cuando hay señales claras de tamaño excesivo
+  - Over-splitting — solo dividir cuando hay señales claras de tamaño excesivo; el Paso 7b lo hace operativo con C-1 a C-4 de ADR-0024
   - Splits con el mismo `Para` — cada split debe tener un beneficio diferenciado
   - Dependencias duras entre splits — reordenar o replantear el patrón
   - Split arbitrario sin racionalidad de valor o workflow — usar uno de los 8 patrones con justificación
@@ -345,7 +347,40 @@ Antes de guardar, verificar que **cada historia** cumple:
 
 Si alguna historia no cumple **V** (no entrega valor por sí sola), revisar el patrón — probablemente se hizo corte horizontal en lugar de vertical.
 
-Si se especificó `--dry-run`, mostrar el plan de splitting y detenerse aquí sin crear archivos.
+---
+
+### Paso 7b — Criterios de costo (ADR-0024)
+
+Antes de guardar, evaluar el corte que pasó el Paso 7 con los criterios de desglose por costo total de ADR-0024: un corte que los viola reparte entre hermanas un costo que una sola historia pagaría una vez.
+
+1. **Superficie del corte.** Leer la línea `- **Archivos de cambio:**` de `## 🔗 Notas adicionales` de la historia original, repartir sus rutas entre las historias resultantes y clasificar la complejidad de cada ruta en cada parte (`mecánica`, `local` o `estructural`, tabla «Complejidad del cambio» de ADR-0024). Los archivos índice (`docs/index.md`, `docs/decisions/README.md` y `CHANGELOG.md`) no cuentan. Sin la línea, C-1 y la cláusula de archivo único de C-3 no se evalúan, y el plan lo dice:
+   `ℹ️ Sin línea «Archivos de cambio»: C-1 y C-3 (archivo único) no se evalúan.`
+2. **Evaluar cada criterio** sobre el corte:
+
+   | Criterio | Se viola si |
+   |---|---|
+   | C-1 — Superficie de cambio | dos historias resultantes comparten un archivo no índice con complejidad local o estructural en ambas, y la historia fusionada no supera el umbral de tamaño de ADR-0024 |
+   | C-2 — Independencia | una parte entregada sola deja un estado que ninguna versión publicada tendría, o necesita un andamiaje que retira una hermana |
+   | C-3 — Micro-historia | una parte solo tiene cambios mecánicos, o tiene ≤ 2 criterios de aceptación y un único archivo no índice |
+   | C-4 — Documentación que se valida en conjunto | piezas de Markdown que verifica un mismo comando quedan en partes distintas |
+
+3. **Sin violaciones:** continuar al Paso 8 sin cambios.
+4. **Con violaciones:** no escribir nada y mostrar la propuesta con esta forma fija. Con varios criterios violados, nombrar el primero en orden C-1 → C-4 y listar los demás en `<motivo>`:
+
+   ```
+   ⚠️ El corte propuesto viola C-<k> (ADR-0024): <motivo>
+   Propuesta: no dividir <STORY-NNN> y registrar la excepción en story.md.
+     (s) Sí — no dividir y registrar «Tamaño (ADR-0024): excepción C-<k>»
+     (d) Dividir igualmente
+     (c) Cancelar sin cambios
+   ```
+
+   - `s`: añadir al final de `## 🔗 Notas adicionales` de `story.md` la línea `- **Tamaño (ADR-0024):** excepción C-<k> — <motivo> (<YYYY-MM-DD>)`, con la fecha de hoy, y actualizar `updated:`. No se crean directorios `STORY-*`, no se renombra el original y no cambian `status` ni `substatus`. Informar `✓ excepción C-<k> registrada en <ruta>/story.md — no se dividió la historia` y terminar sin pasar al Paso 8. Con texto libre (Tipo A) no hay `story.md`: mostrar la línea para que el autor la copie a mano.
+   - `d`: continuar al Paso 8 como antes.
+   - `c`: terminar sin escribir ningún archivo.
+5. **Confirmación humana obligatoria:** la pregunta se hace también cuando el skill lo invoca un orquestador (`/story-specify` corre en la misma sesión interactiva). Sin humano que responda, no escribir nada e informar `⚠️ Propuesta de no dividir (C-<k>) sin confirmar — no se escribió ningún archivo`.
+
+Si se especificó `--dry-run`, mostrar el plan de splitting y, si el corte viola algún criterio, la propuesta; detenerse aquí sin preguntar ni crear archivos.
 
 ---
 
@@ -438,6 +473,7 @@ Si se generaron TADs en lugar de historias, explicar claramente que son experime
 | Más de 1 coincidencia (Tipo C) | Mostrar lista de coincidencias | Pedir al usuario que elija antes de continuar |
 | Directorio de historia adicional ya existe | Informar al usuario del conflicto | No sobreescribir; continuar con las demás |
 | Directorio original ya renombrado | Detectar por diferencia de slug | Omitir el renombrado sin error; continuar |
+| Propuesta de no dividir del Paso 7b sin humano que confirme | `⚠️ Propuesta de no dividir (C-<k>) sin confirmar — no se escribió ningún archivo` | Terminar sin escribir ningún archivo |
 
 ---
 
@@ -446,6 +482,7 @@ Si se generaron TADs en lugar de historias, explicar claramente que son experime
 - `changes/STORY-{NNN}-{slug-core}/story.md` — historia core (directorio repurposed del original)
 - `changes/STORY-{N+1}-{slug}/story.md` … — historias adicionales (nuevas)
 - Estado de todas las historias resultantes: `SPECIFY` (pendiente de re-evaluación con `/story-evaluation`)
+- Variante «excepción registrada, sin historias nuevas» (Paso 7b, opción `s`): el `story.md` original gana la línea `- **Tamaño (ADR-0024):** excepción C-<k> — <motivo> (<YYYY-MM-DD>)` y su `updated:`; no se crea ningún directorio `STORY-*` ni cambian `status` y `substatus`
 
 ### Referencias
 

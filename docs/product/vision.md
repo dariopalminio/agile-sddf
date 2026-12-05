@@ -29,7 +29,7 @@ El impacto concreto es alto retrabajo en implementación por specs mal definidas
 - **Es un:** software AI-CLI tipo framework de automatización y framework metodológico
 - **Que provee:** un workflow ágil y secuencial que cubre el ciclo completo desde la intención del proyecto hasta la generación de código asistida por multi-agentes, con control de WIP, puntos de revisión humana y trazabilidad en cada etapa
 - **A diferencia de:** Vibe Coding ad-hoc, GitHub Copilot sin estructura, SpecKit/OpenSpec artesanal, o frameworks rígidos que no se adaptan al contexto del proyecto
-- **Nuestro producto:** es el único framework que extrae dinámicamente la estructura de templates en runtime para generar preguntas y comandos contextuales, cubre la etapa upstream de inicio y gestión de releases, y opera en múltiples runtimes de IA (Claude, GitHub Copilot, OpenCode) sin modificar código subyacente.
+- **Nuestro producto:** es el único framework que extrae dinámicamente la estructura de templates en runtime para generar preguntas y comandos contextuales, cubre la etapa upstream de inicio y gestión de épicas (intención y entrega grande) además de historias de usuario (unidades atómicas de trabajo), y opera en múltiples runtimes de IA (Claude, GitHub Copilot, OpenCode) sin modificar código subyacente.
 
 ### Beneficios clave
 

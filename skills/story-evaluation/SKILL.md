@@ -21,6 +21,7 @@ Evalúa la calidad de una historia de usuario aplicando la rúbrica **FINVEST** 
 - Aplica las 6 dimensiones INVEST con rúbricas Likert 1–5
 - Calcula F_score, INVEST_Score y FINVEST_Score
 - Emite un veredicto (`APPROVED` / `NEEDS-REFINEMENT` / `SPLIT`) con recomendaciones accionables
+- Concilia `S – Small = 1` con el costo de la épica por las vías de ADR-0024 (umbral, excepción documentada o decisión del PO): conserva el score de S, registra la vía en el reporte y no crea valores de veredicto
 - Genera el reporte en `finvest-evaluation-report.md` dentro del directorio de la historia (si el input fue ID o ruta de archivo)
 - Si el veredicto es `APPROVED` y el input fue una ruta de archivo, actualiza el frontmatter de `story.md` con `status: SPECIFY` / `substatus: DONE`
 
@@ -136,7 +137,45 @@ FINVEST_Score = (F_score + INVEST_Score) / 2
 
 **Reglas críticas:**
 1. Si cualquier dimensión INVEST distinta de S tiene score = 1, aplica la fila 2 del Paso 4. Con S = 1 y otra dimensión = 1, gana esa fila.
-2. Si S – Small = 1 y ninguna otra dimensión INVEST = 1, aplica la fila 3 del Paso 4 antes que cualquier fila de score.
+2. Si S – Small = 1 y ninguna otra dimensión INVEST = 1, aplica la fila 3 del Paso 4 antes que cualquier fila de score, salvo que el tamaño esté conciliado (Paso 3b): entonces la fila 3 no aplica y el veredicto sale de las filas 4 a 6.
+
+---
+
+### Paso 3b — Conciliar el tamaño (ADR-0024)
+
+**Condición:** se ejecuta solo si S – Small = 1, también cuando otra dimensión INVEST vale 1. Con S ≥ 2, o con F_score < 2.5 (INVEST no se evalúa), se omite y `conciliacion` queda vacía.
+
+ADR-0024 concilia `S – Small = 1` con el costo de la épica por tres vías. El score de S se conserva (`**S – Small:** 1 / 5` y el `INVEST_Score` lo incluyen) y no se crean valores de veredicto: el vocabulario sigue siendo `APPROVED | NEEDS-REFINEMENT | SPLIT` (G-03 de `docs/policies/validation-contract-policy.md`).
+
+**1. Detectar las líneas de `story.md`.** Leer solo la sección que empieza por `## 🔗 Notas adicionales` (con texto libre, la misma sección del texto recibido) y, dentro de ella, las líneas de lista que empiezan por:
+
+| Línea | Forma fija | Dato que aporta |
+|---|---|---|
+| Superficie | `- **Archivos de cambio:**` seguida de rutas entre backticks | Rutas: cada fragmento entre backticks de la línea |
+| Excepción documentada | `- **Tamaño (ADR-0024):** excepción C-<k> — <motivo> (<YYYY-MM-DD>)`, con `<k>` ∈ {1, 2, 3, 4} | `<k>` y `<motivo>` |
+| Decisión del PO | `- **Tamaño (ADR-0024):** decisión del PO — <motivo> (<YYYY-MM-DD>)` | `<motivo>` |
+
+- Las rutas citadas fuera de la línea `Archivos de cambio` (contexto, criterios, reglas, otras notas) son contexto y no cuentan.
+- `<motivo>` es el texto entre `— ` y ` (<YYYY-MM-DD>)`, sin la fecha.
+- Una línea `Tamaño (ADR-0024)` que no cumple ninguna de las dos formas fijas (p. ej. `excepción C-5` o sin fecha) no concilia; los comentarios de S la mencionan como `⚠️ Línea Tamaño (ADR-0024) con forma no válida: <línea>`.
+
+**2. Evaluar las vías en orden** y quedarse con la **primera** que aplica:
+
+1. **Umbral:** existe la línea `Archivos de cambio`, `<n> ≤ 5` y `<m> ≤ 20`. `<n>` cuenta sus rutas cuyo nombre de archivo es `SKILL.md`; `<m>` cuenta todas sus rutas salvo los archivos índice (`docs/index.md`, `docs/decisions/README.md` y `CHANGELOG.md`). Es el umbral de tamaño de ADR-0024: una historia lo supera con más de 5 `SKILL.md` o más de 20 archivos de cambio que no son índice. La línea no declara complejidad, así que cada ruta no índice cuenta como local o estructural: es una cota superior y esta vía nunca concilia una historia que de verdad supera el umbral. Sin la línea `Archivos de cambio`, la vía no aplica.
+2. **Excepción documentada:** existe una línea `Tamaño (ADR-0024): excepción C-<k>` válida.
+3. **Decisión del PO:** existe una línea `Tamaño (ADR-0024): decisión del PO` válida; vale también por encima del umbral.
+
+Si ninguna vía aplica, `conciliacion` queda vacía y la fila 3 del Paso 4 emite `SPLIT`, como antes.
+
+**3. Fijar `conciliacion`** con la línea literal de la vía que aplica:
+
+| Vía | Línea literal |
+|---|---|
+| Umbral | `**Conciliación de tamaño (ADR-0024):** umbral — <n> SKILL.md y <m> archivos de cambio` |
+| Excepción documentada | `**Conciliación de tamaño (ADR-0024):** excepción C-<k> — <motivo>` |
+| Decisión del PO | `**Conciliación de tamaño (ADR-0024):** decisión del PO — <motivo>` |
+
+La línea se escribe en el reporte (Paso 5) aunque el veredicto lo decida la fila 2 (S = 1 junto con otra dimensión = 1): así `/story-specify` sabe que el tamaño ya está conciliado. La conciliación solo cambia el veredicto cuando aplicaría la fila 3.
 
 ---
 
@@ -148,7 +187,7 @@ Se evalúa en orden; gana la primera condición que coincide. Esta tabla aplica 
 |---|---|---|
 | 1 | `F_score < 2.5` (INVEST no se evalúa) | `NEEDS-REFINEMENT` |
 | 2 | Alguna dimensión INVEST distinta de S = 1 | `NEEDS-REFINEMENT` |
-| 3 | S – Small = 1 | `SPLIT` |
+| 3 | S – Small = 1 sin conciliación de tamaño (Paso 3b) | `SPLIT` |
 | 4 | `FINVEST_Score ≥ 4.0` | `APPROVED` |
 | 5 | `3.0 ≤ FINVEST_Score < 4.0` | `NEEDS-REFINEMENT` |
 | 6 | `FINVEST_Score < 3.0` | `NEEDS-REFINEMENT` |
@@ -177,6 +216,7 @@ Se evalúa en orden; gana la primera condición que coincide. Esta tabla aplica 
 
    `<dims>` enumera todas las dimensiones con score 1 en orden I, N, V, E, S, T. Con una sola dimensión se escribe «dimensión crítica: X = 1». `<f>` y `<x>` tienen dos decimales.
 9. Sustituir `{gateway_resultado}` por uno de los dos textos fijos: `✅ F_score ≥ 2.5 — se evalúa INVEST.` o `❌ F_score < 2.5 — no se evalúa INVEST.`
+10. Si `conciliacion` (Paso 3b) no está vacía, sustituir `{conciliacion_tamano}` por su línea, que queda inmediatamente después de `**S – Small:** 1 / 5` en `## Resultado Final`; la recomendación de S en «Comentarios» cita la vía y no propone dividir la historia. Si está vacía, retirar el marcador y su comentario: el reporte no tiene ninguna línea `Conciliación de tamaño`.
 
 ---
 
@@ -308,15 +348,17 @@ La sección de criterios es la que empieza por `## ✅ Criterios de aceptación`
 
 #### S – Small (Tamaño)
 
-Usar la cantidad de escenarios Gherkin (incluyendo filas de Scenario Outline) como señal primaria:
+Usar como señal primaria el número de escenarios Gherkin. Un Esquema del escenario con `Ejemplos` cuenta como **un** escenario; sus filas son datos. Cada escenario con su propio `Cuando` cuenta como uno. Los pasos se cuentan una vez por escenario, no por fila (ADR-0024):
 
-| Score | Categoría | N° escenarios / filas Ejemplos | Complejidad de pasos | Señal de alerta |
+| Score | Categoría | N° escenarios | Complejidad de pasos | Señal de alerta |
 |:---:|---|:---:|---|---|
 | 5 | Trivial | 1 | ≤ 3 pasos totales | Ninguna |
 | 4 | Muy pequeña | 1–2 | 4–5 pasos | Un solo `Y` |
 | 3 | Pequeña (ideal) | 2–3 | 5–7 pasos | 1 escenario alternativo claro |
 | 2 | Grande | 4–5 | 8–10 pasos | Múltiples `Y` o tablas pequeñas |
-| 1 | Épica / Demasiado grande | ≥ 6 | ≥ 11 pasos | Tablas con ≥ 4 filas o `Y` anidados |
+| 1 | Épica / Demasiado grande | ≥ 6 | ≥ 11 pasos | `Y` anidados |
+
+Una tabla de `Ejemplos` con ≥ 4 filas baja S **un nivel como máximo** respecto del que dan los escenarios, y nunca lleva S a 1 por sí sola.
 
 Si la historia no tiene escenarios Gherkin, estimar por complejidad implícita del texto.
 
@@ -361,4 +403,4 @@ Los ejemplos ilustran los caminos principales de FINVEST:
 - `examples/example-refinar.md` — Historia con criterios y un escenario Gherkin, pero con dimensiones débiles → F_score 3.40, FINVEST Score 3.28 → `NEEDS-REFINEMENT` (fila 5)
 - `examples/example-rechazar.md` — Dos casos:
   - Caso A: Sin secciones ni Gherkin formal → F_score 1.00 → `NEEDS-REFINEMENT` (fila 1)
-  - Caso B: Secciones completas pero dimensiones INVEST críticas → `NEEDS-REFINEMENT` (fila 2: I, E, S = 1)
+  - Caso B: Secciones completas pero dimensiones INVEST críticas → `NEEDS-REFINEMENT` (fila 2: I, E = 1)

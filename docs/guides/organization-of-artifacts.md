@@ -104,7 +104,7 @@ updated: YYYY-MM-DD
 
 **Campos opcionales pero recomendados:**
 
-- `kind: feat | fix | chore | hotfix` para historias.
+- `kind: feat | fix | chore | hotfix | docs` para historias.
 - `tags: [tag1, tag2]`.
 - `priority: alta | media | baja`.
 

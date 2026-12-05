@@ -2,6 +2,8 @@
 
 Orquesta la fase VERIFY del pipeline SDD: ejecuta pruebas, evalúa los criterios del Definition of Done para VERIFY, genera `verify-report.md` y actualiza el estado de la historia.
 
+- Con `kind: docs`, vuelve a ejecutar los comandos de `Verificación:` de `tasks.md` en todos los modos y los registra en «Comandos de verificación» de `verify-report.md`. Se suman a las suites `required: true` y al DoD VERIFY: un resultado fallido produce `NEEDS-CHANGES` y devuelve la historia a `IMPLEMENT/TODO`; un comando no ejecutable produce un bloqueo. `--dry-run` solo lista los comandos.
+
 ## Posición en el pipeline
 
 ```

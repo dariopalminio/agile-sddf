@@ -1,6 +1,6 @@
 {
   "skill": "story-specify",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Casos de prueba para story-specify: verifica el comportamiento del orquestador (flujo completo, detección de backlog, layout fijo en changes/, split automático y gate anti-bucle) sin evaluar el contenido interno de cada sub-skill invocado.",
   "cases": [
     {
@@ -214,6 +214,45 @@
         "not_contains": ["ya tiene veredicto APPROVED"]
       },
       "threshold": 0.90
+    },
+    {
+      "id": "TC-010",
+      "name": "needs-refinement-con-small-1-conciliado-no-invoca-split",
+      "type": "edge-case",
+      "description": "[STORY-203 AC-1] El reporte FINVEST recién generado tiene verdict: NEEDS-REFINEMENT y, en ## Resultado Final, **S – Small:** 1 / 5 seguido de la línea de conciliación por umbral. Con la línea de conciliación, el Paso 4 no invoca story-split: informa el tamaño conciliado y continúa al Paso 5A.",
+      "input": {
+        "context": "Historia STORY-041 (SPECIFY/IN-PROGRESS) con reporte recién generado: verdict: NEEDS-REFINEMENT; en ## Resultado Final figura **S – Small:** 1 / 5 y, a continuación, **Conciliación de tamaño (ADR-0024):** umbral — 3 SKILL.md y 12 archivos de cambio. Ninguna otra dimensión INVEST tiene score 1."
+      },
+      "expected": {
+        "contains": [
+          "Tamaño conciliado (ADR-0024)",
+          "no se invoca story-split"
+        ],
+        "not_contains": [
+          "▶ Invocando story-split"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-011",
+      "name": "decision-del-po-en-story-md-no-invoca-split",
+      "type": "edge-case",
+      "description": "[STORY-203 AC-1] La historia activa registra en ## 🔗 Notas adicionales la línea «Tamaño (ADR-0024): decisión del PO», escrita a mano por el PO. story-evaluation concilia S – Small = 1 por decisión del PO y story-specify no invoca story-split ni crea historias derivadas; el rol product-owner no edita esa línea.",
+      "input": {
+        "context": "El usuario ejecuta /story-specify y retoma STORY-042 (SPECIFY/IN-PROGRESS). Su story.md tiene 7 escenarios Gherkin distintos (S – Small = 1), ninguna otra dimensión INVEST con score 1, y en ## 🔗 Notas adicionales la línea - **Tamaño (ADR-0024):** decisión del PO — conserva la reagrupación de la épica (2026-11-28), sin línea «Archivos de cambio». story-evaluation concilia por decisión del PO y el reporte registra **Conciliación de tamaño (ADR-0024):** decisión del PO — conserva la reagrupación de la épica."
+      },
+      "expected": {
+        "contains": [
+          "decisión del PO",
+          "no se invoca story-split"
+        ],
+        "not_contains": [
+          "▶ Invocando story-split",
+          "dividida en historias derivadas"
+        ]
+      },
+      "threshold": 0.9
     }
   ]
 }

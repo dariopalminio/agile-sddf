@@ -37,7 +37,7 @@ updated: 2026-09-24
 ## 🧪 Criterios de Tests
 
 - [ ] Los skills críticos deben tener pruebas `evals/evals.json`
-- [ ] Se ejecutaron y evalúan los casos de prueba automáticamente según la sección "Test Cases" del skill `skill-master`
+- [ ] Se ejecutaron y evalúan los casos de prueba automáticamente según la sección "Test Cases" del skill `skill-master`. Los evals que necesitan LLM no son necesarios ejecutar en esta etapa (es caro hacerlo), los correrá luego el humano.
 
 ## 📝 Criterios de Documentación
 

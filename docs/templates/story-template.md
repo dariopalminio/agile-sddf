@@ -2,7 +2,7 @@
 alwaysApply: false   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories (valor fijo)
 type: story   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories (valor fijo)
 id: <STORY-NNN>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories · story-split (historias hermanas)
-kind: <feat | fix | chore | hotfix>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories · story-split (hereda de la historia madre) — tipo de historia; determina el prefijo de rama
+kind: <feat | fix | chore | hotfix | docs>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories · story-split (hereda de la historia madre) — tipo de historia; determina el prefijo de rama; docs activa la vía ligera (ADR-0024)
 slug: <nombre-del-directorio-de-historia>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories · story-split (renombra la core)
 title: "<primer # heading del documento>"   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories
 status: <ESTADO_INICIAL>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories (inicial) · story-evaluation (→ SPECIFY/DONE solo con veredicto APPROVED — señal de un vistazo; el score vive en finvest-evaluation-report.md) · story-plan, story-implement, story-implement-tasks, story-code-review, story-verify, story-acceptance (transiciones)
@@ -79,3 +79,5 @@ Ejemplos:
 - **Supuesto:** [dato o condición asumida]
 - **Notas UX/UI:** [enlace a prototipo]
 - **Datos de prueba:** [si son relevantes]
+- **Archivos de cambio:** `<ruta/relativa/a/REPO_ROOT>`, `<otra/ruta>` — rutas literales entre backticks, sin globs; solo los archivos que la historia crea, modifica o borra (ADR-0024) <!-- línea opcional · escritor: defecto · autoría manual -->
+- **Tamaño (ADR-0024):** excepción C-<n> | decisión del PO — <motivo> (<YYYY-MM-DD>) <!-- línea opcional · escritor: autoría manual · story-split (solo «excepción C-<n>», con confirmación humana) -->

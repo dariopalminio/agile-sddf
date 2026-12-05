@@ -31,10 +31,13 @@ Skill orquestador que ejecuta el pipeline completo de planning de una historia S
 | Modo | Flag | Pipeline | Pasos |
 |---|---|---|---|
 | **Default** | *(ninguno)* | design → tasking → testcases → analyze | 4 |
+| Docs | *(ninguno)*, con kind: docs | design → tasking → analyze | 3 |
 | Solo tareas | `--only-tasks` | design → tasking → analyze | 3 |
 | Solo testcases | `--only-testcases` | design → testcases → analyze | 3 |
 
 En cualquier modo, `--skip-analyze` elimina el paso `story-analyze` y reduce el total en 1.
+
+Con `kind: docs`, `--only-tasks` es redundante y `--only-testcases` se rechaza antes de cambiar el estado (ADR-0024).
 
 ## Parámetros
 
@@ -53,8 +56,8 @@ En cualquier modo, `--skip-analyze` elimina el paso `story-analyze` y reduce el 
 | Artefacto | Generado por | Presente en |
 |---|---|---|
 | `design.md` | `story-design` | Todos los modos |
-| `tasks.md` | `story-tasking` | Default y `--only-tasks` |
-| `testcases.md` | `story-testcases` | Default y `--only-testcases` |
+| `tasks.md` | `story-tasking` | Default, Docs y `--only-tasks` |
+| `testcases.md` | `story-testcases` | Default y `--only-testcases`; no generado con kind: docs |
 | `analyze.md` | `story-analyze` | Todos los modos (salvo `--skip-analyze`) |
 
 ## Transiciones de estado

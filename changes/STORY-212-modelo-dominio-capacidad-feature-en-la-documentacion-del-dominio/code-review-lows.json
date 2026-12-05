@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "generated": "2026-12-05",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/domains/domain-story-vs-feature.md:31-34",
+      "description": "Nodos DOM y CAP dentro del subgrafo titulado «Archivo .feature»",
+      "hash": "ffcb62dc984ed05b"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/domains/domain-story-vs-feature.md:35-36",
+      "description": "Arista CAP --> FEAT declarada antes de la definición del nodo FEAT",
+      "hash": "e412a60e93c7fb6d"
+    },
+    {
+      "id": "L3",
+      "reviewer": "integration-reviewer",
+      "location": "docs/decisions/ADR-0018-adoptar-cucumber-para-specs-living.md:67-67",
+      "description": "ADR-0018 define la feature como una capacidad del sistema (PREEXISTENTE)",
+      "hash": "6633997cd798a532"
+    },
+    {
+      "id": "L4",
+      "reviewer": "integration-reviewer",
+      "location": "docs/domains/domain-work-item-hierarchy.md:25-25",
+      "description": "FolderSegment epics/stories anterior al layout de ADR-0023 (PREEXISTENTE)",
+      "hash": "649812fb131eab7b"
+    }
+  ]
+}

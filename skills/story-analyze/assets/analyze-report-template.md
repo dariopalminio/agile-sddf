@@ -28,6 +28,7 @@ updated: {date}
 | Cobertura de ACs en design.md | {ac_coverage_status} | {ac_coverage_n}/{ac_total} criterios cubiertos |
 | Alineación tareas → diseño | {tasks_alignment_status} | {tasks_aligned_n}/{tasks_total} tareas con diseño |
 | Cobertura diseño → tareas | {design_coverage_status} | {design_covered_n}/{design_total} elementos con tarea |
+| Comando de verificación por tarea | {verif_status} | {verif_n}/{tasks_total} tareas con comando |
 | Alineación con la épica {parent} | {epic_status} | {epic_detail} |
 | Cumplimiento DoD — Fase PLAN | {dod_status} | {dod_n}/{dod_total} criterios ✓ |
 
@@ -63,6 +64,16 @@ updated: {date}
 
 ---
 
+## Comando de Verificación por Tarea
+
+<!-- Solo kind: docs; fuera de docs: ℹ️ No aplica — kind: <kind> (ausente si falta). En el Resumen ejecutivo, usar ℹ️ y No aplica — kind: <kind> en lugar del conteo. -->
+
+| Tarea | Línea | Comando | Esperado | Estado |
+|---|---|---|---|---|
+| {task_id} | {line} | {command} | {expected} | ✓ / ❌ |
+
+---
+
 ## Alineación con la Épica
 
 **Épica padre:** {parent}
@@ -81,7 +92,7 @@ updated: {date}
 
 ### INC-001 [{ERROR / WARNING}]
 
-- **Tipo:** {A: AC sin cobertura / B: tarea sin diseño / C: diseño sin tarea / D: desalineación con la épica / E: criterio DoD PLAN no cumplido / F: AC sin caso de prueba}
+- **Tipo:** {A: AC sin cobertura / B: tarea sin diseño / C: diseño sin tarea / D: desalineación con la épica / E: criterio DoD PLAN no cumplido / F: AC sin caso de prueba / G: tarea sin comando de verificación (kind: docs)}
 - **Descripción:** {descripción_concreta}
 - **Archivo afectado:** {filename} — sección "{section_name}"
 - **Acción requerida:** {accion_concreta}

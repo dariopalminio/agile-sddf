@@ -45,6 +45,7 @@ Las historias Story pueden ser de diferentes tipos según su propósito o natura
 * **Fix:** Corrección de un error o bug.
 * **Chore:** Tarea técnica no funcional (configuraciones, refactorización, etc.).
 * **Hotfix:** Corrección urgente en producción (flujo especial).
+* **Docs:** Cambio solo de documentación: crea, modifica o borra solo archivos `*.md` fuera de `skills/`, `docs/templates/`, `docs/guardrails/` y `docs/policies/` (ADR-0024). Sigue una vía ligera, sin `testcases.md` ni TDD, que se activa solo con `kind: docs`: un `chore` que solo cambia Markdown sigue el recorrido completo.
 
 ## Jerarquía de elementos de trabajo (Work-items)
 

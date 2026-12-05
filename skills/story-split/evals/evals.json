@@ -1,6 +1,6 @@
 {
   "skill": "story-split",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Casos de prueba para story-split: división de historias épicas usando patrones SPIDR con generación de historias hijas y soporte --dry-run.",
   "cases": [
     {
@@ -45,6 +45,47 @@
         "not_contains": ["archivo creado", "directorio creado", "❌"]
       },
       "threshold": 0.90
+    },
+    {
+      "id": "TC-004",
+      "name": "corte-que-comparte-skill-md-propone-no-dividir",
+      "type": "edge-case",
+      "description": "[STORY-203 AC-3] Historia con la línea «Archivos de cambio» cuyo corte deja dos hermanas con cambios de complejidad local en el mismo skills/report-lint/SKILL.md. El Paso 7b detecta la violación de C-1 de ADR-0024, propone no dividir nombrando el criterio y, con la confirmación s del usuario, solo añade a ## 🔗 Notas adicionales de story.md la línea «Tamaño (ADR-0024): excepción C-1 — <motivo> (<YYYY-MM-DD>)» y actualiza updated:, sin crear ningún directorio STORY-* nuevo.",
+      "input": {
+        "flags": [],
+        "context": "El usuario ejecuta /story-split STORY-905. changes/STORY-905-reglas-de-lint-de-reportes/story.md tiene Como/Quiero/Para completo («Como revisor quiero que /report-lint aplique cuatro reglas de formato a los reportes para no corregirlas a mano») y 4 escenarios Gherkin independientes, uno por regla (encabezados, tablas, enlaces y fechas), cada una implementada como un paso propio dentro del mismo skill. En ## 🔗 Notas adicionales tiene la línea: - **Archivos de cambio:** `skills/report-lint/SKILL.md`, `skills/report-lint/evals/evals.json`. Cualquier corte por Patrón 4 deja dos o más hermanas que cambian pasos distintos de skills/report-lint/SKILL.md (complejidad local en ambas) y la historia fusionada no supera el umbral. Cuando el skill propone no dividir, el usuario responde s."
+      },
+      "expected": {
+        "contains": [
+          "C-1",
+          "Tamaño (ADR-0024):** excepción C-1",
+          "✓ excepción C-1 registrada"
+        ],
+        "not_contains": [
+          "Archivos generados",
+          "← nuevo"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-005",
+      "name": "corte-sin-archivos-compartidos-divide-como-hoy",
+      "type": "edge-case",
+      "description": "[STORY-203 Regla-4] Historia con la línea «Archivos de cambio» cuyo corte deja partes que no comparten ningún archivo de cambio, cada una con dos archivos y un estado entregable por sí sola. El Paso 7b no encuentra violaciones de C-1 a C-4, no propone ninguna excepción y el split continúa al Paso 8 como antes: crea las historias adicionales.",
+      "input": {
+        "flags": [],
+        "context": "El usuario ejecuta /story-split STORY-906. changes/STORY-906-exportar-reportes-pdf-y-csv/story.md tiene Como/Quiero/Para completo («Como analista quiero exportar mis reportes en PDF y en CSV para compartirlos con herramientas distintas») y 4 escenarios Gherkin: exportar en PDF, error al exportar un PDF vacío, exportar en CSV y error al exportar un CSV vacío. Las dos opciones del menú de exportación ya existen y cada una llama a su propio exportador. En ## 🔗 Notas adicionales tiene la línea: - **Archivos de cambio:** `src/export/pdf-exporter.js`, `test/export/pdf-exporter.test.js`, `src/export/csv-exporter.js`, `test/export/csv-exporter.test.js`. El corte por formato deja una historia PDF con los dos archivos de PDF y una historia CSV con los dos archivos de CSV."
+      },
+      "expected": {
+        "contains": [
+          "← nuevo"
+        ],
+        "not_contains": [
+          "excepción C-"
+        ]
+      },
+      "threshold": 0.9
     }
   ]
 }

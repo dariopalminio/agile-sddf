@@ -5,11 +5,11 @@ id: STORY-201
 kind: feat
 slug: STORY-201-template-historia-narrativa-contexto-reglas
 title: "Template de historia con narrativa, contexto y reglas de negocio"
-status: VERIFY
+status: COMPLETED
 substatus: DONE
 parent:
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 related:
 ---
 

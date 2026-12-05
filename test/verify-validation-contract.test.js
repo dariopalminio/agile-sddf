@@ -149,12 +149,12 @@ test('V-4 reconoce variantes heredadas solo en posición de valor cuando corresp
 
 test('V-5 excluye históricos y revisa solo las raíces y secciones vigentes', (t) => {
   const root = fixture(t);
-  for (const file of ['docs/specs/old.md', 'docs/decisions/old.md', 'docs/product/roadmap.md',
-    'docs/product/story-map.md', 'scripts/other.js', 'test/other.js',
+  for (const file of ['docs/specs/old.md', 'docs/decisions/old.md', 'docs/product/discovery/roadmap.md',
+    'docs/product/discovery/story-map.md', 'scripts/other.js', 'test/other.js',
     'node_modules/other.md', '.claude/other.md']) write(root, file, 'APROBADA\n');
   write(root, 'CHANGELOG.md', '## [Unreleased]\nlimpio\n## [1.0.0]\nAPROBADA\n');
   assert.deepEqual(verifyValidationContract(root, { legacyExceptions: [] }).errors, []);
-  const active = ['docs/product/vision.md', 'docs/guides/guide.md',
+  const active = ['docs/product/vision.md', 'docs/product/roadmap.md', 'docs/guides/guide.md',
     'skills/story-analyze/README.md', 'AGENTS.md'];
   for (const file of active) write(root, file, 'inicio\nAPROBADA\n');
   write(root, 'CHANGELOG.md', '## [Unreleased]\nAPROBADA\n## [1.0.0]\nAPROBADA\n');

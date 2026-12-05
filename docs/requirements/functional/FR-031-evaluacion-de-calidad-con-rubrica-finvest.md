@@ -6,7 +6,7 @@ slug: FR-031-evaluacion-de-calidad-con-rubrica-finvest
 title: "Evaluación de calidad con rúbrica FINVEST"
 status: active
 created: 2026-10-10
-updated: 2026-10-18
+updated: 2026-11-29
 related: []
 ---
 
@@ -20,7 +20,11 @@ veredicto SHALL declararse en `verdict` y en la primera sección `## Veredicto`,
 valores `APPROVED`, `NEEDS-REFINEMENT` o `SPLIT`. Se evalúa en orden y gana la primera
 condición: `F_score < 2.5` → `NEEDS-REFINEMENT` sin evaluar INVEST; dimensión INVEST distinta
 de S con score 1 → `NEEDS-REFINEMENT`; S = 1 → `SPLIT`; FINVEST ≥ 4.0 → `APPROVED`;
-3.0 ≤ FINVEST < 4.0 → `NEEDS-REFINEMENT`; FINVEST < 3.0 → `NEEDS-REFINEMENT`.
+3.0 ≤ FINVEST < 4.0 → `NEEDS-REFINEMENT`; FINVEST < 3.0 → `NEEDS-REFINEMENT`. La condición
+S = 1 → `SPLIT` SHALL aplicar salvo conciliación de tamaño (ADR-0024: umbral, excepción
+documentada o decisión del PO), que conserva el score de S, la registra en el reporte y deja el
+veredicto a las condiciones siguientes. Para el score de S, un Esquema del escenario con
+`Ejemplos` SHALL contar como un escenario.
 
 ## Atributos
 

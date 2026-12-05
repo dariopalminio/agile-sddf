@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated": "2026-11-30",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-verify/SKILL.md:451-451",
+      "description": "El bloque «Ruta de reparación del plan» parte en dos la lista de viñetas de «Comandos de verificación de tasks.md».",
+      "hash": "4e0050903d54331a"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-verify/SKILL.md:537-537",
+      "description": "El Fix del defecto 6d no avisa de que /story-analyze APPROVED deja story.md en PLAN/DONE.",
+      "hash": "0da368c5837acf2a"
+    },
+    {
+      "id": "L3",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-verify/SKILL.md:451-451",
+      "description": "/story-fix-plan aplica todos los hallazgos de analyze.md, no solo la cláusula Verificación:; sin indicar modo manual ni limitar con editar.",
+      "hash": "4e0050903d54331a"
+    }
+  ]
+}

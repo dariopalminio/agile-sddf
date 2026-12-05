@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "generated": "2026-11-29",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-evaluation/evals/evals.json:155-158",
+      "description": "La corrección de TC-008 a S = 2 alinea el caso con la nueva rúbrica, pero retira la única entrada de story-evaluation que combinaba S = 1 y otra dimensión INVEST = 1. La precedencia de la fila 2 sobre la fila 3, preservada por CNF-2, queda sin esa regresión directa; TC-009 de story-specify recibe el reporte ya generado y no comprueba dicha decisión del evaluador.",
+      "hash": "b48b83067355dc81"
+    }
+  ]
+}

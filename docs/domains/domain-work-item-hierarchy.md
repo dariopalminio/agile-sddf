@@ -12,7 +12,7 @@ status: active
 
 ## 1. Visión General
 
-La jerarquía tiene dos niveles: Epic (L2, coordinación) y Story (L1, operativo). La documentación fundacional los orienta, pero no es un work item.
+La jerarquía tiene dos niveles: Epic (L2, coordinación) y Story (L1, operativo). La documentación fundacional los orienta, pero no es un work item. Las historias de una épica implementan features de la jerarquía dominio → capacidad → feature → historia del [glosario](glossary.md); una misma feature puede evolucionar mediante varias historias.
 
 ## 2. Lenguaje Ubicuo (Glosario)
 
@@ -23,6 +23,7 @@ La jerarquía tiene dos niveles: Epic (L2, coordinación) y Story (L1, operativo
 | Story | Work item L1 que pertenece a una Epic. |
 | ParentRef | `null` para Epic; `EPIC-NNN` para Story. |
 | FolderSegment | `epics` o `stories`. |
+| Feature | Comportamiento dentro de una capacidad de un dominio ([glosario](glossary.md)); las historias la implementan. No es work item. |
 
 ## 3. Modelo Táctico
 
@@ -58,6 +59,7 @@ product/ + requirements/
 4. No hay saltos de jerarquía.
 5. La trazabilidad estratégica usa requisitos y `product/roadmap.md`, no `parent`.
 6. Los documentos fundacionales no son work items.
+7. Dominio, capacidad y feature no son work items: no tienen ID, estado ni directorio en `changes/`.
 
 ## 6. Nomenclatura y Flight Levels
 
@@ -92,3 +94,5 @@ Se validan prefijos, archivo canónico y que `Story.parent` resuelva a una Epic.
 
 - [[domain-foundational-docs-lifecycle]]
 - [[asegurar-dos-niveles-de-flujo-epics-stories]]
+- [Glosario del dominio](glossary.md)
+- [Story vs Feature](domain-story-vs-feature.md)

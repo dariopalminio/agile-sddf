@@ -98,6 +98,25 @@ tasks.md   → When: tareas de implementación, orden, seguimiento  ← aquí
 | Secuencial (pendiente) | `- [ ] T001 Descripción de tarea` |
 | Paralelizable (pendiente) | `- [ ] T002 [P] Descripción de tarea` |
 | Completada | `- [x] T003 Descripción de tarea` |
+| docs (pendiente) | ``- [ ] T001 <descripción> (<AC-n>[, <Regla-n>…]). Verificación: `<comando>` → <resultado esperado>`` |
+| docs (paralelizable) | ``- [ ] T002 [P] <descripción> (<AC-n>[, <Regla-n>…]). Verificación: `<comando>` → <resultado esperado>`` |
+
+**Solo con `$STORY_KIND = docs` (ADR-0024):**
+- Cada tarea ocupa una sola línea y termina con exactamente un sufijo ``Verificación: `<comando>` → <resultado esperado>``; después solo se permiten espacios. La trazabilidad va entre paréntesis antes del sufijo.
+- El comando es un único code span sin backticks internos, de solo lectura y ejecutable desde `REPO_ROOT`: `grep`, `git grep`, `git diff --quiet`, `node -e` de solo lectura, scripts `scripts/verify-*.js` o `npm run verify:repository`. Para dos comprobaciones, unir con `&&` y esperar `código 0`, o dividir la tarea.
+- No generar tareas que escriban pruebas, `evals.json` ni fixtures: quedan fuera del límite de `docs` de ADR-0024.
+- El último grupo incluye una tarea con ``Verificación: `npm run verify:repository` → código 0``.
+
+El resultado esperado tiene una de estas cuatro formas cerradas:
+
+| Forma | Significado | Ejemplo |
+|---|---|---|
+| `<N>` | Salida exactamente igual al entero N | `1` |
+| `≥ <N>` | Salida entera mayor o igual que N | `≥ 1` |
+| `código <N>` | Código de salida N | `código 0` |
+| `"<texto>"` | La salida contiene el texto literal | `"[OK] Contrato de layout fijo verificado"` |
+
+Otros `kind` conservan su formato: pueden declarar verificaciones sin que sean obligatorias.
 
 **Criterio de paralelización `[P]`:** marcar solo si la tarea no tiene dependencias con otras del mismo grupo y su resultado no es input de otra tarea pendiente en el mismo grupo.
 
@@ -197,6 +216,7 @@ Leer el archivo `story.md` del directorio resuelto.
 
 Extraer y registrar internamente:
 - ID de la historia del frontmatter (`id: STORY-NNN`) → base para frontmatter del tasks.md
+- Campo `kind` del frontmatter → `$STORY_KIND`. Solo el literal `docs` activa las reglas de la vía ligera; ausente, vacío u otro valor conserva el recorrido actual, sin inferirlo por las rutas.
 - Slug del frontmatter
 - Título de la historia
 - **Criterios de aceptación numerados como AC-1, AC-2 … AC-N** — referencia de trazabilidad para las tareas
@@ -283,6 +303,12 @@ Aplicar los formatos definidos en `## Restricciones / Reglas`.
 
 Aplicar las reglas de calidad definidas en `## Restricciones / Reglas` al evaluar cada tarea derivada.
 
+Con `$STORY_KIND = docs`, antes de guardar, comprobar cada línea de tarea (`- [ ]` o `- [x]` seguida de un ID) con
+`Verificación: \x60[^\x60]+\x60 → (\d+|≥ \d+|código \d+|"[^"]+")\s*$`, donde `\x60` es el backtick.
+Comprobar también que contiene exactamente un sufijo `Verificación:`, que la trazabilidad lo precede,
+que los comandos son de solo lectura y que hay una tarea con el gate del repositorio.
+Corregir las tareas que incumplan antes de escribir `tasks.md`; este skill es su escritor.
+
 ---
 
 ### Paso 6 — Completar el template
@@ -334,6 +360,8 @@ Mostrar al usuario:
 ```
 
 Preguntar: "¿El plan de implementación refleja correctamente el diseño? ¿Necesita ajustes?"
+
+Solo con `$STORY_KIND = docs`, añadir al resumen `· <N> tareas con comando de verificación (kind: docs)`.
 
 ---
 

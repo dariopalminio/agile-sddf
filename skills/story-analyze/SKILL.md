@@ -70,8 +70,8 @@ La actualización de estado ocurre tanto en modo manual como en modo Agent (invo
 
 - `story.md` — historia con criterios de aceptación numerados AC-1…AC-N (obligatorio)
 - `design.md` — diseño técnico con componentes, interfaces y decisiones (obligatorio)
-- `testcases.md` — casos de prueba por criterio de aceptación (opcional; requerido si tasks.md ausente)
-- `tasks.md` — plan de tareas de implementación (opcional; requerido si testcases.md ausente)
+- `testcases.md` — casos de prueba por criterio de aceptación (no aplica con `kind: docs`; para otros tipos, requerido si tasks.md ausente)
+- `tasks.md` — plan de tareas de implementación (obligatorio con `kind: docs`; para otros tipos, requerido si testcases.md ausente)
 - DoD de la etapa `plan` (`docs/guardrails/dod-story-plan.md`, ver `## DoD aplicable`) — opcional
 - `changes/{parent}/epic.md` (o `changes/{parent}-*/epic.md`, ver Paso 5a) — épica padre para verificar alineación (opcional)
 - Template del reporte: `assets/analyze-report-template.md` (opcional, hay fallback interno)
@@ -93,6 +93,7 @@ La actualización de estado ocurre tanto en modo manual como en modo Agent (invo
 - `design.md` existe en el directorio de la historia (requiere haber ejecutado `/story-design`)
 - La raíz de artefactos debe resolverse mediante el contrato local antes de continuar.
 - Al menos uno de `testcases.md` o `tasks.md` debe existir en el directorio de la historia. Si ambos están ausentes, la ejecución se detiene con error.
+- Con `kind: docs`, `tasks.md` es obligatorio aunque exista `testcases.md`; este último no aplica a la vía ligera.
 - Si solo existe `testcases.md`: habilita implementación vía `/story-implement`
 - Si solo existe `tasks.md`: habilita implementación vía `/story-implement-tasks`
 - Si ambos existen: ambas vías disponibles
@@ -134,9 +135,10 @@ Se carga **solo** ese archivo: sus criterios son todas sus líneas `- [ ]`. Es e
 - El skill nunca modifica los artefactos que analiza — es estrictamente de solo lectura sobre story.md, design.md, testcases.md y tasks.md
 - Sin `story.md` o `design.md` la ejecución se detiene
 - Sin al menos uno de `testcases.md` o `tasks.md`, la ejecución se detiene (análisis rechazado)
-- Si `tasks.md` está ausente pero `testcases.md` presente: las correlaciones tarea↔diseño se omiten con `⚠️`
-- Si `testcases.md` está ausente pero `tasks.md` presente: la cobertura de ACs en testcases se omite con `⚠️`
-- Un hallazgo ERROR (tipo A, B o E) determina el veredicto `NEEDS-CHANGES` (Paso 6), que bloquea la transición a `PLAN/DONE`.
+- Con `kind: docs`, sin `tasks.md` el análisis se rechaza; con tareas, `testcases.md` no se usa ni se borra y su cobertura no aplica (ADR-0024).
+- Con otro `kind`, si `tasks.md` está ausente pero `testcases.md` presente: las correlaciones tarea↔diseño se omiten con `⚠️`
+- Con otro `kind`, si `testcases.md` está ausente pero `tasks.md` presente: la cobertura de ACs en testcases se omite con `⚠️`
+- Un hallazgo ERROR (tipo A, B, E o G) determina el veredicto `NEEDS-CHANGES` (Paso 6), que bloquea la transición a `PLAN/DONE`.
 - Aplicar el contrato de `docs/policies/validation-contract-policy.md` de Agile-SDDF.
 - Ante incertidumbre en la evaluación DoD, usar `⚠️` en lugar de `❌` (regla de duda — no bloquear indebidamente)
 - El reporte debe referenciar secciones y líneas específicas de los archivos afectados — no se admiten mensajes genéricos
@@ -211,6 +213,7 @@ Leer `story.md` del directorio resuelto.
 
 Extraer y registrar internamente:
 - `story_id` del frontmatter (`id: STORY-NNN`)
+- Campo `kind` del frontmatter → `$STORY_KIND`. Solo el literal `docs` activa la vía ligera; ausente, vacío u otro valor conserva el análisis actual, sin inferirlo por rutas.
 - `story_slug`, `story_title`, `story_parent` (ID de la épica EPIC-NN del frontmatter)
 - **Criterios de aceptación numerados como AC-1, AC-2 … AC-N** — fuente de verdad del comportamiento esperado
 - Requisitos no funcionales
@@ -263,6 +266,7 @@ Intentar leer `tasks.md` del directorio resuelto.
 - Extraer lista de tareas con ID (`T001`, `T002`...) y descripción
 - Extraer agrupaciones (`##` de grupos) como contexto de área técnica
 - Extraer tareas de verificación de ACs (buscar menciones de `AC-{n}` en la descripción)
+- Con `$STORY_KIND = docs`, registrar por tarea su ID, número de línea en `tasks.md`, línea completa y si cumple `Verificación: \x60[^\x60]+\x60 → (\d+|≥ \d+|código \d+|"[^"]+")\s*$` (`\x60` es el backtick). Debe tener exactamente un sufijo `Verificación:`. Extraer el comando y el esperado si cumple; conservar ID y línea también si no cumple.
 - Construir la tabla interna de alineación tarea-diseño:
   - Para cada tarea, determinar si existe un componente o interfaz en design.md que justifique la tarea
   - Estrategia: buscar menciones de nombres de componentes del diseño en la descripción de la tarea, o si la tarea pertenece a un grupo cuyo nombre coincide con un componente del diseño
@@ -270,6 +274,11 @@ Intentar leer `tasks.md` del directorio resuelto.
 ---
 
 ### Paso 4b — Leer testcases.md y extraer casos de prueba (condicional)
+
+**Con `$STORY_KIND = docs`:** comprobar solo la existencia de `testcases.md`, registrar `$TESTCASES_AVAILABLE` y no extraer casos ni evaluar su cobertura.
+- Si falta, emitir `ℹ️ kind: docs — testcases.md no aplica (ADR-0024)`.
+- Si existe, emitir `⚠️ testcases.md presente en una historia kind: docs: la vía ligera no lo usa (ADR-0024)`; no modificarlo ni borrarlo.
+- Continuar al gate de exclusión. Las ramas siguientes solo aplican a otros `kind`.
 
 Intentar leer `testcases.md` del directorio resuelto.
 
@@ -286,6 +295,12 @@ Intentar leer `testcases.md` del directorio resuelto.
   - Buscar: mención explícita de `AC-{n}` en el escenario, o matching semántico del concepto clave del AC
 
 **Gate de exclusión — verificar después de leer ambos artefactos:**
+
+Primero, si `$STORY_KIND = docs` y `$TASKS_AVAILABLE = false`, emitir y detener sin generar `analyze.md` ni modificar `story.md`:
+```text
+❌ Análisis rechazado: una historia kind: docs requiere tasks.md (sus tareas declaran el comando de verificación, ADR-0024)
+   Ejecuta primero /story-tasking {story_id}
+```
 
 Si `$TASKS_AVAILABLE = false` Y `$TESTCASES_AVAILABLE = false`:
 - Emitir:
@@ -400,6 +415,8 @@ Registrar internamente: `$DOD_ERROR_COUNT` = número de criterios con resultado 
 
 #### Correlación 6 — Cobertura de ACs en testcases.md
 
+**Con `$STORY_KIND = docs`:** omitir siempre con nota `ℹ️ No aplica — kind: docs (ADR-0024)`, incluso si existe `testcases.md`. No emitir hallazgos F. Las ramas siguientes solo aplican a otros `kind`.
+
 **Si `$TESTCASES_AVAILABLE = false`:** omitir con nota `⚠️ Omitida — testcases.md no disponible`.
 
 **Si `$TESTCASES_AVAILABLE = true`:**
@@ -409,6 +426,16 @@ Para cada AC de story.md:
 - ⚠️ **Sin caso de prueba**: ningún escenario cubre este AC
 
 Registrar ACs sin caso de prueba como inconsistencia **TIPO F** (WARNING, no bloquea).
+
+#### Correlación 7 — Comando de verificación por tarea
+
+Solo con `$STORY_KIND = docs`, evaluar cada tarea registrada en el Paso 4 contra su patrón y la regla de un único sufijo `Verificación:`.
+Cada tarea que incumpla genera un hallazgo independiente **TIPO G**, **ERROR**, con su ID y línea:
+`` La tarea <ID> (tasks.md:<línea>) no termina con Verificación: `<comando>` → <resultado esperado> (ADR-0024) ``.
+La acción requerida indica añadir o corregir el sufijo en esa línea con un comando de solo lectura y uno de los cuatro esperados válidos.
+Una tarea válida conserva su comando y esperado en la tabla del reporte. No ejecutar los comandos: este análisis declara su contrato.
+
+Con otro `kind`, omitir la Correlación 7 con `ℹ️ No aplica — kind: <kind>` (o `kind: ausente` si no existe) y nunca emitir G.
 
 #### Clasificación de severidad
 
@@ -420,6 +447,7 @@ Registrar ACs sin caso de prueba como inconsistencia **TIPO F** (WARNING, no blo
 | D | Desalineación con la épica | WARNING |
 | E | Criterio DoD PLAN no cumplido | ERROR |
 | F | AC sin caso de prueba en testcases.md | WARNING |
+| G | Tarea sin comando de verificación (kind: docs) | ERROR |
 
 #### Veredicto
 
@@ -427,12 +455,12 @@ Evaluar las siguientes reglas en orden y registrar el resultado una sola vez en 
 
 | Orden | Condición | `$VERDICT` |
 |---|---|---|
-| 1 | Existe al menos un hallazgo ERROR de tipo A, B o E (este último con `enforcement: error`) | `NEEDS-CHANGES` |
+| 1 | Existe al menos un hallazgo ERROR de tipo A, B, E (este último con `enforcement: error`) o G | `NEEDS-CHANGES` |
 | 2 | No hay hallazgos ERROR: ningún hallazgo o solo WARNING | `APPROVED` |
 
 Una correlación omitida por falta de `tasks.md` o `testcases.md`, la épica no encontrada y el DoD no disponible son avisos de cobertura, no hallazgos. No alteran `$VERDICT`.
 
-El motivo de `## Veredicto` usa una de estas formas: `sin inconsistencias` si no hay hallazgos; `sin ERROR; WARNING de tipo <tipos>` si solo hay WARNING; `ERROR de tipo <tipos ERROR>` y, cuando corresponda, `; WARNING de tipo <tipos WARNING>` si hay ERROR. Cada `<tipos>` es el conjunto de tipos de esa severidad, ordenado A-F y separado por `, `. Un criterio DoD `❌` o `⚠️` aporta el tipo E a su severidad.
+El motivo de `## Veredicto` usa una de estas formas: `sin inconsistencias` si no hay hallazgos; `sin ERROR; WARNING de tipo <tipos>` si solo hay WARNING; `ERROR de tipo <tipos ERROR>` y, cuando corresponda, `; WARNING de tipo <tipos WARNING>` si hay ERROR. Cada `<tipos>` es el conjunto de tipos de esa severidad, ordenado A-G y separado por `, `. Un criterio DoD `❌` o `⚠️` aporta el tipo E a su severidad.
 
 ---
 
@@ -478,6 +506,10 @@ Completar el reporte con los resultados de la correlación del Paso 6:
 - **Tabla de alineación tareas ↔ diseño**: cada tarea + estado + justificación (si `$TASKS_AVAILABLE = false`: reemplazar con nota `⚠️ tasks.md no presente — análisis de tareas omitido`)
 - **Tabla de cobertura diseño → tareas**: cada componente/interfaz + estado (si `$TASKS_AVAILABLE = false`: reemplazar con nota `⚠️ tasks.md no presente — análisis de tareas omitido`)
 - **Tabla de cobertura de ACs en testcases.md**: cada AC + estado + escenario que lo cubre (si `$TESTCASES_AVAILABLE = false`: reemplazar con nota `⚠️ testcases.md no presente — cobertura de pruebas no evaluada`)
+- **Resumen ejecutivo — comandos**: completar la fila `Comando de verificación por tarea` con ✓ / ❌ y `{verif_n}/{tasks_total} tareas con comando`; fuera de `docs`, usar `ℹ️` y `No aplica — kind: <kind>`.
+- **Sección Comando de Verificación por Tarea**: tras «Cobertura Diseño → Tareas», una fila por tarea con ID, línea, comando, esperado y ✓ / ❌ según la Correlación 7. Para tareas inválidas, usar `—` donde no se pudo extraer comando o esperado. Fuera de `docs`, reemplazar la tabla con `ℹ️ No aplica — kind: <kind>` (o `kind: ausente`).
+- **Vía de implementación en docs**: añadir `kind: docs — la evidencia son los comandos de tasks.md (ADR-0024)`.
+- **Cobertura de testcases en docs**: tanto en el Resumen ejecutivo como en su sección, usar `ℹ️ No aplica — kind: docs (ADR-0024)` en lugar de avisos de ausencia y conteos, incluso si el archivo existe.
 - **Sección "Vía de implementación disponible"**: tabla indicando qué skills están habilitados según los artefactos presentes (`/story-implement` si testcases.md presente; `/story-implement-tasks` si tasks.md presente)
 - **Alineación con la épica**: estado + detalles
 - **Inconsistencias detectadas**: lista numerada con tipo, descripción, archivo afectado, sección específica
@@ -524,6 +556,7 @@ Mostrar al usuario:
    Alineación tareas:    <N>/<Total> tareas con diseño asociado  |  ⚠️ no evaluada — tasks.md no presente
    Cobertura de diseño:  <N>/<Total> elementos de diseño con tarea  |  ⚠️ no evaluada — tasks.md no presente
    Cobertura testcases:  <N>/<Total> ACs con caso de prueba  |  ⚠️ no evaluada — testcases.md no presente
+   Verificación tareas: <N>/<Total> tareas con comando (kind: docs) | ℹ️ no aplica — kind: <kind>
 
    Épica (<EPIC-NN>):   <alineado ✓ / desalineado ❌ / no verificado ⚠️>
    DoD PLAN:             <N>/<Total> criterios ✓  |  ⚠️ no evaluado (sección no encontrada)
@@ -542,6 +575,8 @@ Mostrar al usuario:
 Cuando `$TASKS_AVAILABLE = false`, mostrar las líneas `Alineación tareas` y `Cobertura de diseño` con el valor `⚠️ no evaluada — tasks.md no presente` en lugar de los conteos.
 
 Cuando `$TESTCASES_AVAILABLE = false`, mostrar la línea `Cobertura testcases` con el valor `⚠️ no evaluada — testcases.md no presente` en lugar del conteo.
+
+Con `$STORY_KIND = docs`, prevalece `ℹ️ No aplica — kind: docs (ADR-0024)` para `Cobertura testcases`, incluso si el archivo existe; mostrar `Verificación tareas:` con los conteos de Correlación 7 y añadir la nota de evidencia de tasks.md en «Vía de implementación». Con otro tipo, la verificación por tarea no aplica.
 
 Si `$VERDICT = NEEDS-CHANGES`:
 ```
@@ -567,6 +602,9 @@ Si `$VERDICT = APPROVED`:
 | Historia no encontrada | `❌ No se encontró la historia {story_id} en changes/` | Detener. Sugerir `/epic-generate-stories` |
 | `story.md` ausente | `❌ No se encontró story.md en: <ruta>` | Detener. Sugerir `/epic-generate-stories` |
 | `design.md` ausente | `❌ No se encontró design.md en: <ruta>` | Detener. Sugerir `/story-design {story_id}` |
+| `kind: docs` sin `tasks.md` | `❌ Análisis rechazado: una historia kind: docs requiere tasks.md` | Detener sin reporte ni cambio de estado; sugerir `/story-tasking {story_id}` |
+| `kind: docs` sin `testcases.md` (tasks.md presente) | `ℹ️ kind: docs — testcases.md no aplica (ADR-0024)` | Continuar sin cobertura de testcases |
+| `kind: docs` con `testcases.md` (tasks.md presente) | `⚠️ testcases.md presente en una historia kind: docs: la vía ligera no lo usa (ADR-0024)` | Continuar sin usarlo ni borrarlo |
 | `testcases.md` y `tasks.md` ambos ausentes | `❌ Análisis rechazado: sin artefacto de implementación` | Detener. Sugerir `/story-testcases {story_id}` o `/story-tasking {story_id}` |
 | `testcases.md` ausente (tasks.md presente) | `⚠️ testcases.md no encontrado — cobertura de pruebas omitida` | Advertir y continuar |
 | `tasks.md` ausente (testcases.md presente) | `⚠️ No se encontró tasks.md en: <ruta> — análisis de tareas omitido` | Advertir y continuar. Informar que `/story-tasking {story_id}` habilita el análisis completo |
@@ -616,6 +654,7 @@ updated: {date}
 | Cobertura de ACs en testcases.md | {tc_coverage_status} | {tc_covered_N}/{ac_total} ACs con caso de prueba |
 | Alineación tareas → diseño | {tasks_coverage_status} | {tasks_covered_N}/{tasks_total} tareas con diseño |
 | Cobertura diseño → tareas | {design_coverage_status} | {design_covered_N}/{design_total} elementos con tarea |
+| Comando de verificación por tarea | {verif_status} | {verif_n}/{tasks_total} tareas con comando |
 | Alineación con la épica {parent} | {epic_status} | {epic_detail} |
 | Cumplimiento DoD — Fase PLAN | {dod_status} | {dod_n}/{dod_total} criterios ✓ |
 
@@ -645,6 +684,16 @@ updated: {date}
 
 ---
 
+## Comando de Verificación por Tarea
+
+<!-- Solo kind: docs; fuera de docs: ℹ️ No aplica — kind: <kind> (ausente si falta). -->
+
+| Tarea | Línea | Comando | Esperado | Estado |
+|---|---|---|---|---|
+| {task_id} | {line} | {command} | {expected} | ✓ / ❌ |
+
+---
+
 ## Alineación con la Épica
 
 **Épica padre:** {parent}
@@ -663,7 +712,7 @@ updated: {date}
 
 ### INC-001 [ERROR / WARNING]
 
-- **Tipo:** A / B / C / D / E / F
+- **Tipo:** A / B / C / D / E / F / G: tarea sin comando de verificación (kind: docs)
 - **Descripción:** {description}
 - **Archivo afectado:** {file} — sección "{section}"
 - **Acción requerida:** {action}

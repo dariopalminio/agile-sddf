@@ -6,9 +6,9 @@
 
 ---
 
-## What it does
+## ¿Qué hace?
 
-Audita una épica cruzando su índice de historias en `epic.md` con los `story.md` que la declaran como `parent`, comprueba que cada criterio de salida y cada smoke test está cubierto por alguna historia con evidencia citable, y verifica la madurez de las historias hijas (especificación terminada y referencias `related` resolubles). Escribe `epic-analyze-report.md` con hallazgos ERROR/WARNING de las familias INT (integridad del índice), SAL (contrato de salida) y MAD (madurez), una acción sugerida por hallazgo y un veredicto `APPROVED` o `NEEDS-REFINEMENT` en la sección `## Veredicto`, según el contrato de validación. Es el equivalente de `story-analyze` en el nivel de épica.
+Audita una épica cruzando su índice de historias en `epic.md` con los `story.md` que la declaran como `parent`, comprueba que cada criterio de salida y cada smoke test está cubierto por alguna historia con evidencia citable, y verifica la madurez de las historias hijas (especificación terminada y referencias `related` resolubles). Escribe `epic-analyze-report.md` con hallazgos ERROR/WARNING de las familias INT (integridad del índice), SAL (contrato de salida), MAD (madurez) y DES (sobre-desglose: un archivo de la línea `Archivos de cambio` compartido por ≥ 2 historias hijas activas), una acción sugerida por hallazgo y un veredicto `APPROVED` o `NEEDS-REFINEMENT` en la sección `## Veredicto`, según el contrato de validación. Es el equivalente de `story-analyze` en el nivel de épica.
 
 **Produces:**
 
@@ -23,9 +23,9 @@ Audita una épica cruzando su índice de historias en `epic.md` con los `story.m
 
 ---
 
-## When to use
+## ¿Cómo usar?
 
-**Use it when:**
+**Úsalo cuando:**
 
 - Acabes de ejecutar `epic-generate-stories` o `epic-generate-all-stories` y quieras saber si la épica está lista para que el PO la apruebe (`PLAN/DONE`).
 - Sospeches que el índice de historias no coincide con las historias reales (faltantes, huérfanas, duplicadas o con `parent` divergente).
@@ -33,7 +33,7 @@ Audita una épica cruzando su índice de historias en `epic.md` con los `story.m
 - Quieras comprobar que las historias hijas terminaron su especificación (`SPECIFY/DONE` o posterior) y que sus `related` apuntan a historias o épicas existentes.
 - El usuario mencione: `"epic-analyze"`, `"analizar épica"`, `"historias huérfanas"`, `"criterios de salida"`, `"smoke tests"`, `"madurez de historias"`, `"épica lista para desarrollo"`.
 
-**Do NOT use it when:**
+**No lo uses cuando:**
 
 - Debas validar la estructura del template o el formato del índice → usa `[[epic-format-validation]]`.
 - Debas generar las historias que faltan → usa `[[epic-generate-stories]]`.
@@ -42,7 +42,7 @@ Audita una épica cruzando su índice de historias en `epic.md` con los `story.m
 
 ---
 
-## Installation
+## Instalación
 
 **Core (incluido en `agile-sddf`):**
 

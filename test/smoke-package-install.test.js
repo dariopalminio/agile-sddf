@@ -11,6 +11,7 @@ const {
   listFiles,
   assertSameTree,
   assertNoLifecycleInstall,
+  parsePackFilename,
   verifyPackageBin,
 } = require('../scripts/smoke-package-install.js');
 const { npmExecutable, npmInvocation } = require('../scripts/npm-invocation.js');
@@ -39,6 +40,32 @@ function consumerWithBin(t, version) {
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   return { consumer, home: root };
 }
+
+test('el smoke lee el filename del arreglo de npm pack', () => {
+  const output = JSON.stringify([{ filename: 'agile-sddf-6.0.0.tgz' }]);
+  assert.equal(parsePackFilename(output, 'agile-sddf'), 'agile-sddf-6.0.0.tgz');
+});
+
+test('el smoke lee el filename del objeto indexado por nombre de npm 12', () => {
+  const output = JSON.stringify({
+    'agile-sddf': { filename: 'agile-sddf-6.0.0.tgz' },
+  });
+  assert.equal(parsePackFilename(output, 'agile-sddf'), 'agile-sddf-6.0.0.tgz');
+});
+
+test('el smoke rechaza la salida de npm pack sin un único tarball válido', () => {
+  const entry = { filename: 'agile-sddf-6.0.0.tgz' };
+  for (const result of [[], [entry, entry], [null], {}, { other: entry }, {
+    'agile-sddf': entry,
+    other: entry,
+  }, { 'agile-sddf': { filename: '' } }]) {
+    assert.throws(
+      () => parsePackFilename(JSON.stringify(result), 'agile-sddf'),
+      /npm pack no devolvió exactamente un tarball con filename/,
+    );
+  }
+  assert.throws(() => parsePackFilename('salida inválida', 'agile-sddf'), /npm pack no devolvió JSON válido/);
+});
 
 test('el smoke acepta el bin instalado que informa la versión del paquete', (t) => {
   const { consumer, home } = consumerWithBin(t, '9.9.9');

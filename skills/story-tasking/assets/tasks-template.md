@@ -24,3 +24,5 @@ related:
 
 - [ ] 2.1 <!-- Task description -->
 - [ ] 2.2 <!-- Task description -->
+
+<!-- kind: docs (ADR-0024): cada tarea termina con Verificación: `<comando>` → <resultado esperado> -->

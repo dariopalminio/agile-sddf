@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "generated": "2026-11-29",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:154-154",
+      "description": "Paso 2a se salta sin F1 pero el Paso 4e deriva kind y Archivos de cambio de su superficie: no queda claro para F2/F3 sin story.md",
+      "hash": "3a4cd9dd61304ff7"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:161-161",
+      "description": "La regla de ruta literal no descarta el sufijo :NNN de línea",
+      "hash": "7a094f15bf59ce53"
+    },
+    {
+      "id": "L3",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-all-stories/SKILL.md:231-231",
+      "description": "La paráfrasis de kind del lote omite la condición «no está vacía»",
+      "hash": "991b3796d06369e7"
+    },
+    {
+      "id": "L4",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:183-183",
+      "description": "El nombre fusionado no tiene límite de longitud y el slug puede acercarse a 260 caracteres en Windows",
+      "hash": "b73f4cb030ccbdd8"
+    },
+    {
+      "id": "L5",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:65-65",
+      "description": "La restricción atribuye la escritura de la fusión al Paso 2a (escribe el 2b) y dice que los sub-ítems quedan byte a byte",
+      "hash": "52d4f85a4c55965d"
+    },
+    {
+      "id": "L6",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-generate-stories/evals/evals.json:259-268",
+      "description": "TC-010 comprueba kind: docs y kind: feat como subcadenas sueltas y no asserta Sugerencia: separarla",
+      "hash": "d03b3d1697b7de3c"
+    },
+    {
+      "id": "L7",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-generate-all-stories/evals/evals.json:178-190",
+      "description": "TC-007 usa la subcadena suelta C-3 y TC-007/TC-008 no assertan Historias generadas",
+      "hash": "0f1a2a2d5174795e"
+    },
+    {
+      "id": "L8",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-generate-stories/evals/evals.json:240-244",
+      "description": "TC-009 no excluye la línea F1 sobrante - Corte por datos:",
+      "hash": "5db3e4e3016a76c6"
+    },
+    {
+      "id": "L9",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-202-revision-del-desglose-al-generar-historias/story.md:71-71",
+      "description": "Regla-5: ningún caso del lote comprueba la pregunta ni el bloque de resumen por épica",
+      "hash": "1e06c64a4644954b"
+    },
+    {
+      "id": "L10",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:310-310",
+      "description": "Regla-1: sin caso que compruebe que se conserva kind al sobrescribir un story.md existente",
+      "hash": "3a9dcde2f97e7b29"
+    },
+    {
+      "id": "L11",
+      "reviewer": "integration-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:310-310",
+      "description": "El Paso 4e deriva la superficie del Paso 2a, que se salta sin F1: ambiguo para F2/F3",
+      "hash": "3a9dcde2f97e7b29"
+    },
+    {
+      "id": "L12",
+      "reviewer": "integration-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:404-404",
+      "description": "La fila «Template sin notas» es una séptima forma fija del resumen no registrada como CR en design.md",
+      "hash": "58e5bf7e93e9209e"
+    },
+    {
+      "id": "L13",
+      "reviewer": "integration-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:399-399",
+      "description": "No está fijado el separador de varios criterios dentro de <criterios> de una propuesta",
+      "hash": "c575978ec112c47b"
+    },
+    {
+      "id": "L14",
+      "reviewer": "security-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:161-161",
+      "description": "La regla de ruta literal no rechaza ni normaliza .., ./, rutas absolutas ni letras de unidad antes de derivar kind",
+      "hash": "7a094f15bf59ce53"
+    }
+  ]
+}
