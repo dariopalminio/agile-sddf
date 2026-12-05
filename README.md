@@ -204,10 +204,10 @@ flowchart LR
 | Nivel | Objetivo | Entrada frecuente | Salidas observables |
 |---|---|---|---|
 | Producto (estratégico) | Entender qué se construye y por qué. | `/project-flow` | `product/vision.md`, `product/stakeholders.md`, `requirements/`, `product/roadmap.md`. |
-| Épica (L2) | Agrupar una parte entregable del plan (conjunto de historias). | `/epic-from-project-plan` | `epic.md`. |
+| Épica (L2) | Agrupar una parte entregable del plan (historias que implementan features). | `/epic-from-project-plan` | `epic.md`. |
 | Historia (L1) | Definir, planificar, construir y validar un cambio pequeño. | `/story-specify` | Historia, diseño, tareas, tests, reportes y aceptación. |
 
-Los únicos work items son Épica e Historia; la documentación de producto los orienta, pero no tiene ciclo de work item. El modelo está en la [jerarquía de work items](docs/domains/domain-work-item-hierarchy.md).
+Los únicos work items son Épica e Historia; la documentación de producto los orienta, pero no tiene ciclo de work item. Dominio, capacidad y feature, los términos del [glosario del dominio](docs/domains/glossary.md), describen lo que implementan las historias, pero no son work items. El modelo está en la [jerarquía de work items](docs/domains/domain-work-item-hierarchy.md).
 
 El ciclo de vida de una historia es `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DELIVER → COMPLETED` ([ADR-0022](docs/decisions/ADR-0022-workflows-sin-estados-buffer.md)). Una historia aprobada en el plan queda en `PLAN/DONE`, y un `NEEDS-CHANGES` de `story-code-review`, `story-verify` o `story-acceptance` la devuelve a `IMPLEMENT/TODO` con `fix-directives.md`. `DELIVER` lo escribe `/story-delivery` con confirmación humana, tras verificar el DoD de entrega, y `COMPLETED` lo escribe `/story-complete`, también con confirmación humana, al archivar la historia en `changes/archive/`. Los estados y subestados canónicos están documentados en el [ciclo de vida de historias](docs/domains/domain-story-lifecycle.md).
 
