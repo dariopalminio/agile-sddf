@@ -50,8 +50,8 @@ id: STORY-087
 kind: fix                            # feat | fix | chore | hotfix
 ```
 
-**3. La sección `## Features` de `epic.md` pasa a llamarse `## Historias`**, porque lista ítems que
-son historias del nivel L1, no "features" genéricas.
+**3. La sección `## Features` de `epic.md` pasa a llamarse `## Historias`** o `## Features/Historias` (como en la plantilla de épica agrupada), porque lista ítems que
+son historias del nivel L1 (las líneas siguen siendo historias y las features ahora son encabezados), no "features" genéricas.
 
 **4. Queda fijada la regla: _prefijo = nivel, tipo = `kind` + rama_.** No se admiten prefijos de ID
 por tipo (`BUG-`, `CHORE-`, `FIX-`). El nombre de rama se compone como `<kind>/<id>-<slug>`

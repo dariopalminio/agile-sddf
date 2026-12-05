@@ -6,7 +6,7 @@ kind: feat
 slug: STORY-211-fusion-de-historias-dentro-de-una-misma-feature
 title: "Fusión de historias dentro de una misma feature"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
 updated: 2026-12-05
@@ -37,29 +37,29 @@ Entonces cada historia pasa a formato F2 bajo el mismo encabezado de feature
   Y "/epic-format-validation" emite el veredicto APPROVED sobre la épica
 ```
 
-### AC-2 - Escenario con datos (Scenario Outline) – La fusión solo se propone dentro de una feature
+### AC-2 - Escenario alternativo (Scenario Outline) – La fusión solo se propone dentro de una feature
 ```gherkin
-Escenario: Dos historias planificadas que citan el mismo archivo "src/pedidos.js"
-  Dado una épica agrupada donde las historias "Cancelar pedido no enviado" y "<otra historia>" citan "src/pedidos.js"
-    Y están en <features>
-  Cuando el Product Owner ejecuta "<skill>" sobre la épica
-  Entonces la revisión del desglose <resultado>
+Esquema del escenario: La fusión por archivo compartido solo se propone dentro de una feature
+  Dado una épica agrupada donde las historias planificadas "Cancelar pedido no enviado" y "<otra historia>" citan "src/pedidos.js"
+    Y están <ubicación>
+  Cuando el Product Owner ejecuta "<skill>" sobre la épica y confirma cada fusión que se le propone
+  Entonces <resultado>
 Ejemplos:
-  | otra historia          | features                                   | skill                      | resultado                                                                       |
-  | Cancelar pedido pagado | la feature "Compras-Gestionar pedidos-Cancelar pedido" | /epic-generate-stories     | propone fusionarlas, y la línea fusionada queda bajo ese encabezado        |
-  | Consultar pedido       | features distintas                         | /epic-generate-stories     | no propone fusionarlas y el resumen indica que están en features distintas      |
-  | Consultar pedido       | features distintas                         | /epic-generate-all-stories | no propone fusionarlas y el resumen indica que están en features distintas      |
+  | otra historia          | ubicación                                                    | skill                      | resultado                                                                                                                                    |
+  | Cancelar pedido pagado | bajo la feature "Compras-Gestionar pedidos-Cancelar pedido" | /epic-generate-stories     | se le propone fusionarlas y la línea fusionada queda en F2 bajo "### Compras-Gestionar pedidos-Cancelar pedido:"                              |
+  | Consultar pedido       | bajo features distintas                                      | /epic-generate-stories     | no se le propone fusionarlas y el resumen registra "Fusión no propuesta · «Cancelar pedido no enviado» + «Consultar pedido» — features distintas" |
+  | Consultar pedido       | bajo features distintas                                      | /epic-generate-all-stories | no se le propone fusionarlas y el resumen registra "Fusión no propuesta · «Cancelar pedido no enviado» + «Consultar pedido» — features distintas" |
 ```
 
 ## Reglas (reglas de negocio) *(si aplica)*
 - **Regla-1:** Al asignar IDs (F1 → F2), los encabezados de feature MUST quedar byte a byte iguales y cada historia bajo su encabezado → cubierta por AC-1
-- **Regla-2:** La revisión del desglose MUST NOT proponer fusionar líneas F1 de features distintas, y el resumen MUST indicar por qué no la propone → cubierta por AC-2
+- **Regla-2:** La revisión del desglose MUST NOT proponer fusionar líneas F1 de features distintas, y el resumen MUST registrarla como `Fusión no propuesta · «<Nombre 1>» + «<Nombre 2>» — features distintas` → cubierta por AC-2
 - **Regla-3:** Una fusión de dos líneas F1 de la misma feature MUST dejar la línea fusionada bajo ese encabezado → cubierta por AC-2
 - **Regla-4:** `/epic-generate-all-stories` MUST aplicar las mismas reglas en cada épica que procesa → cubierta por AC-2
 
 ## ⚙️ Criterios no funcionales específicos *(si aplica)*
 
-[Por completar]
+No aplica.
 
 ## 🚫 Fuera de alcance (Non-Goals) *(si aplica)*
 - Proponer mover una historia a otra feature.

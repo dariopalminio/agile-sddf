@@ -75,4 +75,5 @@ Escenario: Una épica plana sigue aprobando
 - STORY-208 ya existía (creada con `/story-creation` el 2026-12-05) y se incorpora como F2; las demás historias están planificadas (F1) y las genera `/epic-generate-stories`.
 - Fuera de alcance: `/epic-from-project-plan` y el roadmap siguen escribiendo la lista plana, que sigue siendo válida; no se migran las épicas existentes, activas o archivadas.
 - Esta épica usa la lista plana porque la plantilla agrupada es su propio entregable.
+- Decisión (2026-12-05, CR-002 de STORY-208): el título «Features/Historias» es compatible con la decisión 3 de ADR-0005, porque las líneas siguen siendo historias L1 y las features son encabezados con el significado del glosario; no se redacta ADR nuevo.
 - La historia de documentación del dominio (STORY-212) cambia solo Markdown dentro del límite de `docs` (ADR-0024) y no depende de STORY-208: describe el modelo del glosario, ya vigente, y no el índice agrupado de `epic.md`, que documenta `domain-epic-lifecycle` (CS-1). Puede entregarse en cualquier orden sin describir algo que no existe (C-2).
