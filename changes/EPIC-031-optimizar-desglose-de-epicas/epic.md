@@ -3,7 +3,7 @@ type: epic
 id: EPIC-031
 slug: EPIC-031-optimizar-desglose-de-epicas
 title: "Optimizar el desglose de épicas en historias"
-status: VALIDATE
+status: SHIP
 substatus: DONE
 parent: null
 created: 2026-11-25
