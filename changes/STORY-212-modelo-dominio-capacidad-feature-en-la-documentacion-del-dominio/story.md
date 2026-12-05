@@ -5,7 +5,7 @@ id: STORY-212
 kind: docs
 slug: STORY-212-modelo-dominio-capacidad-feature-en-la-documentacion-del-dominio
 title: "Modelo dominio-capacidad-feature en la documentación del dominio"
-status: IMPLEMENT
+status: DELIVER
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
