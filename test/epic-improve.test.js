@@ -445,6 +445,76 @@ test('STORY-210 AC-2: formato-feature ya resuelto si el encabezado ya tiene form
   assert.equal(res.resolved.length, 1);
 });
 
+// fix-directives ronda 1, #1 — las correcciones de encabezado se siguen por línea, no solo por literal.
+
+test('STORY-210 AC-2: dos formato-feature del mismo literal corrigen cada uno su línea (sin respuestas del PO)', () => {
+  // Sección desde la línea 17: 17 y 19 `### Compras - Pedidos - Cancelar`, cada uno con su historia.
+  const epic = groupedEpic(['### Compras - Pedidos - Cancelar', '- Cancelar: anula un pedido', '### Compras - Pedidos - Cancelar', '- Cancelar pagado: anula un pedido pagado']);
+  assert.equal(epic.split('\n')[18], '### Compras - Pedidos - Cancelar', 'línea física 19');
+  const literal = '### Compras - Pedidos - Cancelar';
+  const res = planCorrections({
+    epicText: epic,
+    contract: CONTRACT_FEATURES,
+    defects: [featureDefect('formato-feature', literal, 17), { ...featureDefect('formato-feature', literal, 19), id: 'D-2' }],
+    epicDir: 'EPIC-10-test',
+    today: TODAY,
+  });
+  assert.deepEqual(res.resolved, []);
+  assert.deepEqual(res.poDecisions, []);
+  assert.deepEqual(res.corrections.map((c) => [c.defect, c.contenido]), [
+    ['D-1', `${literal} → ### Compras-Pedidos-Cancelar:`],
+    ['D-2', `${literal} → ### Compras-Pedidos-Cancelar:`],
+  ]);
+  assert.deepEqual(historiasSection(res.content), ['### Compras-Pedidos-Cancelar:', '- Cancelar: anula un pedido', '### Compras-Pedidos-Cancelar:', '- Cancelar pagado: anula un pedido pagado', '']);
+});
+
+test('STORY-210 AC-2: dos formato-feature del mismo literal con respuestas del PO; apply aplica ambas y la relectura pasa', (t) => {
+  const epic = groupedEpic(['### Cancelar:', '- Cancelar: anula un pedido', '### Cancelar:', '- Cancelar pago: anula un cobro']);
+  const defects = [featureDefect('formato-feature', '### Cancelar:', 17), { ...featureDefect('formato-feature', '### Cancelar:', 19), id: 'D-2' }];
+  const featureHeadings = { 'D-1': 'A-B-C', 'D-2': 'X-Y-Z' };
+  const res = planCorrections({ epicText: epic, contract: CONTRACT_FEATURES, defects, featureHeadings, epicDir: 'EPIC-10-test', today: TODAY });
+  assert.deepEqual(res.corrections.map((c) => [c.defect, c.contenido, c.fuente]), [
+    ['D-1', '### Cancelar: → ### A-B-C:', 'respuesta del PO'],
+    ['D-2', '### Cancelar: → ### X-Y-Z:', 'respuesta del PO'],
+  ]);
+  assert.deepEqual(historiasSection(res.content), ['### A-B-C:', '- Cancelar: anula un pedido', '### X-Y-Z:', '- Cancelar pago: anula un cobro', '']);
+
+  // apply sobre esa épica con un reporte de dos defectos: la relectura (D-5) no falla (antes: VERIFY_FAILED).
+  const { root, dest } = makeFixture(t, 'feature-sin-dominio');
+  fs.writeFileSync(path.join(dest, 'epic.md'), epic, 'utf8');
+  fs.writeFileSync(path.join(dest, 'epic-format-validation-report.md'), [
+    '---', 'type: epic-format-validation', 'verdict: NEEDS-REFINEMENT', 'defects: 2', '---', '',
+    '## Defectos', '',
+    '| ID | Tipo | Ubicación | Encontrado | Corrección esperada |',
+    '|---|---|---|---|---|',
+    '| D-1 | formato-feature | línea 17 (## Features/Historias) | `### Cancelar:` | `### <Dominio>-<Capacidad>-<Feature>:` |',
+    '| D-2 | formato-feature | línea 19 (## Features/Historias) | `### Cancelar:` | `### <Dominio>-<Capacidad>-<Feature>:` |',
+    '',
+  ].join('\n'), 'utf8');
+  const applied = applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings });
+  assert.equal(applied.code, 'OK', applied.message);
+  const after = read(root, `changes/${path.basename(dest)}/epic.md`);
+  assert.ok(after.includes('### A-B-C:\n- Cancelar: anula un pedido\n### X-Y-Z:\n- Cancelar pago: anula un cobro'));
+});
+
+test('STORY-210: formato-feature y feature-sin-historias de la misma línea siguen encadenados (el corregido se elimina)', () => {
+  // 17 `### Compras - Pedidos - Cancelar` (vacía), 18 `### Compras-Pedidos-Consultar:`, 19 `- Consultar: …`.
+  const literal = '### Compras - Pedidos - Cancelar';
+  const epic = groupedEpic([literal, '### Compras-Pedidos-Consultar:', '- Consultar: ve su estado']);
+  const res = planCorrections({
+    epicText: epic,
+    contract: CONTRACT_FEATURES,
+    defects: [featureDefect('formato-feature', literal, 17), { ...featureDefect('feature-sin-historias', literal, 17), id: 'D-2' }],
+    epicDir: 'EPIC-10-test',
+    today: TODAY,
+  });
+  assert.deepEqual(res.corrections.map((c) => [c.defect, c.operacion, c.contenido]), [
+    ['D-1', 'modificar', `${literal} → ### Compras-Pedidos-Cancelar:`],
+    ['D-2', 'eliminar', '### Compras-Pedidos-Cancelar:'],
+  ]);
+  assert.deepEqual(historiasSection(res.content), ['### Compras-Pedidos-Consultar:', '- Consultar: ve su estado', '']);
+});
+
 test('STORY-210 AC-2: apply con featureHeadings escribe el encabezado completo y la relectura pasa', (t) => {
   const { root, dest } = makeFixture(t, 'feature-sin-dominio');
   const res = applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings: { 'D-1': 'Compras-Gestionar pedidos-Cancelar pedido' } });

@@ -362,15 +362,27 @@ function canonicalFeatureHeading(value) {
 const DELETED = '\u0000epic-improve:eliminada\u0000';
 
 /**
+ * Referencia de un defecto de feature: literal de `Encontrado` (sin comillas invertidas), `línea <n>`
+ * de `Ubicación` (o `null`) y la clave `<n>␀<literal>` con la que se registran sus renombres.
+ */
+function featureRef(defect) {
+  const literal = (defect.encontrado || '').trim().replace(/^`|`$/g, '').trim();
+  const n = Number((String(defect.ubicacion || '').match(/l[ií]nea\s+(\d+)/i) || [])[1]) || null;
+  return { literal, n, key: `${n ?? ''}\u0000${literal}` };
+}
+
+/**
  * Localiza en la sección `historias` (fuera de fences) la línea cuyo texto recortado es el literal
- * de `Encontrado` (sin comillas invertidas). La `línea <n>` de `Ubicación` solo desambigua.
- * `{ status: 'found' | 'none' | 'ambiguous', idx, literal, historias }`.
+ * de `Encontrado` (sin comillas invertidas). La `línea <n>` de `Ubicación` solo desambigua. Un
+ * encabezado ya corregido en el plan se sigue solo si el defecto es de la misma línea y el mismo
+ * literal (`renamed`, por clave de `featureRef`): un literal repetido en otra línea no se redirige.
+ * `{ status: 'found' | 'none' | 'ambiguous', idx, literal, key, historias }`.
  */
 function locateFeatureHeading(lines, contract, defect, renamed) {
   const historias = mapSections(lines, contract).find((s) => s.clave === 'historias');
-  let literal = (defect.encontrado || '').trim().replace(/^`|`$/g, '').trim();
-  if (renamed.has(literal)) literal = renamed.get(literal);
-  if (!historias || !literal) return { status: 'none', literal, historias };
+  const { n, key, literal: reported } = featureRef(defect);
+  const literal = renamed.get(key) ?? reported;
+  if (!historias || !literal) return { status: 'none', literal, key, historias };
   const matches = [];
   let fence = false;
   for (let i = historias.start + 1; i < historias.end; i += 1) {
@@ -380,10 +392,9 @@ function locateFeatureHeading(lines, contract, defect, renamed) {
     }
     if (!fence && lines[i].trim() === literal) matches.push(i);
   }
-  const n = Number((String(defect.ubicacion || '').match(/l[ií]nea\s+(\d+)/i) || [])[1]);
-  if (n && matches.includes(n - 1)) return { status: 'found', idx: n - 1, literal, historias };
-  if (matches.length === 1) return { status: 'found', idx: matches[0], literal, historias };
-  return { status: matches.length ? 'ambiguous' : 'none', literal, historias };
+  if (n && matches.includes(n - 1)) return { status: 'found', idx: n - 1, literal, key, historias };
+  if (matches.length === 1) return { status: 'found', idx: matches[0], literal, key, historias };
+  return { status: matches.length ? 'ambiguous' : 'none', literal, key, historias };
 }
 
 /** ¿La feature de la línea `idx` tiene una línea `- ` de nivel superior antes del siguiente `### `? */
@@ -414,8 +425,9 @@ function planCorrections({ epicText, contract, defects = [], hasMigration = fals
   const poDecisions = [];
   const resolved = [];
   const outOfScope = [];
-  // Encabezados de feature ya corregidos en este plan (literal anterior → línea nueva), para que un
-  // `feature-sin-historias` de la misma línea lo siga encontrando tras un `formato-feature`.
+  // Encabezados de feature ya corregidos en este plan (`línea <n>` y literal del reporte → línea
+  // nueva), para que un `feature-sin-historias` de la misma línea lo siga encontrando tras un
+  // `formato-feature`, sin redirigir otro defecto con el mismo literal en otra línea.
   const renamed = new Map();
 
   const byClave = new Map((contract || []).filter((e) => e.clave).map((e) => [e.clave, e]));
@@ -612,7 +624,7 @@ function planCorrections({ epicText, contract, defects = [], hasMigration = fals
         continue;
       }
       lines[loc.idx] = heading;
-      renamed.set(loc.literal, heading);
+      renamed.set(loc.key, heading);
       recordCorrection(defect, defect.id, `## ${loc.historias.title}`, 'modificar', `${loc.literal} → ${heading}`, fuente);
     } else {
       poDecisions.push({ origen: defect.id, pregunta: `¿Cómo se corrige el defecto «${defect.tipo}»?` });

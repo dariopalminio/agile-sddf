@@ -10,7 +10,7 @@ parent: null
 story: STORY-210
 design: STORY-210
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 related:
   - STORY-210-correccion-de-epicas-agrupadas
 ---
@@ -61,4 +61,4 @@ related:
 - [x] T020 Verificar por bytes (Node, no `grep`) que ningún archivo creado o editado tiene BOM ni U+FEFF literales y que la raya `—` (U+2014) de las líneas F2/F3 de los fixtures se conservó (todos)
 - [x] T021 Ejecutar `npm test` y `npm run verify:repository` y confirmar código 0 (todos)
 - [x] T022 Comprobar con `git status` que los cambios están solo en los Componentes afectados de `design.md` (ningún destino de runtime editado a mano) y ejecutar `graphify update .` (todos)
-- [ ] T023 Validación manual (a criterio humano): `npm run test:eval -- epic-improve --only TC-009` … `TC-012` y `npm run test:eval -- epic-refine --only TC-030`, `TC-031` y `TC-001` (regresión de la épica plana) (AC-1, AC-2, AC-3)
+- ~~T023 Validación manual (a criterio humano): `npm run test:eval -- epic-improve --only TC-009` … `TC-012` y `npm run test:eval -- epic-refine --only TC-030`, `TC-031` y `TC-001` (regresión de la épica plana) (AC-1, AC-2, AC-3)~~ — **fuera del alcance de STORY-210** por decisión humana (2026-12-06, rework de `fix-directives.md` ronda 1, hallazgo #2): no se ejecutan los evals LLM en esta historia (AGENTS.md: a criterio humano). Los casos siguen en `skills/epic-improve/evals/evals.json` (TC-009…TC-012) y `skills/epic-refine/evals/evals.json` (TC-030, TC-031, TC-001) para una ejecución posterior, p. ej. en `/epic-validate` de EPIC-032
