@@ -176,12 +176,14 @@ El template `templates/epic-template.md` (seed en `epic-creation/assets/`) defin
 cada `epic.md`. Los skills la leen en runtime: **la estructura es libre, el formato de línea es fijo**.
 
 **Contrato por claves.** Cada sección `##` del template lleva en su marcador una clave estable
-(`<!-- sección obligatoria · clave: <clave> -->`). Los skills localizan las secciones **por clave** y
-leen su título del template; nunca escriben un título fijo.
+(`<!-- sección obligatoria · clave: <clave> -->` o `<!-- sección opcional · clave: <clave> -->`). Los skills
+localizan las secciones **por clave** y leen su título del template; nunca escriben un título fijo. Una
+sección opcional ausente de una épica no se exige ni la inserta la migración.
 
 | Clave | Sección v2 (título por defecto) | Regla de máquina |
 |---|---|---|
 | `alcance` | Alcance | — (output-oriented; el valor de negocio vive en `product/vision.md` o `requirements/`) |
+| `fuera-de-alcance` | Fuera de alcance | — (sección opcional: qué NO aborda la épica; ningún gate la exige ni la migración la inserta) |
 | `historias` | Features/Historias | Formatos F1/F2/F3 y encabezados de feature (abajo) |
 | `criterios-salida` | Criterios de salida | — (criterios técnicos verificables) |
 | `smoke-tests` | Smoke tests | Patrón `SMOKE-N` + `gherkin` (abajo) |

@@ -22,6 +22,7 @@ Que el índice de historias de cada épica muestre qué features entrega, identi
 - Plantilla y contrato: la sección de clave `historias` de la plantilla de épica pasa a «Features/Historias», con encabezados `### <Dominio>-<Capacidad>-<Feature>:` que agrupan las líneas F1/F2/F3; `domain-epic-lifecycle` describe esos encabezados y `/epic-format-validation` valida su forma y que ninguna feature quede vacía. La lista plana sigue siendo válida.
 - Escritura y corrección: `/epic-creation` escribe las historias agrupadas por feature; `/epic-improve` corrige los defectos nuevos; `/epic-refine` no inserta historias huérfanas bajo una feature ajena; `/epic-generate-stories` y `/epic-generate-all-stories` solo proponen fusionar historias de una misma feature.
 - Documentación del dominio: `domain-story-vs-feature`, `domain-work-item-hierarchy` y el `README.md` de la raíz adoptan la jerarquía dominio → capacidad → feature → historia del glosario.
+- Fuera de alcance de la épica: la plantilla de épica declara la sección opcional «Fuera de alcance» (clave `fuera-de-alcance`) tras el alcance, y `/epic-creation` ofrece completarla (mejora-024, segunda parte).
 - Requisitos y `evals.json` de los skills que cambian.
 
 ## Features/Historias
@@ -31,6 +32,7 @@ Que el índice de historias de cada épica muestre qué features entrega, identi
 - [x] **STORY-210** — Corrección de épicas agrupadas: Como Product Owner que corrige una épica agrupada por feature, quiero que `/epic-improve` me proponga la corrección de un encabezado de feature mal formado o de una feature sin historias y que `/epic-refine` no inserte una historia huérfana bajo una feature que no le corresponde, para llevar la épica a APPROVED sin reordenar el índice a mano
 - [x] **STORY-211** — Fusión de historias dentro de una misma feature: Como Product Owner que genera las historias de una épica agrupada, quiero que `/epic-generate-stories` y `/epic-generate-all-stories` solo me propongan fusionar historias planificadas de una misma feature y conserven los encabezados de feature al asignar IDs, para que ninguna feature quede vacía ni una historia acabe bajo una feature que no implementa
 - [x] **STORY-212** — Modelo dominio-capacidad-feature en la documentación del dominio: Como Product Owner que lee la documentación del dominio, quiero que `docs/domains/domain-story-vs-feature.md`, `docs/domains/domain-work-item-hierarchy.md` y `README.md` describan la jerarquía dominio → capacidad → feature → historia del glosario, para no encontrar la feature definida como «Capacidad del sistema» en un documento y como un comportamiento dentro de una capacidad en el glosario
+- [x] **STORY-213** — Sección opcional «Fuera de alcance» en la épica: Como Product Owner que define una épica, quiero contar en la plantilla de épica con una sección opcional «Fuera de alcance» y que `/epic-creation` me ofrezca completarla, para dejar explícito qué no abordará la épica sin mezclarlo con las decisiones y acuerdos de las Notas
 
 ## Criterios de salida
 
@@ -42,6 +44,7 @@ Que el índice de historias de cada épica muestre qué features entrega, identi
 - [ ] **CS-6** — `/epic-analyze`, `/epic-track-progress`, `/epic-validate`, `/story-implement` y `/story-implement-tasks` leen las mismas historias en una sección agrupada que en esa misma sección plana.
 - [ ] **CS-7** — FR-025, FR-027, FR-028 y FR-029 describen el agrupamiento por feature; los `evals.json` de los skills modificados incluyen casos de las reglas nuevas, escritos antes de cambiar su `SKILL.md` (principio 11 de la constitución), y `npm test` y `npm run verify:repository` pasan.
 - [ ] **CS-8** — `docs/domains/domain-story-vs-feature.md`, `docs/domains/domain-work-item-hierarchy.md` y `README.md` describen la jerarquía dominio → capacidad → feature → historia del glosario, que la feature no es un work item y que las historias de una épica implementan features; `git grep -n "Capacidad del sistema" -- docs README.md` no devuelve ninguna línea.
+- [ ] **CS-9** — La plantilla de épica (central y seed) declara `## Fuera de alcance` como sección opcional con la clave `fuera-de-alcance`, inmediatamente después de la sección de clave `alcance`; `/epic-creation` ofrece completarla salvo con `--quick`, y una épica sin esa sección sigue obteniendo `APPROVED` de `/epic-format-validation`.
 
 ## Smoke tests
 

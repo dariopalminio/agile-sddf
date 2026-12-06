@@ -172,8 +172,10 @@ Leer `docs/templates/epic-template.md` (fuente de verdad del proyecto, puede con
   - **ejemplo**: el contenido de ejemplo del template bajo el encabezado (solo como referencia de forma; no se copia).
   - **Campos de frontmatter obligatorios**: las claves YAML del bloque `---` del template, **menos** la allowlist de opcionales `alwaysApply`, `parent` y `related` (claves nullables o de configuración del documento, no del contrato). Es la misma derivación que aplica el gate `epic-format-validation` (Paso 3b): no hardcodear la lista aquí, para que una clave nueva en el template no desincronice productor y gate.
 
-Guardar la lista `{ título, clave, obligatoria, guía }` para guiar los Pasos 3 a 6. Con el template v2 no hay
-secciones opcionales y el Paso 5 no pregunta nada; se mantiene por si el proyecto personaliza el template.
+Guardar la lista `{ título, clave, obligatoria, guía }` para guiar los Pasos 3 a 6. El template v2 declara una
+sección opcional, la de clave `fuera-de-alcance` (qué no abordará la épica): el Paso 5 pregunta por ella salvo con
+`--quick`, y el Paso 6 la escribe en su posición del template (tras la sección de clave `alcance`) solo si el
+usuario la completó.
 
 ---
 

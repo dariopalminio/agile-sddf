@@ -72,6 +72,8 @@ Para cada épica nueva, crear `changes/EPIC-NNN-<slug>/epic.md` tomando títulos
 | `smoke-tests` | Un escenario Gherkin `SMOKE-N` por criterio. |
 | `notas` | Subsecciones `### Requisitos`, `### Dependencias` y `### Riesgos` cuando haya datos. |
 
+Las secciones opcionales del template sin fila en esta tabla (p. ej. la de clave `fuera-de-alcance`) no se escriben.
+
 El frontmatter deriva las claves del template: `type: epic`, ID, slug, título, `status: DEFINE`, `substatus: IN-PROGRESS`, `parent: null`, fechas actuales y `related: []`. `DEFINE` es el estado inicial de toda épica generada desde el roadmap.
 
 Invocar `epic-format-validation` automáticamente para cada archivo y leer `verdict` de su `epic-format-validation-report.md` (G-06 de `validation-contract-policy`: solo `APPROVED` aprueba). Un `NEEDS-REFINEMENT` se registra, pero no detiene el lote.
