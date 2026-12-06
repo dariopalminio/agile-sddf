@@ -9,7 +9,7 @@ substatus: IN-PROGRESS
 parent: null
 story: STORY-210
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 related:
   - STORY-210-correccion-de-epicas-agrupadas
   - STORY-208-agrupar-historias-de-epica-por-feature
@@ -78,7 +78,12 @@ Nueva rama de `planCorrections` en el motor:
 1. **Localizar** el encabezado en la sección de clave `historias`: el literal es `Encontrado` sin las comillas
    invertidas. Se usa la línea `<n>` de `Ubicación` si su texto recortado es ese literal; si no, la única línea de la
    sección con ese literal. Ninguna → **ya resuelto** («el encabezado ya no figura»). Dos o más y ninguna en `<n>` →
-   **decisión del PO** («¿Qué encabezado «<literal>» se elimina?»).
+   **decisión del PO** («¿Qué encabezado «<literal>» se elimina?»). `<n>` numera el `epic.md` que leyó
+   `/epic-format-validation`: la localización se hace sobre esas líneas originales y la posición encontrada se traslada
+   al plan en curso con el desplazamiento del `##` de la sección (las inserciones de `campo-faltante` y
+   `seccion-faltante` quedan siempre fuera de su cuerpo). Cada defecto queda ligado a su línea por posición: un
+   defecto de la misma línea ve el encabezado que otro ya corrigió en el plan, y una línea ya eliminada está
+   **ya resuelta** (CR-004).
 2. **Revalidar**: si ahora hay una línea `- ` de nivel superior antes del siguiente `### ` o del fin de la sección →
    **ya resuelto** («la feature ya tiene historias»).
 3. **Corregir**: eliminar esa única línea; no se tocan líneas en blanco ni comentarios vecinos. Corrección `C-NN` con
@@ -158,9 +163,15 @@ resultante (la decisión respondida pasa a ser un `C-NN` con `fuente: respuesta 
 
 ### D-5 — Relectura de `apply` para las operaciones nuevas // satisface: AC-1, AC-2
 
-`verifyEpic` añade dos comprobaciones: para cada `C-NN` `eliminar` de `feature-sin-historias`, el número de líneas
-iguales al literal en `epic.md` es uno menos que en el `.bak`; para cada `modificar` de `formato-feature`, el
-encabezado nuevo está presente. Si fallan, se restaura desde el `.bak` (comportamiento actual).
+`verifyEpic` comprueba los encabezados que tocan los `C-NN` `eliminar` de `feature-sin-historias` y `modificar` de
+`formato-feature`. Para cada uno, el número de líneas iguales en la sección que nombra la `ubicacion` de la
+corrección (la de clave `historias`) debe ser el de esa sección en el `.bak`, más los `modificar` que lo producen,
+menos los `modificar` que lo corrigen y menos los `eliminar`. Con un solo `eliminar` queda una aparición menos; con
+un `modificar`, el encabezado nuevo está presente. El balance neto también cubre dos casos: un encabezado corregido
+que ya existía en el `.bak`, y un literal repetido del que una línea se corrige y otra se elimina (CR-004). El
+recuento se limita a esa sección porque otra corrección del mismo plan puede cambiar un `### ` igual fuera de ella,
+como el renombrado `SMOKE-N` de `formato-smoke-tests` (CR-005). Si alguna comprobación falla, se restaura desde el
+`.bak` (comportamiento actual).
 
 **Alternativa rechazada:** *no verificar las operaciones nuevas:* la restauración solo protegería las secciones
 añadidas, y la relectura es el contrato del motor.
@@ -392,3 +403,27 @@ Ninguna.
 - **Documento afectado**: design.md (D-1, D-5); `skills/epic-improve/scripts/epic-improve.js`
 - **Acción requerida**: ninguna; cubierto por `test/epic-improve.test.js` («AC-2 «Pero»: sin respuesta, apply no
   escribe nada (NO_OP)»).
+
+### CR-004
+- **Tipo**: decisión de implementación
+- **Descripción**: rework de `fix-directives.md` (ronda 2, `/story-code-review`). (1) El mapa de renombrados de
+  CR-003 seguía comparando la `línea <n>` del reporte con un plan ya desplazado por `campo-faltante` o
+  `seccion-faltante`. Un literal repetido podía resolverse en la línea de otro defecto, y la respuesta del PO caía en
+  otra feature. Se sustituye por localizar sobre las líneas originales y trasladar la posición con el desplazamiento
+  de la sección (D-1). (2) La relectura de D-5 esperaba «uno menos que en el `.bak`» y hacía fallar siempre a
+  `apply` en dos casos válidos: un encabezado corregido que ya existía, y un literal repetido con un `modificar` y
+  un `eliminar`. Pasa a usar el balance neto de las correcciones (D-5).
+- **Documento afectado**: design.md (D-1, D-5); `skills/epic-improve/scripts/epic-improve.js`
+- **Acción requerida**: ninguna; cubierto por las pruebas «ronda 2» de `test/epic-improve.test.js`.
+
+### CR-005
+- **Tipo**: decisión de implementación
+- **Descripción**: rework de `fix-directives.md` (ronda 3, `/story-code-review`). El balance neto de CR-004 contaba
+  los encabezados en todo `epic.md`. Un `formato-smoke-tests` del mismo plan renombra los `### ` de `## Smoke tests`
+  a `SMOKE-N`. Si uno tenía el texto del literal de origen o del encabezado corregido, el recuento quedaba por debajo
+  del esperado y `apply` revertía un plan válido. La relectura cuenta ahora solo en la sección que nombra la
+  `ubicacion` de cada corrección (D-5). El mensaje de fallo nombra esa sección y las apariciones esperadas y
+  encontradas, y distingue un literal que no se corrigió o no se eliminó, una aparición que debía conservarse y un
+  encabezado corregido que falta.
+- **Documento afectado**: design.md (D-5); `skills/epic-improve/scripts/epic-improve.js`
+- **Acción requerida**: ninguna; cubierto por las pruebas «ronda 3» de `test/epic-improve.test.js`.

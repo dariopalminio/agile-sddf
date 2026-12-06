@@ -515,6 +515,212 @@ test('STORY-210: formato-feature y feature-sin-historias de la misma línea sigu
   assert.deepEqual(historiasSection(res.content), ['### Compras-Pedidos-Consultar:', '- Consultar: ve su estado', '']);
 });
 
+// fix-directives ronda 2 — `línea <n>` numera el epic.md original (#1) y la relectura cuenta el
+// balance neto de las correcciones de encabezado (#2).
+
+/** Fixture de `apply` con un `epic.md` propio y un reporte con las filas dadas (celdas sin `|`). */
+function customFixture(t, epic, rows) {
+  const { root, dest } = makeFixture(t, 'feature-sin-dominio');
+  fs.writeFileSync(path.join(dest, 'epic.md'), epic, 'utf8');
+  fs.writeFileSync(path.join(dest, 'epic-format-validation-report.md'), [
+    '---', 'type: epic-format-validation', 'verdict: NEEDS-REFINEMENT', `defects: ${rows.length}`, '---', '',
+    '## Defectos', '',
+    '| ID | Tipo | Ubicación | Encontrado | Corrección esperada |',
+    '|---|---|---|---|---|',
+    ...rows.map((cells) => `| ${cells.join(' | ')} |`),
+    '',
+  ].join('\n'), 'utf8');
+  return { root, dest };
+}
+
+const featureRow = (id, tipo, linea, literal) => [
+  id,
+  tipo,
+  `línea ${linea} (## Features/Historias)`,
+  `\`${literal}\``,
+  tipo === 'formato-feature' ? '`### <Dominio>-<Capacidad>-<Feature>:`' : 'al menos una historia F1, F2 o F3 bajo la feature',
+];
+
+test('STORY-210 #1 ronda 2: dos campo-faltante desplazan el cuerpo; cada formato-feature con el mismo literal corrige su línea', (t) => {
+  // 17 `### Cancelar:` + 18 `- Cancelar: …`; 19 `### Cancelar:` + 20 `- Cancelar pago: …`. Sin `id:` ni
+  // `slug:`: sus dos inserciones en el frontmatter igualan la distancia entre los dos encabezados.
+  const epic = groupedEpic(['### Cancelar:', '- Cancelar: anula un pedido', '### Cancelar:', '- Cancelar pago: anula un cobro']);
+  assert.equal(epic.split('\n')[16], '### Cancelar:', 'línea física 17');
+  assert.equal(epic.split('\n')[18], '### Cancelar:', 'línea física 19');
+  assert.doesNotMatch(epic, /^(id|slug):/m);
+  const { root, dest } = customFixture(t, epic, [
+    ['D-1', 'campo-faltante', 'frontmatter', '—', 'añadir id:'],
+    ['D-2', 'campo-faltante', 'frontmatter', '—', 'añadir slug:'],
+    featureRow('D-3', 'formato-feature', 17, '### Cancelar:'),
+    featureRow('D-4', 'formato-feature', 19, '### Cancelar:'),
+  ]);
+  const featureHeadings = { 'D-3': 'Pedidos-Gestion-Cancelar', 'D-4': 'Pagos-Cobros-Cancelar' };
+  const res = applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings });
+  assert.equal(res.code, 'OK', res.message);
+  assert.deepEqual(res.poDecisions, []);
+  assert.deepEqual(res.corrections.map((c) => [c.defect, c.operacion]), [['D-1', 'añadir'], ['D-2', 'añadir'], ['D-3', 'modificar'], ['D-4', 'modificar']]);
+  const after = read(root, `changes/${path.basename(dest)}/epic.md`);
+  assert.match(after, /^id: EPIC-93$/m);
+  assert.match(after, /^slug: /m);
+  assert.deepEqual(historiasSection(after), ['### Pedidos-Gestion-Cancelar:', '- Cancelar: anula un pedido', '### Pagos-Cobros-Cancelar:', '- Cancelar pago: anula un cobro', '']);
+});
+
+test('STORY-210 #1 ronda 2: feature-sin-historias tras un campo-faltante elimina la línea reportada, no su vecina', () => {
+  // 17 `### Compras-Pedidos-Cancelar:` (vacía); 18 el mismo literal con su historia en 19.
+  const literal = '### Compras-Pedidos-Cancelar:';
+  const epic = groupedEpic([literal, literal, '- Cancelar: anula un pedido']);
+  const res = planCorrections({
+    epicText: epic,
+    contract: CONTRACT_FEATURES,
+    defects: [
+      { id: 'D-1', tipo: 'campo-faltante', ubicacion: 'frontmatter', encontrado: '—', correccion: 'añadir id:' },
+      { ...featureDefect('feature-sin-historias', literal, 17), id: 'D-2' },
+    ],
+    epicDir: 'EPIC-10-test',
+    today: TODAY,
+  });
+  assert.deepEqual(res.poDecisions, []);
+  assert.deepEqual(res.corrections.map((c) => [c.defect, c.operacion]), [['D-1', 'añadir'], ['D-2', 'eliminar']]);
+  assert.deepEqual(historiasSection(res.content), [literal, '- Cancelar: anula un pedido', '']);
+});
+
+for (const [caso, encontrado, featureHeadings] of [
+  ['con respuesta del PO', '### Cancelar', { 'D-1': 'Compras-Pedidos-Cancelar' }],
+  ['sin respuesta (corrección determinista)', '### Compras - Pedidos - Cancelar', {}],
+]) {
+  test(`STORY-210 #2 ronda 2: apply con el encabezado corregido ya existente y la feature vacía eliminada pasa la relectura (${caso})`, (t) => {
+    // 17-18 otra feature; 19 el encabezado mal formado y vacío; 20 el corregido, ya presente, con su historia.
+    const epic = groupedEpic(['### Compras-Pedidos-Consultar:', '- Consultar: ve su estado', encontrado, '### Compras-Pedidos-Cancelar:', '- Cancelar: anula un pedido']);
+    assert.equal(epic.split('\n')[18], encontrado, 'línea física 19');
+    const { root, dest } = customFixture(t, epic, [
+      featureRow('D-1', 'formato-feature', 19, encontrado),
+      featureRow('D-2', 'feature-sin-historias', 19, encontrado),
+    ]);
+    const res = applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings });
+    assert.equal(res.code, 'OK', res.message);
+    assert.deepEqual(res.corrections.map((c) => [c.defect, c.operacion, c.contenido]), [
+      ['D-1', 'modificar', `${encontrado} → ### Compras-Pedidos-Cancelar:`],
+      ['D-2', 'eliminar', '### Compras-Pedidos-Cancelar:'],
+    ]);
+    const after = read(root, `changes/${path.basename(dest)}/epic.md`);
+    assert.equal(after, res.epicAfter);
+    assert.deepEqual(historiasSection(after), ['### Compras-Pedidos-Consultar:', '- Consultar: ve su estado', '### Compras-Pedidos-Cancelar:', '- Cancelar: anula un pedido', '']);
+  });
+}
+
+test('STORY-210 #2 ronda 2: apply con un literal repetido (una línea corregida, otra vacía eliminada) pasa la relectura', (t) => {
+  // 17 `### Cancelar:` con su historia; 19 `### Cancelar:` vacía.
+  const epic = groupedEpic(['### Cancelar:', '- Cancelar: anula un pedido', '### Cancelar:']);
+  const { root, dest } = customFixture(t, epic, [
+    featureRow('D-1', 'formato-feature', 17, '### Cancelar:'),
+    featureRow('D-2', 'formato-feature', 19, '### Cancelar:'),
+    featureRow('D-3', 'feature-sin-historias', 19, '### Cancelar:'),
+  ]);
+  const res = applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings: { 'D-1': 'Pedidos-Gestion-Cancelar' } });
+  assert.equal(res.code, 'OK', res.message);
+  assert.deepEqual(res.corrections.map((c) => [c.defect, c.operacion, c.contenido]), [
+    ['D-1', 'modificar', '### Cancelar: → ### Pedidos-Gestion-Cancelar:'],
+    ['D-3', 'eliminar', '### Cancelar:'],
+  ]);
+  assert.deepEqual(res.poDecisions.map((d) => d.origen), ['D-2']);
+  const after = read(root, `changes/${path.basename(dest)}/epic.md`);
+  assert.deepEqual(historiasSection(after), ['### Pedidos-Gestion-Cancelar:', '- Cancelar: anula un pedido', '']);
+});
+
+test('STORY-210 #2 ronda 2: la relectura sigue detectando un encabezado que no se eliminó', (t) => {
+  const { root, dest } = makeFixture(t, 'feature-vacia');
+  const original = read(root, `changes/${path.basename(dest)}/epic.md`);
+  const epicFile = path.join(dest, 'epic.md');
+  const realWrite = fs.writeFileSync;
+  // Simula una escritura que no aplica la eliminación: epic.md queda con el contenido del .bak (+ updated).
+  fs.writeFileSync = (file, data, ...rest) => {
+    const isEpic = path.resolve(String(file)) === path.resolve(epicFile) && data !== original;
+    realWrite(file, isEpic ? original.replace(/^updated: .*$/m, `updated: ${TODAY}`) : data, ...rest);
+  };
+  try {
+    const res = applyImprove({ repoRoot: root, id: 'EPIC-92', epicDir: dest, today: TODAY });
+    assert.equal(res.code, 'VERIFY_FAILED');
+    assert.match(res.message, /el encabezado «### Compras-Gestionar pedidos-Cancelar pedido:» no se eliminó/);
+  } finally {
+    fs.writeFileSync = realWrite;
+  }
+  assert.equal(read(root, `changes/${path.basename(dest)}/epic.md`), original, 'epic.md restaurado desde el .bak');
+});
+
+// fix-directives ronda 3 — la relectura cuenta los encabezados solo en la sección de la `ubicacion` de
+// la corrección: un `formato-smoke-tests` del mismo plan renombra un `### ` igual en `## Smoke tests` (#1).
+
+const SMOKE_ROW = (literal) => ['D-2', 'formato-smoke-tests', 'línea 24 (## Smoke tests)', `\`${literal}\``, '`### SMOKE-N — <nombre>` + gherkin'];
+
+for (const [caso, smoke] of [
+  ['el literal de origen', '### Cancelar pedido'],
+  ['el encabezado corregido', '### Compras-Pedidos-Cancelar pedido:'],
+]) {
+  test(`STORY-210 #1 ronda 3: formato-feature + formato-smoke-tests con ${caso} también en Smoke tests pasa la relectura`, (t) => {
+    // 17 `### Cancelar pedido` + 18 su historia; 24 el mismo `### ` como smoke test sin `SMOKE-N`.
+    const epic = groupedEpic(['### Cancelar pedido', '- Cancelar pedido no enviado: anula un pedido']).replace('### SMOKE-1 — Pedido', smoke);
+    assert.equal(epic.split('\n')[16], '### Cancelar pedido', 'línea física 17');
+    assert.equal(epic.split('\n')[23], smoke, 'línea física 24');
+    const { root, dest } = customFixture(t, epic, [featureRow('D-1', 'formato-feature', 17, '### Cancelar pedido'), SMOKE_ROW(smoke)]);
+    const res = applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings: { 'D-1': 'Compras-Pedidos-Cancelar pedido' } });
+    assert.equal(res.code, 'OK', res.message);
+    assert.deepEqual(res.corrections.map((c) => [c.defect, c.operacion, c.contenido]), [
+      ['D-1', 'modificar', '### Cancelar pedido → ### Compras-Pedidos-Cancelar pedido:'],
+      ['D-2', 'modificar', 'SMOKE-N + gherkin'],
+    ]);
+    const after = read(root, `changes/${path.basename(dest)}/epic.md`);
+    assert.equal(after, res.epicAfter);
+    assert.deepEqual(historiasSection(after), ['### Compras-Pedidos-Cancelar pedido:', '- Cancelar pedido no enviado: anula un pedido', '']);
+    assert.ok(after.includes(`\n### SMOKE-1 — ${smoke.slice(4)}\n`), 'smoke test renombrado');
+  });
+}
+
+/** `applyImprove` con una escritura de `epic.md` que transforma el contenido planificado. */
+function applyWithWrite(dest, root, transform, featureHeadings) {
+  const epicFile = path.join(dest, 'epic.md');
+  const original = fs.readFileSync(epicFile, 'utf8');
+  const realWrite = fs.writeFileSync;
+  fs.writeFileSync = (file, data, ...rest) => {
+    const isEpic = path.resolve(String(file)) === path.resolve(epicFile) && data !== original;
+    realWrite(file, isEpic ? transform(data) : data, ...rest);
+  };
+  try {
+    return { res: applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings }), original };
+  } finally {
+    fs.writeFileSync = realWrite;
+  }
+}
+
+const CORRECTED = '### Compras-Pedidos-Cancelar pedido:';
+for (const [caso, historias, transform, mensaje] of [
+  [
+    'sobra el literal de origen',
+    ['### Cancelar pedido', '- Cancelar pedido no enviado: anula un pedido'],
+    (data) => data.replace(CORRECTED, '### Cancelar pedido'),
+    /^Corrección revertida: el encabezado «### Cancelar pedido» no se corrigió \(en ## Features\/Historias: se esperaban 0 y hay 1\)$/,
+  ],
+  [
+    'falta una aparición del literal de origen',
+    ['### Cancelar pedido', '- Cancelar pedido no enviado: anula un pedido', '### Cancelar pedido', '- Cancelar pedido pagado: reembolsa'],
+    (data) => data.replace('\n### Cancelar pedido\n', '\n### Otro\n'),
+    /^Corrección revertida: falta una aparición del encabezado «### Cancelar pedido» \(en ## Features\/Historias: se esperaban 1 y hay 0\)$/,
+  ],
+  [
+    'falta el encabezado corregido',
+    ['### Cancelar pedido', '- Cancelar pedido no enviado: anula un pedido'],
+    (data) => data.replace(`${CORRECTED}\n`, ''),
+    /^Corrección revertida: falta el encabezado corregido «### Compras-Pedidos-Cancelar pedido:» \(en ## Features\/Historias: se esperaban 1 y hay 0\)$/,
+  ],
+]) {
+  test(`STORY-210 #1 ronda 3: la relectura de un modificar informa cuando ${caso} y restaura`, (t) => {
+    const { root, dest } = customFixture(t, groupedEpic(historias), [featureRow('D-1', 'formato-feature', 17, '### Cancelar pedido')]);
+    const { res, original } = applyWithWrite(dest, root, transform, { 'D-1': 'Compras-Pedidos-Cancelar pedido' });
+    assert.equal(res.code, 'VERIFY_FAILED');
+    assert.match(res.message, mensaje);
+    assert.equal(read(root, `changes/${path.basename(dest)}/epic.md`), original, 'epic.md restaurado desde el .bak');
+  });
+}
+
 test('STORY-210 AC-2: apply con featureHeadings escribe el encabezado completo y la relectura pasa', (t) => {
   const { root, dest } = makeFixture(t, 'feature-sin-dominio');
   const res = applyImprove({ repoRoot: root, id: 'EPIC-93', epicDir: dest, today: TODAY, featureHeadings: { 'D-1': 'Compras-Gestionar pedidos-Cancelar pedido' } });

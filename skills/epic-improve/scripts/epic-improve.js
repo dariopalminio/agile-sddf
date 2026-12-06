@@ -362,27 +362,26 @@ function canonicalFeatureHeading(value) {
 const DELETED = '\u0000epic-improve:eliminada\u0000';
 
 /**
- * Referencia de un defecto de feature: literal de `Encontrado` (sin comillas invertidas), `línea <n>`
- * de `Ubicación` (o `null`) y la clave `<n>␀<literal>` con la que se registran sus renombres.
+ * Referencia de un defecto de feature: literal de `Encontrado` (sin comillas invertidas) y `línea <n>`
+ * de `Ubicación` (o `null`).
  */
 function featureRef(defect) {
   const literal = (defect.encontrado || '').trim().replace(/^`|`$/g, '').trim();
   const n = Number((String(defect.ubicacion || '').match(/l[ií]nea\s+(\d+)/i) || [])[1]) || null;
-  return { literal, n, key: `${n ?? ''}\u0000${literal}` };
+  return { literal, n };
 }
 
 /**
  * Localiza en la sección `historias` (fuera de fences) la línea cuyo texto recortado es el literal
- * de `Encontrado` (sin comillas invertidas). La `línea <n>` de `Ubicación` solo desambigua. Un
- * encabezado ya corregido en el plan se sigue solo si el defecto es de la misma línea y el mismo
- * literal (`renamed`, por clave de `featureRef`): un literal repetido en otra línea no se redirige.
- * `{ status: 'found' | 'none' | 'ambiguous', idx, literal, key, historias }`.
+ * de `Encontrado` (sin comillas invertidas). La `línea <n>` de `Ubicación` solo desambigua y numera
+ * las líneas del `epic.md` que leyó `/epic-format-validation`: `lines` deben ser esas líneas
+ * originales, nunca las de un plan con inserciones (fix-directives ronda 2, #1).
+ * `{ status: 'found' | 'none' | 'ambiguous', idx, literal, historias }`.
  */
-function locateFeatureHeading(lines, contract, defect, renamed) {
+function locateFeatureHeading(lines, contract, defect) {
   const historias = mapSections(lines, contract).find((s) => s.clave === 'historias');
-  const { n, key, literal: reported } = featureRef(defect);
-  const literal = renamed.get(key) ?? reported;
-  if (!historias || !literal) return { status: 'none', literal, key, historias };
+  const { n, literal } = featureRef(defect);
+  if (!historias || !literal) return { status: 'none', literal, historias };
   const matches = [];
   let fence = false;
   for (let i = historias.start + 1; i < historias.end; i += 1) {
@@ -392,9 +391,9 @@ function locateFeatureHeading(lines, contract, defect, renamed) {
     }
     if (!fence && lines[i].trim() === literal) matches.push(i);
   }
-  if (n && matches.includes(n - 1)) return { status: 'found', idx: n - 1, literal, key, historias };
-  if (matches.length === 1) return { status: 'found', idx: matches[0], literal, key, historias };
-  return { status: matches.length ? 'ambiguous' : 'none', literal, key, historias };
+  if (n && matches.includes(n - 1)) return { status: 'found', idx: n - 1, literal, historias };
+  if (matches.length === 1) return { status: 'found', idx: matches[0], literal, historias };
+  return { status: matches.length ? 'ambiguous' : 'none', literal, historias };
 }
 
 /** ¿La feature de la línea `idx` tiene una línea `- ` de nivel superior antes del siguiente `### `? */
@@ -425,10 +424,21 @@ function planCorrections({ epicText, contract, defects = [], hasMigration = fals
   const poDecisions = [];
   const resolved = [];
   const outOfScope = [];
-  // Encabezados de feature ya corregidos en este plan (`línea <n>` y literal del reporte → línea
-  // nueva), para que un `feature-sin-historias` de la misma línea lo siga encontrando tras un
-  // `formato-feature`, sin redirigir otro defecto con el mismo literal en otra línea.
-  const renamed = new Map();
+  // Los defectos de feature se localizan sobre las líneas originales, las que numera la `línea <n>`
+  // del reporte, y su índice se traslada a `lines` con el desplazamiento del `##` de la sección
+  // `historias`: `campo-faltante` y `seccion-faltante` solo insertan fuera de su cuerpo (frontmatter
+  // o entre secciones), así que todas sus líneas se desplazan lo mismo. Cada defecto queda así ligado
+  // a su línea: un `feature-sin-historias` sigue el encabezado que un `formato-feature` de la misma
+  // línea ya corrigió, y un literal repetido nunca se resuelve en la línea de otro defecto.
+  const original = lines.slice();
+  const locateFeature = (defect) => {
+    const loc = locateFeatureHeading(original, contract, defect);
+    if (loc.status !== 'found') return loc;
+    const historias = mapSections(lines, contract).find((s) => s.clave === 'historias');
+    const idx = historias ? loc.idx + (historias.start - loc.historias.start) : -1;
+    if (!historias || lines[idx] === DELETED) return { status: 'none', literal: loc.literal };
+    return { status: 'found', idx, literal: lines[idx].trim(), historias };
+  };
 
   const byClave = new Map((contract || []).filter((e) => e.clave).map((e) => [e.clave, e]));
   const titleOf = (clave) => byClave.get(clave)?.heading || clave;
@@ -564,7 +574,7 @@ function planCorrections({ epicText, contract, defects = [], hasMigration = fals
       recordCorrection(defect, defect.id, `## ${smoke.title}`, 'modificar', 'SMOKE-N + gherkin', null);
     } else if (defect.tipo === 'feature-sin-historias') {
       // §9 — eliminar solo la línea del encabezado de una feature vacía (D-1).
-      const loc = locateFeatureHeading(lines, contract, defect, renamed);
+      const loc = locateFeature(defect);
       if (loc.status === 'none') {
         resolved.push({ id: defect.id, motivo: 'el encabezado ya no figura' });
         continue;
@@ -582,7 +592,7 @@ function planCorrections({ epicText, contract, defects = [], hasMigration = fals
       recordCorrection(defect, defect.id, `## ${loc.historias.title}`, 'eliminar', loc.literal, null);
     } else if (defect.tipo === 'formato-feature') {
       // §10 — corrección determinista o decisión del PO; nunca reparte partes (D-2, D-3).
-      const loc = locateFeatureHeading(lines, contract, defect, renamed);
+      const loc = locateFeature(defect);
       if (loc.status === 'none') {
         resolved.push({ id: defect.id, motivo: 'el encabezado ya no figura' });
         continue;
@@ -624,7 +634,6 @@ function planCorrections({ epicText, contract, defects = [], hasMigration = fals
         continue;
       }
       lines[loc.idx] = heading;
-      renamed.set(loc.key, heading);
       recordCorrection(defect, defect.id, `## ${loc.historias.title}`, 'modificar', `${loc.literal} → ${heading}`, fuente);
     } else {
       poDecisions.push({ origen: defect.id, pregunta: `¿Cómo se corrige el defecto «${defect.tipo}»?` });
@@ -854,7 +863,23 @@ function restore(bakFile, epicFile) {
   }
 }
 
-/** Relectura (D-7.5): cada corrección presente y `status`/`substatus` idénticos al `.bak`. */
+/**
+ * Apariciones de `literal` (texto recortado de la línea) dentro de la primera sección `##` que nombra
+ * `ubicacion` (`## <título>`, como la escribe `recordCorrection`); 0 si la sección no existe.
+ */
+function countInSection(lines, ubicacion, literal) {
+  const title = String(ubicacion).replace(/^##\s+/, '').trim().toLowerCase();
+  const section = mapSections(lines, null).find((s) => s.title.toLowerCase() === title);
+  if (!section) return 0;
+  return lines.slice(section.start + 1, section.end).filter((line) => line.trim() === literal).length;
+}
+
+/**
+ * Relectura (D-7.5): cada corrección presente y `status`/`substatus` idénticos al `.bak`. Para los
+ * encabezados de feature (D-5), cada literal que una corrección toca debe aparecer en la sección de su
+ * `ubicacion` tantas veces como en esa sección del `.bak` + los `modificar` que lo producen − los
+ * `modificar` que lo corrigen − los `eliminar` (fix-directives ronda 2, #2; ronda 3, #1).
+ */
 function verifyEpic(epicFile, bakFile, plan) {
   const after = fs.readFileSync(epicFile, 'utf8');
   const before = fs.readFileSync(bakFile, 'utf8');
@@ -864,30 +889,48 @@ function verifyEpic(epicFile, bakFile, plan) {
   if ((afterFm.substatus || null) === undefined && beforeFm.substatus !== undefined) return { ok: false, reason: 'substatus cambió' };
   const afterLines = toLines(after).lines;
   const beforeLines = toLines(before).lines;
-  const count = (lines, literal) => lines.filter((line) => line.trim() === literal).length;
-  const removals = new Map();
-  const headings = [];
+  // D-5 — recuento esperado de cada encabezado tocado, partiendo de sus apariciones en el `.bak`. Un
+  // encabezado corregido puede existir ya en el `.bak` (y otra feature conservarlo), y un literal
+  // repetido puede perder una línea por `modificar` y otra por `eliminar`: solo el balance neto de las
+  // correcciones del plan dice cuántas apariciones deben quedar. Se cuenta solo en la sección de la
+  // `ubicacion` de la corrección (la de clave `historias`), la única que tocan las correcciones de
+  // feature: otra corrección del mismo plan puede cambiar un `### ` igual en otra sección (p. ej. el
+  // renombrado `SMOKE-N` de `formato-smoke-tests`, §5) sin alterar este balance.
+  const expected = new Map();
+  const shift = (ubicacion, literal, delta, role) => {
+    const key = `${ubicacion}\u0000${literal}`;
+    const entry = expected.get(key) || { ubicacion, literal, n: countInSection(beforeLines, ubicacion, literal), roles: new Set() };
+    entry.n += delta;
+    entry.roles.add(role);
+    expected.set(key, entry);
+  };
   for (const correction of plan.corrections) {
     if (correction.operacion === 'añadir' && correction.contenido.startsWith('## ')) {
       const title = correction.contenido.slice(3).split(' (')[0];
       if (!after.includes(`## ${title}`)) return { ok: false, reason: `falta la sección «${title}»` };
     } else if (correction.operacion === 'eliminar') {
-      removals.set(correction.contenido, (removals.get(correction.contenido) || 0) + 1);
+      shift(correction.ubicacion, correction.contenido, -1, 'eliminar');
     } else if (correction.operacion === 'modificar') {
-      const heading = (correction.contenido.match(/ → (###\s.*)$/) || [])[1];
-      if (heading) headings.push(heading);
+      const heading = correction.contenido.match(/^(.*) → (###\s.*)$/);
+      if (heading) {
+        shift(correction.ubicacion, heading[1], -1, 'origen');
+        shift(correction.ubicacion, heading[2], +1, 'destino');
+      }
     }
   }
-  // D-5 — cada encabezado de feature corregido está presente (salvo que otra corrección lo elimine).
-  for (const heading of headings) {
-    if (!removals.has(heading) && !afterLines.includes(heading)) return { ok: false, reason: `falta el encabezado «${heading}»` };
-  }
-  // D-5 — cada `eliminar` deja una aparición menos del encabezado que en el `.bak` (un encabezado
-  // corregido en el mismo plan no figura en el `.bak`: entonces no debe quedar ninguno).
-  for (const [literal, n] of removals) {
-    if (count(afterLines, literal) !== Math.max(0, count(beforeLines, literal) - n)) {
-      return { ok: false, reason: `el encabezado «${literal}» no se eliminó` };
+  for (const { ubicacion, literal, n, roles } of expected.values()) {
+    const actual = countInSection(afterLines, ubicacion, literal);
+    if (actual === n) continue;
+    const counts = `en ${ubicacion}: se esperaban ${n} y hay ${actual}`;
+    if (actual < n) {
+      // Falta el encabezado nuevo de un `modificar`, o una aparición del literal que debía conservarse.
+      const what = roles.has('destino') ? 'el encabezado corregido' : 'una aparición del encabezado';
+      return { ok: false, reason: `falta ${what} «${literal}» (${counts})` };
     }
+    // Sobra el literal de origen de un `modificar` o de un `eliminar`, o el encabezado nuevo está de más.
+    const verbs = [roles.has('origen') && 'corrigió', roles.has('eliminar') && 'eliminó'].filter(Boolean);
+    const what = verbs.length ? `no se ${verbs.join(' o no se ')}` : 'aparece más veces de las esperadas';
+    return { ok: false, reason: `el encabezado «${literal}» ${what} (${counts})` };
   }
   return { ok: true };
 }
