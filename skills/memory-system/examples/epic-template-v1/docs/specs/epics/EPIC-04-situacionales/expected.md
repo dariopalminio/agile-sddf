@@ -19,7 +19,7 @@ Dar visibilidad del negocio.
 ## Alcance
 Reportes de ventas.
 
-## Historias
+## Features/Historias
 - [ ] **STORY-020** — Ventas diarias: reporte por día
 
 ## Criterios de salida

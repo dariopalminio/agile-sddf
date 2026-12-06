@@ -24,9 +24,9 @@ Que el índice de historias de cada épica muestre qué features entrega, identi
 - Documentación del dominio: `domain-story-vs-feature`, `domain-work-item-hierarchy` y el `README.md` de la raíz adoptan la jerarquía dominio → capacidad → feature → historia del glosario.
 - Requisitos y `evals.json` de los skills que cambian.
 
-## Historias
+## Features/Historias
 
-- [ ] **STORY-208** — Agrupar las historias de la épica por feature: Como Product Owner que desglosa una épica en historias, quiero agrupar las historias de la épica bajo la feature que implementan, identificada por su dominio y su capacidad, para saber qué features entrega la épica y qué historias implementan cada una sin abrir cada `story.md`
+- [x] **STORY-208** — Agrupar las historias de la épica por feature: Como Product Owner que desglosa una épica en historias, quiero agrupar las historias de la épica bajo la feature que implementan, identificada por su dominio y su capacidad, para saber qué features entrega la épica y qué historias implementan cada una sin abrir cada `story.md`
 - [ ] **STORY-209** — Épica agrupada por feature desde su creación: Como Product Owner que crea una épica con `/epic-creation`, quiero que me pregunte el dominio, la capacidad y la feature de las historias y escriba cada historia planificada bajo el encabezado de su feature, para no tener que agrupar a mano el índice después de crear la épica
 - [ ] **STORY-210** — Corrección de épicas agrupadas: Como Product Owner que corrige una épica agrupada por feature, quiero que `/epic-improve` me proponga la corrección de un encabezado de feature mal formado o de una feature sin historias y que `/epic-refine` no inserte una historia huérfana bajo una feature que no le corresponde, para llevar la épica a APPROVED sin reordenar el índice a mano
 - [ ] **STORY-211** — Fusión de historias dentro de una misma feature: Como Product Owner que genera las historias de una épica agrupada, quiero que `/epic-generate-stories` y `/epic-generate-all-stories` solo me propongan fusionar historias planificadas de una misma feature y conserven los encabezados de feature al asignar IDs, para que ninguna feature quede vacía ni una historia acabe bajo una feature que no implementa

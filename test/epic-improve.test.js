@@ -105,7 +105,7 @@ test('TC-001: plan inserta ## Criterios de salida con CS-1 + fuente, status inta
   assert.match(res.epicAfter, /## Criterios de salida/);
   assert.match(res.epicAfter, /- \[ \] \*\*CS-1\*\* —/);
   assert.ok(res.epicAfter.includes('fuente:') === false, 'el contenido de epic.md no lleva el prefijo "fuente:" (eso va en el plan)');
-  assert.match(res.corrections[0].fuente, /^fuente: (Historias|Alcance) — "/);
+  assert.match(res.corrections[0].fuente, /^fuente: (Features\/Historias|Alcance) — "/);
   // status/substatus intactos, updated avanza
   assert.match(res.epicAfter, /^status: DEFINE$/m);
   assert.match(res.epicAfter, /^substatus: IN-PROGRESS$/m);

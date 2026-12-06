@@ -27,7 +27,7 @@ updated: 2026-10-21
 
 | ID | Tipo | Ubicación | Encontrado | Corrección esperada |
 |---|---|---|---|---|
-| D-1 | seccion-faltante | tras ## Historias | — | añadir ## Criterios de salida según docs/templates/epic-template.md |
+| D-1 | seccion-faltante | tras ## Features/Historias | — | añadir ## Criterios de salida según docs/templates/epic-template.md |
 
 ## Migración
 Si la épica se creó con una versión anterior del template → `/memory-system migrate --from=epic-template-v1`

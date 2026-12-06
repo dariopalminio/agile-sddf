@@ -16,7 +16,7 @@ La búsqueda se restringe a `changes/EPIC-*/epic.md`: solo se resuelven épicas 
 
 ## 2. Vía A — índice de `epic.md`
 
-**Localizar la sección.** El título se lee de `docs/templates/epic-template.md`: la línea `## <título>` cuyo marcador declara `clave: historias` (el comentario `<!-- … -->` no forma parte del título). Si el template central no existe, usar `Historias` (título del seed de `epic-creation`). En `epic.md`, la sección abarca desde la línea `## <título>` hasta el siguiente `## ` fuera de bloques de código. Si el template no declara la clave o `epic.md` no tiene el encabezado, la Vía A queda vacía (nota del Paso 5 del `SKILL.md`).
+**Localizar la sección.** El título se lee del template de épica efectivo: `docs/templates/epic-template.md` o, si no existe, el seed `$CLI_ROOT/skills/epic-creation/assets/epic-template.md` (`CLI_ROOT` es la instalación del paquete: se resuelve por separado, solo para leer ese seed, y nunca se deriva de `REPO_ROOT`). Es la línea `## <título>` cuyo marcador declara `clave: historias` (el comentario `<!-- … -->` no forma parte del título); el título nunca se escribe en el skill. En `epic.md`, la sección abarca desde la línea `## <título>` hasta el siguiente `## ` fuera de bloques de código. Si ningún template existe, el template no declara la clave o `epic.md` no tiene el encabezado, la Vía A queda vacía (nota del Paso 5 del `SKILL.md`).
 
 **Parsear las líneas.** Solo líneas de nivel superior que empiezan por `- ` (los sub-ítems indentados y las líneas dentro de bloques de código no son historias):
 
@@ -25,6 +25,8 @@ La búsqueda se restringe a `changes/EPIC-*/epic.md`: solo se resuelven épicas 
 | F2 / F3 | Contiene el token `**STORY-NNN**` (guion ASCII, ≥ 3 dígitos); se toma la **primera** ocurrencia | `id = STORY-NNN`; `F2` si empieza por `- [ ]`, `F3` si por `- [x]`; el texto posterior se ignora |
 | F1 (planificada) | Sin checkbox (`[ ]`/`[x]`) y sin `STORY-NNN` | `id = null`; `nombre` = texto entre `- ` y el primer `:`, o la línea entera sin `- ` si no hay `:` |
 | No reconocida | Cualquier otra (checkbox sin `**STORY-NNN**`, ID fuera de negrita) | Se ignora con la nota `epic.md:<línea>: línea del índice no reconocida → /epic-format-validation <EPIC_ID>` |
+
+Los encabezados `### <Dominio>-<Capacidad>-<Feature>:` agrupan entradas: no son entradas, no son líneas no reconocidas y no cierran la sección; su forma la valida `/epic-format-validation`. Una sección agrupada por feature y la misma sección en plano producen las mismas entradas.
 
 El estado de la casilla (`[ ]`/`[x]`) **no** decide el resultado: lo decide el `status`/`substatus` del `story.md`.
 

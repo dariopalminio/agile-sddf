@@ -1,6 +1,6 @@
 {
   "skill": "epic-track-progress",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Casos de prueba para epic-track-progress (STORY-168): semáforo de solo lectura de la fase DEVELOP. Une el índice de historias de epic.md con los story.md (activos en changes/ y archivados en changes/archive/) cuyo parent tiene el prefijo EPIC-NN de la épica, muestra en el chat una fila por historia (ID, status, substatus, ubicación, resultado) y responde si todas están terminadas (DELIVER/DONE o COMPLETED/DONE; CANCELED/DONE se muestra como cancelada y no bloquea). Solo con todas terminadas sugiere /epic-validate. Nunca escribe ningún archivo, ni en .tmp/.",
   "cases": [
     {
@@ -15,7 +15,7 @@
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: status: DEVELOP", "6: substatus: IN-PROGRESS", "7: ---",
           "8: ", "9: # Épica: Épica de ejemplo", "10: ",
-          "11: ## Historias",
+          "11: ## Features/Historias",
           "12: - [x] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "13: - [x] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "14: - [x] **STORY-203** — Exportar clientes: exporta el listado a CSV.",
@@ -28,7 +28,7 @@
           { "path": "changes/STORY-305-otra-cosa/story.md", "parent": "EPIC-300-otra", "status": "IMPLEMENT", "substatus": "IN-PROGRESS" }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias'"
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias'"
         }
       },
       "expected": {
@@ -62,7 +62,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: status: DEVELOP", "6: substatus: IN-PROGRESS", "7: ---",
-          "8: ", "9: ## Historias",
+          "8: ", "9: ## Features/Historias",
           "10: - [x] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "11: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado."
         ],
@@ -72,7 +72,7 @@
           { "path": "changes/STORY-204-ordenar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "DELIVER", "substatus": "DONE" }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias'"
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias'"
         }
       },
       "expected": {
@@ -105,7 +105,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---",
-          "6: ", "7: ## Historias",
+          "6: ", "7: ## Features/Historias",
           "8: - [ ] **STORY-200** — Importar clientes: importa un CSV.",
           "9: - [x] **STORY-201** — Listar clientes: muestra el listado paginado."
         ],
@@ -113,7 +113,7 @@
           { "path": "changes/STORY-201-listar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "DELIVER", "substatus": "DONE" }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias'"
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias'"
         }
       },
       "expected": {
@@ -167,7 +167,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---",
-          "6: ", "7: ## Historias",
+          "6: ", "7: ## Features/Historias",
           "8: - [x] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "9: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado."
         ],
@@ -176,7 +176,7 @@
           { "path": "changes/archive/2026-10-22-STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "CANCELED", "substatus": "DONE" }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias'"
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias'"
         }
       },
       "expected": {

@@ -19,7 +19,7 @@ Mejorar la gestión de datos de la plataforma.
 ## Alcance
 Mejoras varias en el manejo de datos.
 
-## Historias
+## Features/Historias
 - [ ] Exportar CSV — permite exportar datos
 
 ## Smoke tests

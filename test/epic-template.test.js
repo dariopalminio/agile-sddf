@@ -30,7 +30,7 @@ const KEYLESS_TEMPLATE = path.join(FIXTURES, 'templates', 'epic-template-sin-cla
 const engine = require(ENGINE);
 const epicTemplate = require(path.join(SKILL_DIR, 'scripts', 'epic-template.js'));
 
-const V2_HEADINGS = ['Objetivo', 'Alcance', 'Historias', 'Criterios de salida', 'Smoke tests', 'Notas'];
+const V2_HEADINGS = ['Objetivo', 'Alcance', 'Features/Historias', 'Criterios de salida', 'Smoke tests', 'Notas'];
 const V2_CLAVES = ['objetivo', 'alcance', 'historias', 'criterios-salida', 'smoke-tests', 'notas'];
 const REMOVED_SECTIONS = [
   'Descripción', 'Requerimiento', 'Impacto en Procesos Claves', 'Dependencias Críticas',
@@ -108,12 +108,12 @@ test('UT-003b: guías de AC-2…AC-6 presentes y ejemplo de Historias en F1', ()
     return next < 0 ? rest : rest.slice(0, next);
   };
   assert.ok(text.indexOf('## Objetivo') < text.indexOf('## Alcance'), 'Objetivo debe ser la primera sección');
-  assert.ok(text.indexOf('## Alcance') < text.indexOf('## Historias'), 'Alcance debe preceder a Historias');
+  assert.ok(text.indexOf('## Alcance') < text.indexOf('## Features/Historias'), 'Alcance debe preceder a Features/Historias');
   assert.match(block('Objetivo'), /una oración/);
   assert.match(block('Alcance'), /Output-oriented/);
   assert.match(block('Alcance'), /product\/vision\.md/);
   assert.match(block('Alcance'), /requirements\//);
-  const historias = block('Historias');
+  const historias = block('Features/Historias');
   assert.ok(historias.includes('- [Nombre]: [desc]'), 'falta el formato planificada (F1)');
   assert.ok(historias.includes('- [ ] **STORY-NNN** — [Nombre]: [desc]'), 'falta el formato creada (F2)');
   assert.ok(historias.includes('- [x] **STORY-NNN** — [Nombre]: [desc]'), 'falta el formato completada (F3)');
@@ -130,6 +130,32 @@ test('UT-003b: guías de AC-2…AC-6 presentes y ejemplo de Historias en F1', ()
   const headings = text.split('\n').filter((line) => line.startsWith('## '));
   assert.ok(headings[headings.length - 1].startsWith('## Notas'), 'Notas debe ser la última sección');
   assert.match(block('Notas'), /Opcional/);
+});
+
+test('UT-003d: Features/Historias agrupa sus ejemplos bajo encabezados de feature y define los términos (STORY-208 AC-1)', () => {
+  const text = read(CENTRAL);
+  const start = text.indexOf('## Features/Historias');
+  assert.ok(start >= 0, 'falta la sección ## Features/Historias');
+  const rest = text.slice(start + 3);
+  const section = rest.slice(0, rest.search(/^## /m)).split('\n');
+  const features = section.map((line, i) => [line, i]).filter(([line]) => /^### [^-\n]+-[^-\n]+-[^-\n]+:$/.test(line));
+  assert.equal(features.length, 2, section.join('\n'));
+  for (const [line, i] of features) assert.match(section[i + 1] ?? '', /^- /, `la feature no va seguida de una historia: ${line}`);
+  assert.equal(section.filter((line) => line.startsWith('### ')).length, 2, 'todo ### de la sección debe ser un encabezado de feature válido');
+  const guide = section.filter((line) => !line.startsWith('### ') && !line.startsWith('- ')).join('\n');
+  for (const term of ['Compras', 'Gestionar pedidos', 'Cancelar pedido', 'F1', 'F2', 'F3']) assert.ok(guide.includes(term), `la guía no menciona ${term}`);
+});
+
+test('UT-003e: domain-epic-lifecycle §9 describe los encabezados de feature junto a F1/F2/F3 (STORY-208 AC-1)', () => {
+  const domain = read(path.join(REPO_ROOT, 'docs', 'domains', 'domain-epic-lifecycle.md'));
+  const start = domain.indexOf('Estructura de `epic.md`');
+  assert.ok(start >= 0, 'falta la sección «Estructura de epic.md»');
+  const rest = domain.slice(start);
+  const next = rest.slice(1).search(/^## /m);
+  const s9 = next < 0 ? rest : rest.slice(0, next + 1);
+  assert.ok(s9.includes('### <Dominio>-<Capacidad>-<Feature>:'), 'falta el encabezado de feature en §9');
+  assert.match(s9, /^\|[^\n]*`historias`[^\n]*Features\/Historias[^\n]*\|$/m, 'la fila historias no declara «Features/Historias»');
+  for (const format of ['F1', 'F2', 'F3']) assert.ok(s9.includes(format), `§9 no menciona ${format}`);
 });
 
 test('UT-003c: frontmatter mínimo con status DEFINE y sin campos retirados', () => {
@@ -214,7 +240,7 @@ test('UT-006: R7 convierte las líneas de Historias a F1/F2/F3 conservando el ch
   ].join('\n');
   const { content, findings } = epicTemplate.planEpicMigration(epic, v2Contract());
   assert.deepEqual(findings, []);
-  const historias = content.slice(content.indexOf('## Historias'), content.indexOf('## Criterios de salida'));
+  const historias = content.slice(content.indexOf('## Features/Historias'), content.indexOf('## Criterios de salida'));
   assert.deepEqual(historias.trim().split('\n').slice(1), [
     '- [ ] **STORY-101** — Uno: primera',
     '- [x] **STORY-102** — Dos: segunda',

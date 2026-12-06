@@ -1,15 +1,15 @@
 {
   "skill": "epic-generate-stories",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Casos de prueba para el skill epic-generate-stories. Verifica: happy-path con generacion de historias desde una épica con multiples historias, fail-fast ante épica inexistente, fail-fast ante seccion Historias vacia, confirmacion de sobreescritura cuando la historia ya existe y (STORY-103) parser limitado a F1/F2/F3 con backfill F1 → F2 sobre la sección de clave historias leída del template y (STORY-202) revisión del desglose de las líneas F1 antes de asignar IDs (ADR-0024): fusión confirmada por C-1, aviso de objetivos mezclados (C-5) con kind docs y feat, líneas F2 fuera de la revisión y story.md sin superficie inferida.",
   "cases": [
     {
       "id": "TC-001",
       "name": "happy-path: genera historias desde épica con multiples historias",
       "type": "functional",
-      "description": "Ejecutar epic-generate-stories con un nombre de épica que contiene 3 historias en la seccion ## Historias. El skill debe invocar preflight, resolver el directorio de la épica, extraer las 3 historias, leer el story-template.md, generar un story.md por historia en changes/STORY-NNN-nombre/ y mostrar el resumen con los 3 archivos creados y el siguiente paso sugerido.",
+      "description": "Ejecutar epic-generate-stories con un nombre de épica que contiene 3 historias en la seccion ## Features/Historias. El skill debe invocar preflight, resolver el directorio de la épica, extraer las 3 historias, leer el story-template.md, generar un story.md por historia en changes/STORY-NNN-nombre/ y mostrar el resumen con los 3 archivos creados y el siguiente paso sugerido.",
       "input": {
-        "context": "Entorno SDDF válido con layout fijo. Template docs/templates/story-template.md existe. El directorio changes/EPIC-01-autenticacion/ contiene epic.md con 3 historias en su seccion ## Historias: '- [ ] **STORY-001** — Login de usuario: permite autenticarse con email y password', '- [ ] **STORY-002** — Registro de usuario: crea cuenta nueva', '- [x] **STORY-003** — Recuperacion de password: flujo de reset via email' (formatos F2/F3 del template v2). No existen historias previas en changes/.",
+        "context": "Entorno SDDF válido con layout fijo. Template docs/templates/story-template.md existe. El directorio changes/EPIC-01-autenticacion/ contiene epic.md con 3 historias en su seccion ## Features/Historias: '- [ ] **STORY-001** — Login de usuario: permite autenticarse con email y password', '- [ ] **STORY-002** — Registro de usuario: crea cuenta nueva', '- [x] **STORY-003** — Recuperacion de password: flujo de reset via email' (formatos F2/F3 del template v2). No existen historias previas en changes/.",
         "epic_input": "EPIC-01-autenticacion"
       },
       "expected": {
@@ -57,14 +57,14 @@
       "id": "TC-003",
       "name": "EV-012: fail-fast: épica sin la sección de clave historias detiene la ejecucion",
       "type": "fail-fast",
-      "description": "[EV-012 · STORY-103] Ejecutar epic-generate-stories con un epic.md que no contiene la sección cuyo título asigna el template v2 a la clave historias (## Historias). El skill debe detectarlo en el Paso 1b, emitir el error con el título leído del template y la nota de migración, y terminar sin escribir ningún archivo.",
+      "description": "[EV-012 · STORY-103] Ejecutar epic-generate-stories con un epic.md que no contiene la sección cuyo título asigna el template v2 a la clave historias (## Features/Historias). El skill debe detectarlo en el Paso 1b, emitir el error con el título leído del template y la nota de migración, y terminar sin escribir ningún archivo.",
       "input": {
-        "context": "Entorno SDDF valido. El directorio changes/EPIC-02-sin-historias/ existe y contiene epic.md con frontmatter y seccion ## Descripcion pero sin seccion ## Historias.",
+        "context": "Entorno SDDF valido. El directorio changes/EPIC-02-sin-historias/ existe y contiene epic.md con frontmatter y seccion ## Descripcion pero sin seccion ## Features/Historias.",
         "epic_input": "EPIC-02-sin-historias"
       },
       "expected": {
         "contains": [
-          "La épica no tiene la sección \"Historias\"",
+          "La épica no tiene la sección \"Features/Historias\"",
           "/memory-system migrate --from=epic-template-v1"
         ],
         "not_contains": [
@@ -104,9 +104,9 @@
       "id": "TC-005",
       "name": "happy-path: asignacion-lazy-de-story-ids-en-épica-sin-ids",
       "type": "happy-path",
-      "description": "Ejecutar epic-generate-stories con un epic.md que tiene historias en formato F1 del template v2 (sin checkbox ni STORY-NNN). El skill debe activar el Paso 2b: calcular el maximo ID en uso desde filesystem + otras épicas, asignar IDs secuenciales, hacer backfill en epic.md reescribiendo las lineas F1 de la seccion ## Historias a F2 (- [ ] **STORY-NNN** — Nombre: desc), y luego generar los story.md con esos IDs.",
+      "description": "Ejecutar epic-generate-stories con un epic.md que tiene historias en formato F1 del template v2 (sin checkbox ni STORY-NNN). El skill debe activar el Paso 2b: calcular el maximo ID en uso desde filesystem + otras épicas, asignar IDs secuenciales, hacer backfill en epic.md reescribiendo las lineas F1 de la seccion ## Features/Historias a F2 (- [ ] **STORY-NNN** — Nombre: desc), y luego generar los story.md con esos IDs.",
       "input": {
-        "context": "Entorno SDDF valido. La épica changes/EPIC-05-pagos/epic.md tiene 2 historias en formato F1 (sin ID): '- Pasarela de pago: integracion con Stripe' y '- Historial de transacciones: consulta de pagos pasados'. El mayor STORY-NNN existente en changes/ es STORY-004 (4 historias previas). Ninguna otra épica tiene IDs de historia asignados en su seccion ## Historias. Template story-template.md existe.",
+        "context": "Entorno SDDF valido. La épica changes/EPIC-05-pagos/epic.md tiene 2 historias en formato F1 (sin ID): '- Pasarela de pago: integracion con Stripe' y '- Historial de transacciones: consulta de pagos pasados'. El mayor STORY-NNN existente en changes/ es STORY-004 (4 historias previas). Ninguna otra épica tiene IDs de historia asignados en su seccion ## Features/Historias. Template story-template.md existe.",
         "epic_input": "EPIC-05-pagos"
       },
       "expected": {
@@ -224,7 +224,7 @@
         "user_responses": [
           "s"
         ],
-        "epic_content": "---\ntype: epic\nid: EPIC-40\nslug: EPIC-40-corte-de-historias\ntitle: \"Corte de historias\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Corte de historias\n## Alcance\n/story-split propone cortes por reglas de negocio y por variaciones de datos, y una guía describe sus patrones.\n\n## Historias\n- Corte por reglas: /story-split propone el corte por reglas de negocio\n- Corte por datos: /story-split propone el corte por variaciones de datos\n- Guía de corte: describe los patrones en `docs/guides/corte-de-historias.md`\n\n## Criterios de salida\n- [ ] **CS-1** — /story-split y la guía docs/guides/corte-de-historias.md describen los patrones de corte por reglas y por datos.\n\n## Smoke tests\n### SMOKE-1 — Corte por reglas\n```gherkin\nEscenario: Corte por reglas\n  Dado una historia con dos reglas de negocio\n  Cuando el usuario ejecuta /story-split sobre la historia\n  Entonces el corte propuesto separa las dos reglas\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
+        "epic_content": "---\ntype: epic\nid: EPIC-40\nslug: EPIC-40-corte-de-historias\ntitle: \"Corte de historias\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Corte de historias\n## Alcance\n/story-split propone cortes por reglas de negocio y por variaciones de datos, y una guía describe sus patrones.\n\n## Features/Historias\n- Corte por reglas: /story-split propone el corte por reglas de negocio\n- Corte por datos: /story-split propone el corte por variaciones de datos\n- Guía de corte: describe los patrones en `docs/guides/corte-de-historias.md`\n\n## Criterios de salida\n- [ ] **CS-1** — /story-split y la guía docs/guides/corte-de-historias.md describen los patrones de corte por reglas y por datos.\n\n## Smoke tests\n### SMOKE-1 — Corte por reglas\n```gherkin\nEscenario: Corte por reglas\n  Dado una historia con dos reglas de negocio\n  Cuando el usuario ejecuta /story-split sobre la historia\n  Entonces el corte propuesto separa las dos reglas\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
       },
       "expected": {
         "contains": [
@@ -253,7 +253,7 @@
       "input": {
         "context": "Entorno SDDF válido con layout fijo. docs/templates/epic-template.md es el template v2 y docs/templates/story-template.md incluye la línea de ejemplo Archivos de cambio (STORY-207). En REPO_ROOT existen skills/story-split/SKILL.md y skills/story-split/evals/evals.json. El mayor STORY-NNN en changes/, changes/archive/ y las demás épicas es STORY-050. No existen historias previas de esta épica.",
         "epic_input": "EPIC-41-ramas-y-split",
-        "epic_content": "---\ntype: epic\nid: EPIC-41\nslug: EPIC-41-ramas-y-split\ntitle: \"Ramas y split\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Ramas y split\n## Alcance\nUna guía de ramas vigente y una regla nueva de /story-split.\n\n## Historias\n- Guía de ramas: reescribe `docs/guides/branching.md` con la estrategia de ramas vigente\n- Regla de split: /story-split propone no dividir cuando el corte comparte archivos\n\n## Criterios de salida\n- [ ] **CS-1** — docs/guides/branching.md describe la estrategia de ramas vigente.\n- [ ] **CS-2** — /story-split propone no dividir cuando el corte comparte archivos.\n\n## Smoke tests\n### SMOKE-1 — Split que comparte archivos\n```gherkin\nEscenario: Split que comparte archivos\n  Dado una historia cuyo corte comparte archivos\n  Cuando el usuario ejecuta /story-split sobre la historia\n  Entonces /story-split propone no dividirla\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
+        "epic_content": "---\ntype: epic\nid: EPIC-41\nslug: EPIC-41-ramas-y-split\ntitle: \"Ramas y split\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Ramas y split\n## Alcance\nUna guía de ramas vigente y una regla nueva de /story-split.\n\n## Features/Historias\n- Guía de ramas: reescribe `docs/guides/branching.md` con la estrategia de ramas vigente\n- Regla de split: /story-split propone no dividir cuando el corte comparte archivos\n\n## Criterios de salida\n- [ ] **CS-1** — docs/guides/branching.md describe la estrategia de ramas vigente.\n- [ ] **CS-2** — /story-split propone no dividir cuando el corte comparte archivos.\n\n## Smoke tests\n### SMOKE-1 — Split que comparte archivos\n```gherkin\nEscenario: Split que comparte archivos\n  Dado una historia cuyo corte comparte archivos\n  Cuando el usuario ejecuta /story-split sobre la historia\n  Entonces /story-split propone no dividirla\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
       },
       "expected": {
         "contains": [
@@ -281,7 +281,7 @@
         "user_responses": [
           "n"
         ],
-        "epic_content": "---\ntype: epic\nid: EPIC-42\nslug: EPIC-42-ajustes-de-split\ntitle: \"Ajustes de split\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Ajustes de split\n## Alcance\nAjustes en el conteo y en las reglas de corte de /story-split.\n\n## Historias\n- [ ] **STORY-040** — Ajustar split: /story-split cuenta las filas de Ejemplos como un escenario\n- Regla de corte: /story-split propone no dividir cuando el corte comparte archivos\n\n## Criterios de salida\n- [ ] **CS-1** — /story-split cuenta las filas de Ejemplos como un escenario y propone no dividir cuando el corte comparte archivos.\n\n## Smoke tests\n### SMOKE-1 — Corte que comparte archivos\n```gherkin\nEscenario: Corte que comparte archivos\n  Dado una historia cuyo corte comparte archivos\n  Cuando el usuario ejecuta /story-split sobre la historia\n  Entonces /story-split propone no dividirla\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
+        "epic_content": "---\ntype: epic\nid: EPIC-42\nslug: EPIC-42-ajustes-de-split\ntitle: \"Ajustes de split\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Ajustes de split\n## Alcance\nAjustes en el conteo y en las reglas de corte de /story-split.\n\n## Features/Historias\n- [ ] **STORY-040** — Ajustar split: /story-split cuenta las filas de Ejemplos como un escenario\n- Regla de corte: /story-split propone no dividir cuando el corte comparte archivos\n\n## Criterios de salida\n- [ ] **CS-1** — /story-split cuenta las filas de Ejemplos como un escenario y propone no dividir cuando el corte comparte archivos.\n\n## Smoke tests\n### SMOKE-1 — Corte que comparte archivos\n```gherkin\nEscenario: Corte que comparte archivos\n  Dado una historia cuyo corte comparte archivos\n  Cuando el usuario ejecuta /story-split sobre la historia\n  Entonces /story-split propone no dividirla\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
       },
       "expected": {
         "contains": [
@@ -305,7 +305,7 @@
       "input": {
         "context": "Entorno SDDF válido con layout fijo. docs/templates/epic-template.md es el template v2 y docs/templates/story-template.md incluye la línea de ejemplo Archivos de cambio (STORY-207). El mayor STORY-NNN en changes/, changes/archive/ y las demás épicas es STORY-050. No existen historias previas de esta épica.",
         "epic_input": "EPIC-43-onboarding",
-        "epic_content": "---\ntype: epic\nid: EPIC-43\nslug: EPIC-43-onboarding\ntitle: \"Onboarding\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Onboarding\n## Alcance\nEl producto acompaña al usuario en su primer uso.\n\n## Historias\n- Onboarding guiado: el producto guía al usuario en su primer uso\n\n## Criterios de salida\n- [ ] **CS-1** — Un usuario nuevo completa el primer uso sin ayuda externa.\n\n## Smoke tests\n### SMOKE-1 — Primer uso guiado\n```gherkin\nEscenario: Primer uso guiado\n  Dado un usuario que abre el producto por primera vez\n  Cuando sigue la guía de bienvenida\n  Entonces completa su primer uso\n```\n\n## Notas\n"
+        "epic_content": "---\ntype: epic\nid: EPIC-43\nslug: EPIC-43-onboarding\ntitle: \"Onboarding\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-11-01\nupdated: 2026-11-01\nrelated: []\n---\n\n# Épica: Onboarding\n## Alcance\nEl producto acompaña al usuario en su primer uso.\n\n## Features/Historias\n- Onboarding guiado: el producto guía al usuario en su primer uso\n\n## Criterios de salida\n- [ ] **CS-1** — Un usuario nuevo completa el primer uso sin ayuda externa.\n\n## Smoke tests\n### SMOKE-1 — Primer uso guiado\n```gherkin\nEscenario: Primer uso guiado\n  Dado un usuario que abre el producto por primera vez\n  Cuando sigue la guía de bienvenida\n  Entonces completa su primer uso\n```\n\n## Notas\n"
       },
       "expected": {
         "contains": [

@@ -20,7 +20,7 @@ Permitir que el equipo de ventas comparta el reporte mensual fuera de la aplicac
 Comando `reportes export` que genera `out/reporte-mensual.csv` y `out/reporte-mensual.pdf`.
 El esquema del CSV se valida con `npm run validate:csv`.
 
-## Historias
+## Features/Historias
 - [ ] **STORY-901** — Exportar CSV: `reportes export --csv` genera `out/reporte-mensual.csv` con una fila por venta
 - Exportar PDF: `reportes export --pdf` genera `out/reporte-mensual.pdf` con el resumen del mes
 

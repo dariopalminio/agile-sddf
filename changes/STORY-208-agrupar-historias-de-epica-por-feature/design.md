@@ -276,9 +276,12 @@ STORY-211.
 | Pruebas del template | modificar UT-003, UT-003b, UT-006, UT-020; añadir UT-003d y la prueba de §9 | `test/epic-template.test.js` | AC-1 |
 | Fixtures de migración v1 | modificar la línea del título (×5) | `skills/memory-system/examples/epic-template-v1/docs/specs/epics/EPIC-0{1..5}-*/expected.md` | AC-1 |
 | Épica activa | renombrar el título de la sección | `changes/EPIC-032-agrupar-historias-por-feature/epic.md` | AC-2 (CR-001) |
+| Reglas de cruce de `epic-track-progress` | título por clave también en el seed; aclarar los `###` de la Vía A | `skills/epic-track-progress/references/story-sources.md` | AC-2 (CR-005) |
+| Evals de los lectores de la sección | renombrar `## Historias` → `## Features/Historias`; versión de parche | `skills/{epic-analyze,epic-validate,epic-track-progress,epic-generate-stories,epic-generate-all-stories}/evals/evals.json` | AC-2 (CR-006) |
+| Evals del escritor desde el roadmap | alinear el título esperado de TC-008 con el template; versión 2.0.1 | `skills/epic-from-project-plan/evals/evals.json` | AC-2 (CR-006, ronda 2) |
 
 No cambian: `skills/memory-system/scripts/epic-template.js` (lee solo `## ` y escribe el título del contrato),
-`skills/epic-improve/` (STORY-210), los demás lectores de la sección (ya ignoran `###`), `package.json` (no hay skill
+`skills/epic-improve/` (STORY-210), los demás lectores de la sección (ya ignoran `###` y leen el título por clave; `epic-track-progress` lo hace desde CR-005), `package.json` (no hay skill
 nuevo) ni los destinos de runtime.
 
 ## Interfaces
@@ -408,3 +411,45 @@ Ninguna bloqueante: la compatibilidad con ADR-0005 se decide en D-9/CR-002 y que
 - **Documento afectado**: EPIC-032 (bloque de CHANGELOG en `/epic-ship`)
 - **Acción requerida**: incluir en el CHANGELOG de EPIC-032 la instrucción de renombrar el encabezado de las épicas
   activas al adoptar el template nuevo.
+
+### CR-004
+- **Tipo**: dependencia (detectada en implementación, 2026-12-05)
+- **Descripción**: `test/epic-improve.test.js` copia los fixtures de `skills/epic-improve/examples/` a un directorio
+  temporal sin template central, así que `epic-improve.js` usa el seed de `epic-creation`. Con el seed titulado
+  «Features/Historias», los fixtures con `## Historias` dejaron de tener sección de historias y fallaron TC-001 (plan y
+  apply) y TC-002. Mismo mecanismo que CR-001, en datos de prueba.
+- **Documento afectado**: design.md (Componentes afectados)
+- **Acción aplicada**: los cinco `epic.md` de `skills/epic-improve/examples/*/` y sus tres
+  `epic-format-validation-report.md` pasan a `## Features/Historias` (título, `tras ## …` y `línea <n> (## …)`), y la
+  regex de `fuente:` de TC-001 en `test/epic-improve.test.js` acepta `Features/Historias`. El comportamiento de
+  `epic-improve` no cambia (sigue fuera de alcance, STORY-210). Los fixtures de `epic-refine` y los ejemplos de
+  `epic-creation` conservan `## Historias`: sus pruebas no dependen del seed y migrarlos no entra en el alcance.
+
+### CR-005
+- **Tipo**: dependencia (detectada en code review, ronda 1, 2026-12-05)
+- **Descripción**: `skills/epic-track-progress/references/story-sources.md` usaba el título fijo `Historias` («título
+  del seed de `epic-creation`») cuando no hay template central. Con el seed titulado «Features/Historias»,
+  `/epic-track-progress` buscaba `## Historias`, la Vía A quedaba vacía y omitía las historias F1. D-9 y «No cambian»
+  no lo preveían.
+- **Documento afectado**: design.md (Componentes afectados, «No cambian»)
+- **Acción aplicada**: el título se lee por `clave: historias` del template efectivo (central o, si no existe, el seed
+  `$CLI_ROOT/skills/epic-creation/assets/epic-template.md`), como `epic-validate/references/story-sources.md`, y la
+  Vía A aclara que los encabezados `### <Dominio>-<Capacidad>-<Feature>:` no son entradas ni cierran la sección
+  (misma frase que el Paso 3 de `epic-analyze`). El seed no cambia.
+
+### CR-006
+- **Tipo**: dependencia (detectada en code review, ronda 1, 2026-12-05)
+- **Descripción**: los evals de los lectores de la sección simulan `## Historias` sin `template_content`, así que el
+  ejecutor lee el template real, ahora «Features/Historias», y el caso deja de encontrar la sección (p. ej. INT-06 en
+  `epic-analyze` TC-001 en lugar de `APPROVED`).
+- **Documento afectado**: design.md (Componentes afectados)
+- **Acción aplicada** (excepción a la lista blanca de `fix-directives.md`, aprobada por el PO): `## Historias` →
+  `## Features/Historias` en las líneas de `epic.md`, las declaraciones del template y los `expected` de
+  `epic-analyze` (1.9.1), `epic-validate` (1.7.1), `epic-track-progress` (1.0.1), `epic-generate-stories` (1.3.1) y
+  `epic-generate-all-stories` (1.2.1); también el título citado en `epic-analyze` TC-027 y el mensaje esperado de
+  `epic-generate-stories` TC-003. No cambian `epic-generate-stories` TC-006 y TC-007, que traen su propio
+  `template_content`. Los evals LLM no se ejecutaron (a criterio humano).
+- **Ampliación (code review, ronda 2, 2026-12-05)**: `skills/epic-from-project-plan/evals/evals.json` también
+  depende del template real: TC-008 («mapea template v2») no declara `template_content` y su `expected.contains`
+  aún exigía `## Historias`. Se cambia esa expectativa a `## Features/Historias` y la versión de parche pasa de
+  `2.0.0` a `2.0.1`. El escritor sigue generando la lista plana válida; no cambia su comportamiento ni el template.

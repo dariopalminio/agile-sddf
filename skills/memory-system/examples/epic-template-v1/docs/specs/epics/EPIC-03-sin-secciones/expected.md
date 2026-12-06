@@ -26,7 +26,7 @@ parent: PROJ-01-demo
 ## Alcance
 [Por completar]
 
-## Historias
+## Features/Historias
 [Por completar]
 
 ## Criterios de salida

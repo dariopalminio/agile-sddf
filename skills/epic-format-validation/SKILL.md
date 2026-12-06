@@ -1,6 +1,6 @@
 ---
 name: epic-format-validation
-description: "Valida que una épica cumple el contrato del template epic-template.md: frontmatter, secciones obligatorias, formato F1/F2/F3 de las historias y smoke tests SMOKE-N en gherkin. Escribe epic-format-validation-report.md con verdict APPROVED o NEEDS-REFINEMENT (cada defecto con ubicación y corrección esperada); una épica inexistente es un error sin veredicto."
+description: "Valida que una épica cumple el contrato del template epic-template.md: frontmatter, secciones obligatorias, formato F1/F2/F3 de las historias, sus encabezados de feature y smoke tests SMOKE-N en gherkin. Escribe epic-format-validation-report.md con verdict APPROVED o NEEDS-REFINEMENT (cada defecto con ubicación y corrección esperada); una épica inexistente es un error sin veredicto."
 triggers:
   - epic-format-validation
   - /epic-format-validation
@@ -22,7 +22,7 @@ canónico **`APPROVED`** o **`NEEDS-REFINEMENT`** en `epic-format-validation-rep
 **Qué hace este skill:**
 - Lee el template en runtime y extrae dinámicamente las secciones obligatorias y el contrato por claves
 - Valida presencia de campos de frontmatter requeridos y encabezados de sección
-- Valida el formato de línea de las historias (F1/F2/F3) y de los smoke tests (`SMOKE-N` + `gherkin`)
+- Valida el formato de línea de las historias (F1/F2/F3), sus encabezados de feature (`### <Dominio>-<Capacidad>-<Feature>:`, ninguna feature sin historias) y los smoke tests (`SMOKE-N` + `gherkin`)
 - Escribe el reporte con `verdict` y una tabla de defectos (ubicación, texto y corrección esperada) que `epic-improve` consume sin reanalizar
 
 ## Entrada
@@ -58,7 +58,7 @@ canónico **`APPROVED`** o **`NEEDS-REFINEMENT`** en `epic-format-validation-rep
 - **Validación estructural, no semántica:** verifica presencia de secciones por encabezado `##` y la forma de línea de dos secciones, no el sentido del contenido.
 - **Extracción dinámica:** las secciones obligatorias y sus claves se derivan en runtime del template (comentario `<!-- sección obligatoria · clave: <clave> -->`); si el template cambia (títulos, orden, secciones), el skill se adapta automáticamente.
 - **Sin títulos de sección en este skill:** las reglas de forma se aplican a la sección cuya `clave:` corresponde y su título se lee del template. En la salida, cita las secciones solo por el título que trae el template (D-2b).
-- **Contrato fijo de dominio:** los formatos F1/F2/F3 y el patrón `SMOKE-N` se definen en `domain-epic-lifecycle` §9 ("Estructura de `epic.md`"); este skill los aplica, no los redefine.
+- **Contrato fijo de dominio:** los formatos F1/F2/F3, el encabezado de feature `### <Dominio>-<Capacidad>-<Feature>:` y el patrón `SMOKE-N` se definen en `domain-epic-lifecycle` §9 ("Estructura de `epic.md`"); este skill los aplica, no los redefine.
 - **Sin corrección:** la generación o corrección de contenido están fuera del scope de este skill.
 - NO modifique ningún otro archivo del repositorio (estamos en etapa de especificación, no de implementación)
 - NO genere código; estas validando, no implementando los artefactos técnicos
@@ -201,9 +201,13 @@ Registrar cuáles están ausentes.
 
 #### 4c. Regla de forma de la sección con clave `historias`
 
-Solo si el template declara la clave `historias` y la épica tiene esa sección. Dentro de ella,
-analizar **solo las líneas de nivel superior que empiezan por `- `** (las líneas indentadas son
-sub-ítems y se ignoran). Cada una debe casar con uno de los tres formatos del dominio:
+Solo si el template declara la clave `historias` y la épica tiene esa sección. La sección abarca
+desde su `## <título>` hasta el siguiente `## ` fuera de bloques de código; los encabezados `###` no
+la cierran. Dentro de ella se aplican dos subreglas, 4c.1 y 4c.2.
+
+**4c.1 — Líneas de historia.** Analizar **solo las líneas de nivel superior que empiezan por `- `**
+(las líneas indentadas son sub-ítems y se ignoran), estén o no bajo un encabezado de feature. Cada
+una debe casar con uno de los tres formatos del dominio:
 
 | Formato | Estado | Forma |
 |---|---|---|
@@ -215,6 +219,23 @@ sub-ítems y se ignoran). Cada una debe casar con uno de los tres formatos del d
 raya `—`. Una línea con checkbox pero sin `**STORY-NNN**` (p. ej. `- [ ] Nombre: desc`), con el ID
 fuera de la negrita o con otro separador **no** casa con ningún formato. Cada incumplimiento es un
 ítem de `Formato inválido:` con su número de línea, el texto literal de la línea y la forma esperada.
+
+**4c.2 — Encabezados de feature** (contrato de `domain-epic-lifecycle` §9). Dentro de la sección,
+cada línea que empieza por `### ` fuera de bloques de código es un encabezado de feature
+`### <Dominio>-<Capacidad>-<Feature>:`. A cada uno, bien o mal formado, se le aplican dos
+comprobaciones independientes:
+
+1. **Forma:** el texto tras `### ` termina en `:` (se ignoran los espacios finales) y el texto previo
+   al `:` se divide por el guion ASCII `-` en **exactamente tres** partes que, sin espacios en los
+   extremos, no están vacías. Si no cumple → defecto `formato-feature`.
+2. **Feature no vacía:** entre el encabezado y el siguiente `### ` o el fin de la sección hay al
+   menos una línea de nivel superior que empieza por `- `. Cuenta cualquiera, también una con formato
+   inválido (ese defecto ya lo reporta 4c.1). Si no hay ninguna → defecto `feature-sin-historias`.
+
+Una sección **sin** encabezados `###` se valida solo con 4c.1: la lista plana es válida. Las líneas
+`- ` anteriores al primer encabezado también son válidas. `####` o más no son encabezados de feature
+y no se validan. Cada incumplimiento es un ítem de `Formato inválido:` con su número de línea, el
+encabezado literal y la corrección esperada.
 
 #### 4d. Regla de forma de la sección con clave `smoke-tests`
 
@@ -241,7 +262,9 @@ Escenario/Dado/Cuando/Entonces").
 `NEEDS-REFINEMENT`. No hay otros valores.
 
 **Defectos:** cada ausencia o incumplimiento de los Pasos 4a–4d es un defecto, en orden de detección
-(4a → 4b → 4c → 4d), con `ID` `D-<n>` y uno de estos tipos:
+(4a → 4b → 4c → 4d), con `ID` `D-<n>` y uno de estos tipos. Dentro de 4c, los defectos de 4c.1 y
+4c.2 se intercalan por número de línea ascendente; en una misma línea, `formato-feature` va antes
+de `feature-sin-historias`.
 
 Cuenta las líneas desde el inicio del `epic.md`, incluidos frontmatter y líneas vacías.
 Para una sección ausente, usa el título previo en el orden del template.
@@ -251,6 +274,8 @@ Para una sección ausente, usa el título previo en el orden del template.
 | `campo-faltante` | `frontmatter` | — | `añadir <clave>:` |
 | `seccion-faltante` | `tras ## <título previo según el template>` (o `al inicio del cuerpo`) | — | `añadir ## <título> según docs/templates/epic-template.md` |
 | `formato-historias` | `línea <n> (## <título>)` | `` `<texto literal>` `` | F1 `- <Nombre>: <descripción>`, F2 `- [ ] **STORY-NNN** — <Nombre>: <descripción>` o F3 `- [x] **STORY-NNN** — <Nombre>: <descripción>` |
+| `formato-feature` | `línea <n> (## <título>)` | `` `<encabezado literal>` `` | `### <Dominio>-<Capacidad>-<Feature>:` |
+| `feature-sin-historias` | `línea <n> (## <título>)` | `` `<encabezado literal>` `` | `al menos una historia F1, F2 o F3 bajo la feature` |
 | `formato-smoke-tests` | `línea <n> (## <título>)` | `` `<encabezado>` `` | `### SMOKE-N — <nombre>` o bloque `gherkin` con Escenario/Dado/Cuando/Entonces |
 
 **Reporte:** resuelve [el template del reporte](assets/epic-format-validation-report-template.md)
@@ -274,13 +299,17 @@ Formato inválido:
 - Línea <n> (<título de la sección>): `<texto literal>` → se esperaba <corrección esperada>
 ```
 
+Los defectos `formato-historias`, `formato-feature`, `feature-sin-historias` y `formato-smoke-tests` van en
+el bloque `Formato inválido:`, con el texto literal de la línea o del encabezado.
+
 Si falta alguna sección, añade la nota `Si la épica se creó con una versión anterior del template → /memory-system migrate --from=epic-template-v1`.
 Termina con `📄 Reporte: <EPIC_DIR>/epic-format-validation-report.md`.
 
 Antes de terminar, contrasta la tabla con las fuentes completas leídas en los Pasos 2 y 4:
 
 - Cada `campo-faltante` debe estar realmente ausente del frontmatter completo de la épica.
-- Cada ubicación de formato debe señalar la línea física cuyo texto literal figura en `Encontrado`.
+- Cada ubicación de formato (también `formato-feature` y `feature-sin-historias`) debe señalar la
+  línea física cuyo texto literal figura en `Encontrado`.
 - Cada `seccion-faltante` debe citar la sección inmediatamente anterior en el orden del template
   efectivo, no otra sección cercana del input.
 - El número de filas de defectos debe coincidir con `defects`, el resumen y el motivo del veredicto;
@@ -303,5 +332,5 @@ está obsoleto`. Un invocador automático no encuentra un `verdict` actualizado 
 
 - **`epic-format-validation-report.md`** junto a `epic.md`, con `verdict`:
   - **`APPROVED`**: el archivo cumple la estructura completa del template.
-  - **`NEEDS-REFINEMENT`**: faltan secciones o campos de frontmatter, o alguna línea de historias o de smoke tests no tiene la forma del contrato; `## Defectos` lista cada uno con ubicación y corrección esperada, y `## Migración` aparece si faltan secciones.
+  - **`NEEDS-REFINEMENT`**: faltan secciones o campos de frontmatter, o alguna línea de historias, encabezado de feature o smoke test no tiene la forma del contrato; `## Defectos` lista cada uno con ubicación y corrección esperada, y `## Migración` aparece si faltan secciones.
 - **Error sin veredicto ni reporte:** épica no encontrada (con la ruta buscada), template ausente o inválido.

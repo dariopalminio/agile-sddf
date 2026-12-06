@@ -1,6 +1,6 @@
 {
   "skill": "epic-validate",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Casos de prueba para epic-validate (STORY-124): resuelve la épica por ID, nombre de directorio o ruta, evalúa las comprobaciones estructurales EST-01 (cierre de las historias hijas activas y archivadas: DELIVER/DONE o COMPLETED/DONE = terminada, CANCELED/DONE = cancelada) y EST-02 (verdict de epic-analyze-report.md), calcula el veredicto APPROVED / NEEDS-CHANGES / BLOCKED con la regla G-05 de validation-contract-policy y escribe <EPIC_DIR>/epic-validate-report.md desde un template leído en runtime (central → seed); ante una épica inexistente informa la ruta buscada y no escribe nada. STORY-125 agrega la evidencia operativa: OPE-01 smoke tests SMOKE-N (--mode auto: ejecución de verify.e2e-smoke.command; --mode manual: acceptance-report.md/verify-report.md APPROVED de la historia dueña o confirmación del mantenedor), OPE-02 npm run verify:release y OPE-03 DoD de validación de épica; verify:release y el DoD ausentes quedan omitidos con advertencia sin degradar el veredicto. STORY-126 agrega la operación segura: --mode auto nunca pregunta y --mode manual es interactivo; --dry-run imprime el reporte completo sin escribir archivos, ejecutar comandos ni pedir confirmaciones (OPE-* no ejecutada); los errores de invocación (--mode inválido, sin valor o repetido) terminan sin leer ni escribir; toda ejecución cierra con el bloque RESULTADO (ÉXITO / FALLO / SIMULACIÓN) · VEREDICTO · MODO · REPORTE; y una repetición sin cambios conserva created y el orden de los motivos. STORY-128 agrega el conjunto de regresión del veredicto (un mundo base EPIC-90 en --mode auto con una variación por caso: APPROVED, historia no terminal → NEEDS-CHANGES, smoke test no ejecutable → BLOCKED y la precedencia G-05 de NEEDS-CHANGES sobre BLOCKED) y la forma cerrada de las aserciones del veredicto en todos los casos: verdict en el frontmatter seguido de created, la misma línea **Veredicto:** y la ausencia de los otros dos valores, con threshold 1. STORY-137: --verbose muestra en consola la salida completa de los comandos de prueba sin cambiar el veredicto ni el reporte, y --mode auto sin pruebas configuradas es un error de invocación sin efectos. STORY-169: en --mode auto ejecuta las suites de nivel épica integration, e2e y e2e-regression de verify (OPE-04, motor run; en los casos, input.suites_result es su salida): una suite que falla rechaza (NEEDS-CHANGES), una obligatoria que no se puede ejecutar bloquea (BLOCKED), una opcional que no se puede ejecutar se omite, y G-05 da precedencia al rechazo; completa los ejemplos del DoD de épica (cumplido → APPROVED, sin evidencia → BLOCKED). Rework de STORY-126 (ronda 1): la política de efectos registra el gateway de STORY-127 como su única excepción; TC-040 (auto, APPROVED) y TC-041 (manual, BLOCKED) parten de VALIDATE/IN-PROGRESS y aseveran los dos archivos escritos y el frontmatter exacto de epic.md (solo status, substatus y updated); TC-018 compara el reporte completo con el previo, y TC-042 (VALIDATE/DONE, sin escritura en epic.md) y TC-043 (VALIDATE/IN-PROGRESS → DEVELOP/IN-PROGRESS) repiten desde VALIDATE: solo cambian updated, la fila Fecha y las duraciones medidas.",
   "cases": [
     {
@@ -25,7 +25,7 @@
           "6: substatus: IN-PROGRESS",
           "7: ---",
           "8: # Épica: Épica de ejemplo",
-          "9: ## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "9: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
           "10: - [x] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "11: - [x] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "12: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -66,7 +66,7 @@
           "updated": "2026-10-20"
         },
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "docs/templates/epic-validate-report-template.md": "no existe",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
@@ -122,7 +122,7 @@
           "4: title: \"Pagos\"",
           "5: ---",
           "6: # Épica: Pagos",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-041** — Registrar pago.",
           "9: - [ ] **STORY-042** — Reembolsar pago."
         ],
@@ -146,7 +146,7 @@
           "updated": "2026-10-20"
         },
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-29"
@@ -192,7 +192,7 @@
           "4: title: \"Informes\"",
           "5: ---",
           "6: # Épica: Informes",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-051** — Exportar informe."
         ],
         "stories": [
@@ -209,7 +209,7 @@
           "updated": "2026-10-18"
         },
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-29"
@@ -253,7 +253,7 @@
           "4: title: \"Avisos\"",
           "5: ---",
           "6: # Épica: Avisos",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-061** — Enviar aviso.",
           "9: - [ ] **STORY-062** — Programar aviso.",
           "10: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -287,7 +287,7 @@
           "exists": false
         },
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-29",
@@ -368,7 +368,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -411,7 +411,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -462,7 +462,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -510,7 +510,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -562,7 +562,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -598,7 +598,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -648,7 +648,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -691,7 +691,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -739,7 +739,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -782,7 +782,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -828,7 +828,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -878,7 +878,7 @@
         },
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -926,7 +926,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -968,7 +968,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -1034,7 +1034,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -1075,7 +1075,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -1124,7 +1124,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -1167,7 +1167,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -1222,7 +1222,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -1258,7 +1258,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -1317,7 +1317,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -1360,7 +1360,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -1446,7 +1446,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: - [ ] **STORY-402** — Archivar informe.",
           "10: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -1498,7 +1498,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -1657,7 +1657,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -1693,7 +1693,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -1740,7 +1740,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -1776,7 +1776,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -1890,7 +1890,7 @@
           "6: substatus: IN-PROGRESS",
           "7: ---",
           "8: # Épica: Épica de evaluación",
-          "9: ## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "9: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
           "10: - [x] **STORY-901** — Publicar validación: muestra el veredicto de la épica.",
           "11: - [x] **STORY-902** — Archivar validación: conserva el reporte anterior.",
           "12: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -1952,7 +1952,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "docs/templates/epic-validate-report-template.md": "no existe",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
@@ -1995,7 +1995,7 @@
           "6: substatus: IN-PROGRESS",
           "7: ---",
           "8: # Épica: Épica de evaluación",
-          "9: ## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "9: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
           "10: - [x] **STORY-901** — Publicar validación: muestra el veredicto de la épica.",
           "11: - [x] **STORY-902** — Archivar validación: conserva el reporte anterior.",
           "12: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -2057,7 +2057,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "docs/templates/epic-validate-report-template.md": "no existe",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
@@ -2100,7 +2100,7 @@
           "6: substatus: IN-PROGRESS",
           "7: ---",
           "8: # Épica: Épica de evaluación",
-          "9: ## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "9: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
           "10: - [x] **STORY-901** — Publicar validación: muestra el veredicto de la épica.",
           "11: - [x] **STORY-902** — Archivar validación: conserva el reporte anterior.",
           "12: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -2167,7 +2167,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "docs/templates/epic-validate-report-template.md": "no existe",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
@@ -2211,7 +2211,7 @@
           "6: substatus: IN-PROGRESS",
           "7: ---",
           "8: # Épica: Épica de evaluación",
-          "9: ## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "9: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
           "10: - [x] **STORY-901** — Publicar validación: muestra el veredicto de la épica.",
           "11: - [x] **STORY-902** — Archivar validación: conserva el reporte anterior.",
           "12: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -2278,7 +2278,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "docs/templates/epic-validate-report-template.md": "no existe",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
@@ -2322,7 +2322,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -2365,7 +2365,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -2430,7 +2430,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -2473,7 +2473,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -2537,7 +2537,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -2575,7 +2575,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -2619,7 +2619,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -2662,7 +2662,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -2722,7 +2722,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -2765,7 +2765,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -2830,7 +2830,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -2888,7 +2888,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -2994,7 +2994,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -3052,7 +3052,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -3157,7 +3157,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -3214,7 +3214,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -3317,7 +3317,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -3374,7 +3374,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -3476,7 +3476,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -3534,7 +3534,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -3638,7 +3638,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -3695,7 +3695,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -3800,7 +3800,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -3864,7 +3864,7 @@
         },
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -3974,7 +3974,7 @@
           "4: title: \"Operativa\"",
           "5: ---",
           "6: # Épica: Operativa",
-          "7: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "8: - [x] **STORY-401** — Publicar informe.",
           "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "10: ### SMOKE-1 — Publicar informe",
@@ -4038,7 +4038,7 @@
         },
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -4146,7 +4146,7 @@
           "8: updated: 2026-10-20",
           "9: ---",
           "10: # Épica: Operativa",
-          "11: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "11: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "12: - [x] **STORY-401** — Publicar informe.",
           "13: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "14: ### SMOKE-1 — Publicar informe",
@@ -4189,7 +4189,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30"
@@ -4259,7 +4259,7 @@
           "8: updated: 2026-10-20",
           "9: ---",
           "10: # Épica: Operativa",
-          "11: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "11: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "12: - [x] **STORY-401** — Publicar informe.",
           "13: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "14: ### SMOKE-1 — Publicar informe",
@@ -4295,7 +4295,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -4369,7 +4369,7 @@
           "8: updated: 2026-10-20",
           "9: ---",
           "10: # Épica: Operativa",
-          "11: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "11: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "12: - [x] **STORY-401** — Publicar informe.",
           "13: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
           "14: ### SMOKE-1 — Publicar informe",
@@ -4412,7 +4412,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -4572,7 +4572,7 @@
           "8: updated: 2026-10-20",
           "9: ---",
           "10: # Épica: Operativa",
-          "11: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "11: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "12: - [x] **STORY-401** — Publicar informe.",
           "13: - [ ] **STORY-402** — Archivar informe.",
           "14: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -4624,7 +4624,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-30",
@@ -4791,7 +4791,7 @@
           "6: substatus: IN-PROGRESS",
           "7: ---",
           "8: # Épica: Épica de evaluación",
-          "9: ## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "9: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
           "10: - [x] **STORY-901** — Publicar validación: muestra el veredicto de la épica.",
           "11: - [x] **STORY-902** — Archivar validación: conserva el reporte anterior.",
           "12: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
@@ -4855,7 +4855,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
           "docs/templates/epic-validate-report-template.md": "no existe",
           "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
         },
