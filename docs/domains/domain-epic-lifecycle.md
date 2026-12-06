@@ -204,7 +204,7 @@ desactiva esa regla. Implementación de referencia: `readTemplateContract` en
 
 | ID | Estado | Forma | Transición y responsable |
 |---|---|---|---|
-| F1 | planificada, sin ID | `- <Nombre>: <descripción>` (sin checkbox ni `STORY-NNN`; `- [Por completar]` es F1 válido) | la escriben `epic-creation` y `epic-from-project-plan` desde `product/roadmap.md` |
+| F1 | planificada, sin ID | `- <Nombre>: <descripción>` (sin checkbox ni `STORY-NNN`; `- [Por completar]` es F1 válido) | la escriben `epic-creation` (bajo el encabezado de su feature) y `epic-from-project-plan` (lista plana) desde `product/roadmap.md` |
 | F2 | creada | `- [ ] **STORY-NNN** — <Nombre>: <descripción>` | F1 → F2: `epic-generate-stories`, `epic-generate-all-stories` (asignan el ID) |
 | F3 | completada | `- [x] **STORY-NNN** — <Nombre>: <descripción>` | F2 → F3: `story-implement` (11d), `story-implement-tasks` (4c) |
 

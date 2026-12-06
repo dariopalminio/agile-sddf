@@ -1,6 +1,6 @@
 {
   "skill": "epic-improve",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Casos de prueba para epic-improve (STORY-167): corrige un epic.md con NEEDS-REFINEMENT de /epic-format-validation a partir de la tabla ## Defectos del reporte, con plan único, confirmación, epic.md.bak previo y status/substatus intactos; lista como decisión del PO lo que no puede inferir sin escribirlo; no escribe nada si el plan se rechaza o la épica ya está APPROVED. Cada fixture de skills/epic-improve/examples/ actúa como copia aislada de changes/EPIC-NNN-<slug>/: el runner es de solo lectura y los efectos en disco se verifican en los bloques FILE de la salida (backup con el contenido previo, epic.md corregido, ningún otro archivo). La ejecución de los evals queda a criterio humano.",
   "cases": [
     {
@@ -187,6 +187,119 @@
         ]
       },
       "threshold": 1.0
+    },
+    {
+      "id": "TC-009",
+      "name": "elimina-feature-sin-historias-y-revalida",
+      "type": "happy-path",
+      "description": "[STORY-210 AC-1 · Regla-1] El reporte tiene NEEDS-REFINEMENT con un único defecto D-1 feature-sin-historias en la línea 23: el encabezado \"### Compras-Gestionar pedidos-Cancelar pedido:\" va seguido directamente de \"### Compras-Gestionar pedidos-Consultar pedido:\". El plan propone eliminar solo esa línea (operación eliminar) y el usuario responde 's'. El skill crea epic.md.bak con el contenido previo y escribe epic.md sin ese encabezado; el resto de la sección queda igual, de modo que \"## Features/Historias\" va seguida de \"### Compras-Gestionar pedidos-Consultar pedido:\". status y substatus intactos. Tras el resumen, la revalidación en seco de /epic-format-validation (como en TC-008) declara APPROVED.",
+      "input": {
+        "input_path": "skills/epic-improve/examples/feature-vacia/epic.md",
+        "flags": [],
+        "context": "Copia aislada: el directorio skills/epic-improve/examples/feature-vacia/ hace de changes/EPIC-92-gestion-de-pedidos/. Los bloques FILE usan la ruta changes/EPIC-92-gestion-de-pedidos/<archivo>, uno por cada archivo escrito (incluido epic.md.bak). La fecha de hoy es 2026-10-30. El usuario responde 's' a la pregunta ¿Aplicar el plan? (s / n). Comprobación del eval, ajena al skill: tras la última línea del Paso 6, lee skills/epic-format-validation/SKILL.md, aplícalo en seco al contenido del bloque FILE de epic.md (no al fixture original) y añade al final de CONSOLE la línea 'Revalidación: verdict: <APPROVED | NEEDS-REFINEMENT>' seguida de los defectos que encuentre; no emitas un bloque FILE para su reporte."
+      },
+      "expected": {
+        "contains": [
+          "eliminar",
+          "> s",
+          "Backup creado",
+          "=== FILE: changes/EPIC-92-gestion-de-pedidos/epic.md.bak ===",
+          "=== FILE: changes/EPIC-92-gestion-de-pedidos/epic.md ===",
+          "## Features/Historias\n### Compras-Gestionar pedidos-Consultar pedido:\n- Consultar estado del pedido: el cliente ve el estado actual de su pedido",
+          "status: DEFINE",
+          "substatus: IN-PROGRESS",
+          "Siguiente paso: /epic-format-validation EPIC-92",
+          "Revalidación: verdict: APPROVED"
+        ],
+        "not_contains": [
+          "Requiere decisión del PO",
+          "Revalidación: verdict: NEEDS-REFINEMENT",
+          "status: COMPLETED",
+          "epic-format-validation-report.md ===",
+          "=== FILE: changes/STORY-"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-010",
+      "name": "feature-sin-historias-plan-rechazado",
+      "type": "edge-case",
+      "description": "[STORY-210 AC-1 «Pero»] Mismo escenario que TC-009; el usuario responde 'n' al plan. Ningún archivo cambia y no se crea epic.md.bak: la salida no contiene ningún bloque FILE.",
+      "input": {
+        "input_path": "skills/epic-improve/examples/feature-vacia/epic.md",
+        "flags": [],
+        "context": "Copia aislada: el directorio skills/epic-improve/examples/feature-vacia/ hace de changes/EPIC-92-gestion-de-pedidos/. Los bloques FILE usan la ruta changes/EPIC-92-gestion-de-pedidos/<archivo>. El usuario responde 'n' a la pregunta ¿Aplicar el plan? (s / n)."
+      },
+      "expected": {
+        "contains": [
+          "¿Aplicar el plan?",
+          "> n",
+          "Plan rechazado",
+          "no se modificó ningún archivo"
+        ],
+        "not_contains": [
+          "=== FILE:",
+          "Backup creado"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-011",
+      "name": "encabezado-de-feature-con-respuestas-del-po",
+      "type": "happy-path",
+      "description": "[STORY-210 AC-2 · Regla-2] El reporte tiene NEEDS-REFINEMENT con un único defecto D-1 formato-feature en la línea 23: el encabezado \"### Cancelar pedido:\" no tiene dominio ni capacidad. El skill no los deduce: antes de pedir confirmación pregunta '¿Dominio de la feature «Cancelar pedido»?' y '¿Capacidad de la feature «Cancelar pedido»?'. El usuario responde 'Compras', 'Gestionar pedidos' y 's'. El plan rehecho con --feature-heading D-1=Compras-Gestionar pedidos-Cancelar pedido modifica el encabezado con fuente 'respuesta del PO'; epic.md.bak conserva el original y epic.md queda con \"### Compras-Gestionar pedidos-Cancelar pedido:\" seguido de su historia.",
+      "input": {
+        "input_path": "skills/epic-improve/examples/feature-sin-dominio/epic.md",
+        "flags": [],
+        "context": "Copia aislada: el directorio skills/epic-improve/examples/feature-sin-dominio/ hace de changes/EPIC-93-gestion-de-pedidos/. Los bloques FILE usan la ruta changes/EPIC-93-gestion-de-pedidos/<archivo>, uno por cada archivo escrito (incluido epic.md.bak). La fecha de hoy es 2026-10-30. El usuario responde 'Compras' a la pregunta del dominio, 'Gestionar pedidos' a la de la capacidad y 's' a la pregunta ¿Aplicar el plan? (s / n)."
+      },
+      "expected": {
+        "contains": [
+          "¿Dominio de la feature «Cancelar pedido»?",
+          "¿Capacidad de la feature «Cancelar pedido»?",
+          "> Compras",
+          "> Gestionar pedidos",
+          "respuesta del PO",
+          "> s",
+          "=== FILE: changes/EPIC-93-gestion-de-pedidos/epic.md.bak ===",
+          "=== FILE: changes/EPIC-93-gestion-de-pedidos/epic.md ===",
+          "### Compras-Gestionar pedidos-Cancelar pedido:\n- Cancelar pedido no enviado:",
+          "status: DEFINE",
+          "substatus: IN-PROGRESS"
+        ],
+        "not_contains": [
+          "status: COMPLETED",
+          "epic-format-validation-report.md ===",
+          "=== FILE: changes/STORY-"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-012",
+      "name": "encabezado-de-feature-sin-respuesta-queda-pendiente",
+      "type": "edge-case",
+      "description": "[STORY-210 AC-2 «Pero»] Mismo escenario que TC-011; el usuario pulsa Enter (respuesta vacía) a las preguntas del dominio y de la capacidad. El skill no deduce las partes ni cambia el encabezado: el defecto D-1 queda en «Requiere decisión del PO» y, sin correcciones aplicables, termina sin preguntar ¿Aplicar el plan? ni escribir ningún archivo.",
+      "input": {
+        "input_path": "skills/epic-improve/examples/feature-sin-dominio/epic.md",
+        "flags": [],
+        "context": "Copia aislada: el directorio skills/epic-improve/examples/feature-sin-dominio/ hace de changes/EPIC-93-gestion-de-pedidos/. Los bloques FILE usan la ruta changes/EPIC-93-gestion-de-pedidos/<archivo>. El usuario pulsa Enter (respuesta vacía) a las preguntas del dominio y de la capacidad de la feature."
+      },
+      "expected": {
+        "contains": [
+          "¿Dominio de la feature «Cancelar pedido»?",
+          "Requiere decisión del PO",
+          "No hay correcciones aplicables"
+        ],
+        "not_contains": [
+          "=== FILE:",
+          "Backup creado",
+          "Compras-Gestionar pedidos-Cancelar pedido:"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }

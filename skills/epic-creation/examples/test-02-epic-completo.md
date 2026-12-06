@@ -25,7 +25,7 @@
 
 ### Fase 1 — Leer template
 - Se lee `docs/templates/epic-template.md`
-- Contrato extraído (título · clave): `Alcance · alcance`, `Historias · historias`, `Criterios de salida · criterios-salida`, `Smoke tests · smoke-tests`, `Notas · notas`
+- Contrato extraído (título · clave): `Alcance · alcance`, `Features/Historias · historias`, `Criterios de salida · criterios-salida`, `Smoke tests · smoke-tests`, `Notas · notas`
 - Secciones opcionales: ninguna (el Paso 5 no pregunta nada)
 
 ### Fase 2 — Frontmatter
@@ -42,10 +42,10 @@
 
 ### Fase 3 — Secciones (una pregunta por sección con su título y su guía)
 - **Alcance:** "Pasarela de pagos con tarjeta de crédito/débito integrada con Stripe."
-- **Historias** (F1, sin IDs):
-  - `Pago con tarjeta: procesar pagos Visa/Mastercard vía Stripe`
-  - `Historial de transacciones: ver pagos con fecha, monto y estado`
-  - `Reembolsos: solicitar la devolución de un pago dentro de 30 días`
+- **Features/Historias** (F1, sin IDs; tras cada historia se pide su feature `<Dominio>-<Capacidad>-<Feature>` o el número de una ya usada):
+  - `Pago con tarjeta: procesar pagos Visa/Mastercard vía Stripe` → feature `Pagos-Procesar pagos-Pagos con tarjeta` (nueva, 1)
+  - `Historial de transacciones: ver pagos con fecha, monto y estado` → feature `Pagos-Consultar pagos-Ver historial` (nueva, 2)
+  - `Reembolsos: solicitar la devolución de un pago dentro de 30 días` → `1` (reutiliza `Pagos-Procesar pagos-Pagos con tarjeta`)
 - **Criterios de salida:**
   - `Los webhooks de Stripe se procesan de forma idempotente`
   - `Ningún dato de tarjeta se persiste en servidores propios (PCI DSS)`
@@ -85,10 +85,12 @@ related: []
 ## Alcance
 Pasarela de pagos con tarjeta de crédito/débito integrada con Stripe.
 
-## Historias
+## Features/Historias
+### Pagos-Procesar pagos-Pagos con tarjeta:
 - Pago con tarjeta: procesar pagos Visa/Mastercard vía Stripe
-- Historial de transacciones: ver pagos con fecha, monto y estado
 - Reembolsos: solicitar la devolución de un pago dentro de 30 días
+### Pagos-Consultar pagos-Ver historial:
+- Historial de transacciones: ver pagos con fecha, monto y estado
 
 ## Criterios de salida
 - [ ] Los webhooks de Stripe se procesan de forma idempotente
@@ -120,6 +122,6 @@ Coordinar con marketing el comunicado de lanzamiento.
 ## Criterios de éxito del test
 
 - [ ] Cada pregunta usó el título y el comentario guía de la sección del template
-- [ ] Las historias quedaron en F1 y los smoke tests como `SMOKE-1`/`SMOKE-2` con bloque `gherkin`
+- [ ] Las historias quedaron en F1 bajo un único encabezado por feature, en el orden de su primera aparición, y los smoke tests como `SMOKE-1`/`SMOKE-2` con bloque `gherkin`
 - [ ] Las secciones aparecen en el orden del template, sin los marcadores `<!-- sección … -->`
 - [ ] `epic-format-validation` retorna APPROVED sin refinamiento

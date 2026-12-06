@@ -2,8 +2,8 @@
 name: epic-creation
 description: >-
   Crea epic.md interactivamente, sección por sección, siguiendo el template
-  epic-template.md en tiempo de ejecución. Usar para crear una épica
-  sin requerir un roadmap previo.
+  epic-template.md en tiempo de ejecución, con las historias agrupadas
+  por feature. Usar para crear una épica sin requerir un roadmap previo.
   Invocar también cuando el usuario mencione "epic-creation", "crear épica",
   "nueva épica", "crear epic", "épica interactiva" o "épica desde cero".
 triggers:
@@ -24,7 +24,7 @@ Conduce al usuario a través de la creación de un archivo de épica completa me
 **Qué hace este skill:**
 - Guía la creación de una épica de forma interactiva, sección por sección, extrayendo estructura del template en tiempo de ejecución
 - Soporta modo rápido (`--quick`) para omitir secciones opcionales sin preguntar individualmente
-- Escribe las historias como planificadas (formato F1, sin ID) y los smoke tests como `SMOKE-N` + bloque `gherkin`
+- Escribe las historias como planificadas (formato F1, sin ID) bajo el encabezado `### <Dominio>-<Capacidad>-<Feature>:` de su feature, y los smoke tests como `SMOKE-N` + bloque `gherkin`
 - Valida la épica generada invocando `epic-format-validation` al finalizar
 - Ofrece corrección interactiva si la validación devuelve `NEEDS-REFINEMENT`
 
@@ -90,7 +90,8 @@ La épica creada debe obtener `APPROVED` del gate antes de pasar a `PLAN`; un `N
 - El template es de solo lectura — nunca escribir en él ni usarlo como ruta de salida
 - No pedir ni asignar IDs de historia (`STORY-NNN`): las historias se escriben como planificadas (F1) y el ID lo asigna `/epic-generate-stories` (F1 → F2)
 - Las secciones se identifican por su `clave:` en el template, nunca por su título: este skill no contiene títulos de sección
-- Los formatos de línea F1/F2/F3 y el patrón `SMOKE-N` son contrato de dominio (`domain-epic-lifecycle` §9, "Estructura de `epic.md`")
+- Los formatos de línea F1/F2/F3, el encabezado de feature `### <Dominio>-<Capacidad>-<Feature>:` y el patrón `SMOKE-N` son contrato de dominio (`domain-epic-lifecycle` §9, "Estructura de `epic.md`")
+- Toda feature se valida (tres partes no vacías separadas por `-`, Paso 4) antes de registrar su historia; una feature mal formada se vuelve a pedir
 - En modo rápido (`--quick`), las secciones opcionales se omiten sin preguntar
 - Si el directorio destino ya existe, preguntar al usuario antes de sobreescribir
 - NO modifique ningún archivo existente en el código fuente (estamos en etapa de especificación, no de implementación)
@@ -210,15 +211,31 @@ Solo dos claves tienen un manejo especial de entrada/salida (contrato de dominio
 #### Clave `historias`
 
 Preguntar de forma iterativa, usando el título del template:
-> "¿Qué historias (features) incluye **<título>**? Lista cada una con formato `Nombre: descripción breve` (escribe 'listo' cuando termines)."
+> "¿Qué historias incluye **<título>**? Lista cada una con formato `Nombre: descripción breve` (escribe 'listo' cuando termines)."
 
-Acepta varias en un mismo mensaje o una por una. **No pedir ni asignar IDs**: cada respuesta se escribe como **F1 (planificada)**, sin checkbox y sin `STORY-NNN`:
+Acepta varias en un mismo mensaje o una por una. **No pedir ni asignar IDs**: los asigna `/epic-generate-stories` (F1 → F2); no se pre-asignan para evitar colisiones con otras épicas en definición simultánea.
 
-```
-- {Nombre}: {descripción}
-```
+**Feature de cada historia.** Tras recibir cada historia (si llegaron varias juntas, una a una en el orden en que se dieron), preguntar su feature:
 
-Los IDs se asignan al ejecutar `/epic-generate-stories` (F1 → F2); no se pre-asignan para evitar colisiones con otras épicas en definición simultánea.
+> "¿A qué feature pertenece «{Nombre}»? Escríbela como `<Dominio>-<Capacidad>-<Feature>` (ej. `Compras-Gestionar pedidos-Cancelar pedido`) o indica el número de una feature ya usada: {lista numerada de las features registradas, si hay alguna}."
+
+La historia queda **pendiente** (a lo sumo una a la vez) hasta recibir una feature válida:
+
+- El número de una feature ya registrada equivale a escribirla de nuevo; un número inexistente es una feature mal formada.
+- `descartar` elimina la historia pendiente sin registrarla y se sigue con la siguiente.
+- `listo` no cierra la lista mientras haya una historia pendiente: se vuelve a pedir su feature.
+
+**Validación de la feature** (mismo resultado que la regla de forma de `/epic-format-validation`, para que lo que acepta este skill nunca lo rechace el gate):
+
+1. Recortar los espacios de los extremos de la respuesta; si termina en `:`, quitar ese `:` final.
+2. Dividir por el guion ASCII `-`. Es válida si hay **exactamente tres** partes y ninguna queda vacía tras recortar sus espacios.
+3. Forma canónica: las tres partes recortadas unidas por `-` (ej. `Compras - Gestionar pedidos - Cancelar pedido` → `Compras-Gestionar pedidos-Cancelar pedido`).
+
+Si no es válida, **no registrar la historia** y repetir la pregunta con este aviso:
+
+> "La feature debe tener la forma `<Dominio>-<Capacidad>-<Feature>`: tres partes no vacías separadas por `-`, sin guiones dentro de cada parte."
+
+**Identidad y orden:** dos respuestas son la misma feature si sus formas canónicas son idénticas (sensible a mayúsculas y tildes). Las features se registran en el orden de su primera aparición, y cada historia se añade a su feature en el orden en que se dio. Una historia solo se registra con una feature válida y una feature solo se registra con su primera historia, de modo que ninguna feature queda vacía.
 
 #### Clave `smoke-tests`
 
@@ -262,6 +279,15 @@ Con todas las respuestas recopiladas, construir el archivo `epic.md` completo:
 2. Añadir el encabezado `# Épica: {título}`
 3. Para cada sección, **en el orden del template**: insertar `## {título}` **sin** el comentario `<!-- sección … -->` (pertenece al template) y el contenido respondido, sin copiar los comentarios guía ni el contenido de ejemplo del template
 4. Las secciones obligatorias van siempre (las opcionales en contenido, aunque estén vacías, como encabezado); las opcionales solo si el usuario las completó
+5. En la sección de clave `historias`, bajo `## {título}` (título leído del template), escribir un bloque por feature en el orden de su primera aparición (Paso 4): el encabezado `### {feature canónica}:` seguido de una línea **F1 (planificada)** por cada historia de esa feature, en el orden en que se dio, sin checkbox y sin `STORY-NNN`. Un único encabezado por feature y sin línea en blanco entre bloques:
+
+```
+### {Dominio}-{Capacidad}-{Feature}:
+- {Nombre}: {descripción}
+- {Nombre}: {descripción}
+### {Dominio}-{Capacidad}-{Feature}:
+- {Nombre}: {descripción}
+```
 
 #### Crear el directorio y escribir el archivo
 

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "generated": "2026-12-06",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "Tech-Lead-Reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:384-384",
+      "description": "línea <n> se compara con lines ya desplazadas por inserciones del mismo plan",
+      "hash": "710f9ffa57ec3781"
+    },
+    {
+      "id": "L2",
+      "reviewer": "Tech-Lead-Reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:355-355",
+      "description": "canonicalFeatureHeading acepta saltos de línea internos y ### inicial",
+      "hash": "ed814a4fd3083e4a"
+    },
+    {
+      "id": "L3",
+      "reviewer": "Tech-Lead-Reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:852-852",
+      "description": "PREEXISTENTE: verifyEpic nunca comprueba substatus",
+      "hash": "e9ea9c6a5cb54f41"
+    },
+    {
+      "id": "L4",
+      "reviewer": "Product-Owner-Reviewer",
+      "location": "changes/STORY-210-correccion-de-epicas-agrupadas/story.md:49-56",
+      "description": "AC-3 y diálogo de AC-1/AC-2 solo con evals LLM no ejecutados (T023)",
+      "hash": "956bdf0e4aab6ace"
+    },
+    {
+      "id": "L5",
+      "reviewer": "Product-Owner-Reviewer",
+      "location": "test/epic-improve.test.js:286-287",
+      "description": "aserción byte a byte compara líneas divididas con /\r?\n/",
+      "hash": "ca68f7cee3b87b28"
+    },
+    {
+      "id": "L6",
+      "reviewer": "Integration-Reviewer",
+      "location": "skills/epic-improve/SKILL.md:100-105",
+      "description": "--feature-heading sin comillas en la sintaxis documentada",
+      "hash": "6324e8e4235586bf"
+    },
+    {
+      "id": "L7",
+      "reviewer": "Integration-Reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:553-616",
+      "description": "pregunta al PO por un encabezado que el mismo plan elimina",
+      "hash": "b1cad6bb5710e069"
+    },
+    {
+      "id": "L8",
+      "reviewer": "Integration-Reviewer",
+      "location": "skills/epic-improve/SKILL.md:155-157",
+      "description": "NO_OP de CR-003 sin documentar en Paso 5 ni Manejo de errores",
+      "hash": "3d8e0afea8e87e44"
+    },
+    {
+      "id": "L9",
+      "reviewer": "Integration-Reviewer",
+      "location": "skills/epic-improve/SKILL.md:144-144",
+      "description": "pregunta de pide encabezado distinta en SKILL y motor; literal no viene como campo",
+      "hash": "d7d4d9e739426067"
+    },
+    {
+      "id": "L10",
+      "reviewer": "Security-Reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:896-896",
+      "description": "--feature-heading acepta saltos de línea y caracteres de control",
+      "hash": "c755153106446717"
+    }
+  ]
+}

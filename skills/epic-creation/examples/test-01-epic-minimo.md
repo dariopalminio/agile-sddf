@@ -25,7 +25,7 @@
 
 ### Fase 1 — Leer template
 - Se lee `docs/templates/epic-template.md`
-- Contrato extraído (título · clave), todas obligatorias: `Alcance · alcance`, `Historias · historias`, `Criterios de salida · criterios-salida`, `Smoke tests · smoke-tests`, `Notas · notas` (contenido opcional)
+- Contrato extraído (título · clave), todas obligatorias: `Alcance · alcance`, `Features/Historias · historias`, `Criterios de salida · criterios-salida`, `Smoke tests · smoke-tests`, `Notas · notas` (contenido opcional)
 - Secciones opcionales: ninguna
 
 ### Fase 2 — Frontmatter
@@ -42,10 +42,10 @@
 
 ### Fase 3 — Secciones obligatorias (una pregunta por sección con su título y su guía)
 - **Alcance:** "Login y registro de usuarios con email y contraseña."
-- **Historias** (clave `historias`, se escriben en F1, sin IDs):
-  - `Registro de usuario: permite crear cuenta con email y contraseña`
-  - `Login: permite iniciar sesión con credenciales válidas`
-  - `Logout: permite cerrar la sesión activa`
+- **Features/Historias** (clave `historias`, se escriben en F1, sin IDs; tras cada historia se pide su feature `<Dominio>-<Capacidad>-<Feature>`):
+  - `Registro de usuario: permite crear cuenta con email y contraseña` → feature `Cuentas-Gestionar acceso-Registrar usuario`
+  - `Login: permite iniciar sesión con credenciales válidas` → feature `Cuentas-Gestionar acceso-Iniciar sesión`
+  - `Logout: permite cerrar la sesión activa` → feature `Cuentas-Gestionar acceso-Cerrar sesión`
 - **Criterios de salida:** "Los tres flujos tienen tests automatizados en verde"
 - **Smoke tests** (clave `smoke-tests`): `Login exitoso` — Dado un usuario registrado / Cuando inicia sesión con credenciales correctas / Entonces accede al sistema
 - **Notas:** "ninguna" → queda solo el encabezado
@@ -81,9 +81,12 @@ related: []
 ## Alcance
 Login y registro de usuarios con email y contraseña.
 
-## Historias
+## Features/Historias
+### Cuentas-Gestionar acceso-Registrar usuario:
 - Registro de usuario: permite crear cuenta con email y contraseña
+### Cuentas-Gestionar acceso-Iniciar sesión:
 - Login: permite iniciar sesión con credenciales válidas
+### Cuentas-Gestionar acceso-Cerrar sesión:
 - Logout: permite cerrar la sesión activa
 
 ## Criterios de salida
@@ -105,7 +108,7 @@ Escenario: Login exitoso
 
 ## Criterios de éxito del test
 
-- [ ] El skill no pidió IDs de historia y escribió las historias en F1 (sin checkbox ni `STORY-NNN`)
+- [ ] El skill no pidió IDs de historia y escribió las historias en F1 (sin checkbox ni `STORY-NNN`) bajo el encabezado `### <Dominio>-<Capacidad>-<Feature>:` de su feature
 - [ ] El smoke test quedó como `### SMOKE-1 — …` con bloque `gherkin`
 - [ ] Los encabezados no llevan los comentarios `<!-- sección … -->` del template
 - [ ] `epic-format-validation` retorna APPROVED sin refinamiento

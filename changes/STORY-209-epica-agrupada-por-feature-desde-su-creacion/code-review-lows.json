@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated": "2026-12-06",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/domains/domain-epic-lifecycle.md:207-207",
+      "description": "Fila F1: «desde product/roadmap.md» se lee como común a epic-creation y epic-from-project-plan",
+      "hash": "e8d28fd8c9ed2b94"
+    },
+    {
+      "id": "L2",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-creation/evals/evals.json:236-236",
+      "description": "TC-009 reutiliza la feature con el número 1; no se ejercita reescribir la feature completa (AC-1)",
+      "hash": "533f1a9dae96a157"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-creation/evals/evals.json:249-250",
+      "description": "TC-009 no comprueba que cada encabezado aparezca una sola vez",
+      "hash": "c8d7a39bd576d98a"
+    }
+  ]
+}

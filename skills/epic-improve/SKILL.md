@@ -32,6 +32,7 @@ decisión del PO sin escribirse.
 - Revalida cada defecto contra el `epic.md` actual y lo corrige según el catálogo de `references/`
 - Muestra un único plan, pide confirmación y el motor crea `epic.md.bak` y escribe `epic.md` una sola vez
 - Lista como «Requiere decisión del PO» lo que no puede inferir del `epic.md`, sin escribirlo
+- En una épica agrupada por feature, elimina el encabezado de una feature sin historias (`feature-sin-historias`) y corrige un encabezado de feature mal formado (`formato-feature`) con el dominio y la capacidad que responde el PO, sin deducirlos
 
 **Qué NO hace este skill:**
 - Diagnosticar la épica (lo hace `/epic-format-validation`) ni ejecutarla al terminar
@@ -96,11 +97,15 @@ Todas las invocaciones se hacen desde `REPO_ROOT`. `--id`/`--path` buscan en `ch
 de `updated:` (en simulación, la «fecha de hoy» del escenario):
 
 ```
-node <CLI_ROOT>/skills/epic-improve/scripts/epic-improve.js <plan|apply> --repo-root <REPO_ROOT> (--id EPIC-NN | --path <ruta> | --dir <dir-de-la-epica>) [--today YYYY-MM-DD]
+node <CLI_ROOT>/skills/epic-improve/scripts/epic-improve.js <plan|apply> --repo-root <REPO_ROOT> (--id EPIC-NN | --path <ruta> | --dir <dir-de-la-epica>) [--today YYYY-MM-DD] [--feature-heading <D-n>=<D>-<C>-<F>]…
 ```
 
+`--feature-heading` lleva la respuesta del PO a un defecto `formato-feature` (Paso 4): repetible, uno por
+`D-n`, con tres partes no vacías `<Dominio>-<Capacidad>-<Feature>` sin `:` final. Una forma inválida o un
+`D-n` repetido terminan con exit `2`; un `D-n` que no es un `formato-feature` del reporte, con `UNKNOWN_ANSWER`.
+
 El motor emite un único objeto JSON en stdout (`ok`, `code`, `message`, `epic`, `verdict`,
-`corrections`, `poDecisions`, `resolved`, `outOfScope`, `epicBefore`, `epicAfter`, `epicPath`,
+`corrections`, `poDecisions` (con `pide` y `feature` opcionales), `resolved`, `outOfScope`, `epicBefore`, `epicAfter`, `epicPath`,
 `bakPath`). Exit `0` si `ok: true`, `1` si `ok: false`, `2` ante argumentos inválidos
 (error en stderr). Interpreta siempre el JSON, nunca stderr, salvo con exit `2`.
 
@@ -123,7 +128,7 @@ Muestra el plan a partir del JSON (solo las listas que tengan ítems):
 | C-01 | D-1 · M-criterios | tras ## Historias | añadir | ## Criterios de salida + - [ ] **CS-1** — … | fuente: Alcance — "…" |
 
 Requiere decisión del PO:
-- <D-n / M-n>: <pregunta>
+- <D-n / M-n>: <pregunta>          (pendiente de decisión del PO si no hubo respuesta)
 Ya resueltos:
 - <D-n>: <motivo>
 Fuera de alcance:
@@ -132,13 +137,24 @@ Fuera de alcance:
 ¿Aplicar el plan? (s / n)
 ```
 
+**Respuestas del PO (`formato-feature`).** Tras el `plan` y antes de mostrar `¿Aplicar el plan? (s / n)`,
+por cada decisión del PO con `pide`, en el orden de `poDecisions`:
+
+- `pide: ['dominio', 'capacidad']` → pregunta `¿Dominio de la feature «<feature>»?` y `¿Capacidad de la feature «<feature>»?`. Cada respuesta se recorta y debe ser no vacía y sin `-`; si contiene `-`, se vuelve a preguntar. Con ambas → `--feature-heading <D-n>=<dominio>-<capacidad>-<feature>`.
+- `pide: ['encabezado']` → pregunta `¿Encabezado completo <Dominio>-<Capacidad>-<Feature> de «<literal>»?` y la acepta solo con tres partes no vacías sin `:` final; si no, se vuelve a preguntar.
+- Enter (respuesta vacía) en cualquiera de las preguntas → ese defecto queda pendiente de decisión del PO: no se pasa flag y el encabezado no cambia. Nunca se deducen las partes.
+
+Si hubo al menos una respuesta, invoca `plan` de nuevo con todos los `--feature-heading` y muestra el plan
+resultante (la decisión respondida pasa a ser un `C-NN` con `fuente: respuesta del PO`). Las decisiones sin
+`pide` se muestran como siempre. La confirmación y el `apply` usan los mismos argumentos.
+
 - `corrections` vacío → muestra las listas, `ℹ️ No hay correcciones aplicables — no se modifica ningún archivo` y fin, sin preguntar ni escribir.
 - `n` → `ℹ️ Plan rechazado — no se modificó ningún archivo` y fin. No se crea `epic.md.bak`.
 - `s` → Paso 5.
 
 ### Paso 5 — Aplicar
 
-Tras `s`, invoca `apply` con los mismos argumentos. `apply` re-planifica y, en este orden: escribe `epic.md.bak` (sobrescribiendo uno anterior), escribe `epic.md` una sola vez con `updated:` de hoy y relee el archivo comprobando que cada corrección quedó aplicada y que `status`/`substatus` son idénticos a los del `.bak`; si la escritura o la relectura fallan, restaura `epic.md` desde `epic.md.bak` con `❌ Corrección revertida: <causa>`. En `CONSOLE`, la confirmación de la aplicación va justo tras la respuesta `> s`:
+Tras `s`, invoca `apply` con los mismos argumentos (incluidos los `--feature-heading`). `apply` re-planifica y, en este orden: escribe `epic.md.bak` (sobrescribiendo uno anterior), escribe `epic.md` una sola vez con `updated:` de hoy y relee el archivo comprobando que cada corrección quedó aplicada y que `status`/`substatus` son idénticos a los del `.bak`; si la escritura o la relectura fallan, restaura `epic.md` desde `epic.md.bak` con `❌ Corrección revertida: <causa>`. En `CONSOLE`, la confirmación de la aplicación va justo tras la respuesta `> s`:
 
 ```
 > s
@@ -167,6 +183,9 @@ No se ejecuta la validación: el flujo de la épica la encadena como un paso dis
 - **Criterios con fuente:** `## Criterios de salida` falta y `Alcance`/`Historias` nombran un resultado concreto (artefacto, comando o archivo, p. ej. `` `reportes export --csv` genera `out/reporte-mensual.csv` ``). El plan inserta `## Criterios de salida` tras `## Historias` con una línea `- [ ] **CS-1** — <resultado>` por resultado verificable, cada una citando `fuente: <sección> — "<frase>"`. Sin decisiones del PO. Tras `> s`: `✓ Backup creado: …`, un `=== FILE ===` por `epic.md.bak` (con `updated:` previo) y por `epic.md` (con la sección nueva, `status`/`substatus` intactos), y `Siguiente paso: /epic-format-validation <EPIC-NN>`.
 - **Criterios sin fuente:** `## Criterios de salida` falta pero `Alcance`/`Historias` solo dicen «Mejoras varias» (sin resultado concreto). **No** se inserta la sección ni se escribe ninguna `CS-N`: queda en «Requiere decisión del PO» con la pregunta «¿Qué resultados verificables cierran la épica?». Una línea como `- [ ] Exportar CSV — permite exportar datos` se corrige a F1 `- Exportar CSV: permite exportar datos`. Tras `> s`: `✓ Backup creado: …`, los bloques `=== FILE ===` de `epic.md.bak` y `epic.md` (con la línea F1 y **sin** `CS-1`), y `⚠️ La validación seguirá en NEEDS-REFINEMENT por <n> decisiones del PO…`. El smoke test **no** es fuente válida (§7).
 
+- **Feature sin historias:** el reporte señala `feature-sin-historias` en `### Compras-Gestionar pedidos-Cancelar pedido:`, seguido directamente de otro encabezado de feature. El plan propone `C-01 | D-1 | ## Features/Historias | eliminar | ### Compras-Gestionar pedidos-Cancelar pedido:`. Tras `> s`, el bloque `=== FILE ===` de `epic.md` muestra la sección sin esa línea y el resto igual; con `> n`, `Plan rechazado` y ningún bloque FILE.
+- **Encabezado sin dominio ni capacidad:** el reporte señala `formato-feature` en `### Cancelar pedido:`. Antes de confirmar se pregunta `¿Dominio de la feature «Cancelar pedido»?` y `¿Capacidad de la feature «Cancelar pedido»?`; con `Compras` y `Gestionar pedidos` el plan rehecho muestra `### Cancelar pedido: → ### Compras-Gestionar pedidos-Cancelar pedido:` con `fuente: respuesta del PO`, y tras `> s` el encabezado queda corregido. Con Enter, el defecto queda en «Requiere decisión del PO» y, sin correcciones, `ℹ️ No hay correcciones aplicables — no se modifica ningún archivo`.
+
 ## Manejo de errores
 
 | Condición | Mensaje (motor) | Acción |
@@ -177,6 +196,7 @@ No se ejecuta la validación: el flujo de la épica la encadena como un paso dis
 | `verdict` ausente o inválido | `ℹ️ <EPIC-NN>: el reporte no declara NEEDS-REFINEMENT (verdict: <valor \| ausente>) — vuelve a ejecutar /epic-format-validation <EPIC-NN>.` | Fin sin escribir |
 | Template central y seed ausentes | `❌ Template epic-template.md no encontrado.` | Fin sin escribir |
 | `git log` no disponible para `created` | — | `created` toma `updated:` actual o la fecha de hoy |
+| `--feature-heading` con un `D-n` que no es `formato-feature` | `❌ La respuesta para <D-n> no corresponde a ningún defecto formato-feature del reporte` (`UNKNOWN_ANSWER`) | Fin sin escribir |
 | Escritura o relectura fallida | `❌ Corrección revertida: <causa>` | Restaurar desde `epic.md.bak` y fin |
 
 ## Salida

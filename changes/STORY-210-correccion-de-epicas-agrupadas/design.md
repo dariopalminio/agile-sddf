@@ -379,3 +379,16 @@ Ninguna.
   añade la interfaz `--feature-heading` (D-3), una ampliación del contrato CLI del motor no prevista en la historia.
 - **Documento afectado**: design.md (D-3, Interfaces)
 - **Acción requerida**: ninguna en `story.md`; se documenta en el `SKILL.md` y en la cabecera del motor.
+
+### CR-003
+- **Tipo**: decisión de implementación
+- **Descripción**: hasta ahora `apply` sin correcciones pero con contenido cambiado (solo `updated:`) escribía
+  `epic.md.bak` y `epic.md`. Con AC-2 «Pero» (sin respuesta del PO, plan sin correcciones) eso habría creado un
+  `.bak` y cambiado `updated:` sin corregir nada, contra «sin respuesta el encabezado no cambia» y TC-012
+  (ningún bloque FILE). `apply` devuelve `NO_OP` sin escribir siempre que `corrections` está vacío. Además, las
+  eliminaciones de `feature-sin-historias` se marcan y se aplican al final de `planCorrections`, para que una
+  inserción de `seccion-faltante` del mismo plan no desplace la línea; y un `formato-feature` corregido en el
+  mismo plan sigue localizable por un `feature-sin-historias` de la misma línea (mapa de renombrados).
+- **Documento afectado**: design.md (D-1, D-5); `skills/epic-improve/scripts/epic-improve.js`
+- **Acción requerida**: ninguna; cubierto por `test/epic-improve.test.js` («AC-2 «Pero»: sin respuesta, apply no
+  escribe nada (NO_OP)»).

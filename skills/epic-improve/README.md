@@ -8,7 +8,7 @@
 
 ## What it does
 
-Corrige un `epic.md` que `/epic-format-validation` dejó en `NEEDS-REFINEMENT` aplicando la tabla `## Defectos` de su `epic-format-validation-report.md`, sin reanalizar: conversiones de historias a F1/F2/F3, secciones faltantes con contenido citado a `Objetivo`, `Alcance` o `Historias` del propio `epic.md`, y las mejoras `M-objetivo` / `M-criterios` (§6 del catálogo). Lo que no puede citarse a una frase concreta no se escribe: queda como **requiere decisión del PO** con su pregunta. Decide por el `verdict` del frontmatter del reporte; si es `APPROVED`, no modifica ni crea nada.
+Corrige un `epic.md` que `/epic-format-validation` dejó en `NEEDS-REFINEMENT` aplicando la tabla `## Defectos` de su `epic-format-validation-report.md`, sin reanalizar: conversiones de historias a F1/F2/F3, secciones faltantes con contenido citado a `Objetivo`, `Alcance` o `Historias` del propio `epic.md`, y las mejoras `M-objetivo` / `M-criterios` (§6 del catálogo). En una épica agrupada por feature, elimina el encabezado de una feature sin historias (§9) y corrige un encabezado de feature mal formado a `### <Dominio>-<Capacidad>-<Feature>:` (§10) con el dominio y la capacidad que responde el PO, nunca deducidos. Lo que no puede citarse a una frase concreta no se escribe: queda como **requiere decisión del PO** con su pregunta. Decide por el `verdict` del frontmatter del reporte; si es `APPROVED`, no modifica ni crea nada.
 
 **Produces:**
 

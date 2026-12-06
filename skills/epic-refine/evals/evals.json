@@ -1,6 +1,6 @@
 {
   "skill": "epic-refine",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Casos de prueba para epic-refine (STORY-165, STORY-173, STORY-174): con epic-analyze-report.md en NEEDS-REFINEMENT aplica INT-02 (historia huérfana al índice), INT-03 (una sola línea) y MAD-02 (retira el related roto) tras un plan consolidado, con <archivo>.bak previo, status/substatus intactos y epic-refine-report.md; con APPROVED no crea ni modifica ningún archivo; los hallazgos que requieren decisión del PO quedan fuera de alcance; SAL-01/SAL-02 con evidencia parcial se asignan a la única historia de cierre (AC de cierre + cita E1); las referencias a slugs obsoletos tras un /story-split (COH) se reemplazan por el único directorio con el mismo ID o quedan para el PO. En cada fixture, el directorio del ejemplo hace de changes/.",
   "cases": [
     {
@@ -535,6 +535,66 @@
         ]
       },
       "threshold": 0.95
+    },
+    {
+      "id": "TC-030",
+      "name": "huerfana-bajo-la-feature-elegida",
+      "type": "happy-path",
+      "description": "[STORY-210 AC-3 · Regla-3] La épica agrupa sus historias en dos features: \"### Compras-Gestionar pedidos-Cancelar pedido:\" (STORY-901) y \"### Compras-Gestionar pedidos-Consultar pedido:\" (STORY-902). El reporte tiene NEEDS-REFINEMENT con H-001 INT-02 (STORY-903 huérfana). Antes de la confirmación el skill pregunta '¿Bajo qué feature va STORY-903 — Reembolsar pedido cancelado?' con la lista numerada de los dos encabezados; el usuario responde '1' (la primera feature, no la última) y 's'. La línea F2 de STORY-903, con su title y la oración Como/Quiero/Para, queda tras la de STORY-901 y antes del segundo encabezado; el resto del índice no cambia y el reporte registra findings-applied: 1.",
+      "input": {
+        "input_path": "skills/epic-refine/examples/huerfana-epica-agrupada/EPIC-40-gestion-de-pedidos/epic.md",
+        "flags": [],
+        "context": "El directorio skills/epic-refine/examples/huerfana-epica-agrupada/ hace de changes/. El usuario ejecuta /epic-refine EPIC-40, responde '1' a la pregunta ¿Bajo qué feature va STORY-903 — …? y 's' a la pregunta ¿Aplicar el plan? (s / n). Los bloques FILE usan la ruta relativa a changes/ del fixture (p. ej. changes/EPIC-40-gestion-de-pedidos/epic.md) e incluyen cada <archivo>.bak creado."
+      },
+      "expected": {
+        "contains": [
+          "¿Bajo qué feature va STORY-903",
+          "> 1",
+          "> s",
+          "EPIC-40-gestion-de-pedidos/epic.md.bak ===",
+          "EPIC-40-gestion-de-pedidos/epic.md ===",
+          "EPIC-40-gestion-de-pedidos/epic-refine-report.md ===",
+          "## Features/Historias\n### Compras-Gestionar pedidos-Cancelar pedido:\n- [ ] **STORY-901** — Cancelar pedido: Como cliente, quiero cancelar un pedido aún no enviado, para no pagar algo que ya no necesito\n- [ ] **STORY-903** — Reembolsar pedido cancelado: Como cliente, quiero recibir el reembolso de un pedido cancelado, para recuperar mi dinero\n### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-902** — Consultar pedido: Como cliente, quiero ver el estado de mi pedido, para saber cuándo llegará",
+          "status: PLAN\nsubstatus: IN-PROGRESS",
+          "findings-applied: 1",
+          "INT-02",
+          "/epic-analyze EPIC-40"
+        ],
+        "not_contains": [
+          "- [ ] **STORY-902** — Consultar pedido: Como cliente, quiero ver el estado de mi pedido, para saber cuándo llegará\n- [ ] **STORY-903** — Reembolsar pedido cancelado: Como cliente, quiero recibir el reembolso de un pedido cancelado, para recuperar mi dinero",
+          "- [ ] **STORY-903** — Reembolsar pedido cancelado: Como cliente, quiero recibir el reembolso de un pedido cancelado, para recuperar mi dinero\n### Compras-Gestionar pedidos-Cancelar pedido:",
+          "STORY-903-reembolsar-pedido-cancelado/story.md ===",
+          "epic-analyze-report.md ===",
+          "Plan rechazado"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-031",
+      "name": "huerfana-sin-feature-antes-del-primer-encabezado",
+      "type": "edge-case",
+      "description": "[STORY-210 AC-3 «Pero» · Regla-3] Mismo escenario que TC-030; el usuario pulsa Enter (ninguna feature) a la pregunta ¿Bajo qué feature va STORY-903 — …? y responde 's' al plan. El skill no asigna la historia a ninguna feature: su línea F2 queda inmediatamente antes del primer encabezado de feature, fuera de los grupos, y el resto del índice no cambia.",
+      "input": {
+        "input_path": "skills/epic-refine/examples/huerfana-epica-agrupada/EPIC-40-gestion-de-pedidos/epic.md",
+        "flags": [],
+        "context": "El directorio skills/epic-refine/examples/huerfana-epica-agrupada/ hace de changes/. El usuario ejecuta /epic-refine EPIC-40, pulsa Enter (respuesta vacía) a la pregunta ¿Bajo qué feature va STORY-903 — …? y responde 's' a la pregunta ¿Aplicar el plan? (s / n). Los bloques FILE usan la ruta relativa a changes/ del fixture (p. ej. changes/EPIC-40-gestion-de-pedidos/epic.md) e incluyen cada <archivo>.bak creado."
+      },
+      "expected": {
+        "contains": [
+          "¿Bajo qué feature va STORY-903",
+          "> s",
+          "EPIC-40-gestion-de-pedidos/epic.md ===",
+          "## Features/Historias\n- [ ] **STORY-903** — Reembolsar pedido cancelado: Como cliente, quiero recibir el reembolso de un pedido cancelado, para recuperar mi dinero\n### Compras-Gestionar pedidos-Cancelar pedido:\n- [ ] **STORY-901** — Cancelar pedido: Como cliente, quiero cancelar un pedido aún no enviado, para no pagar algo que ya no necesito\n### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-902** — Consultar pedido: Como cliente, quiero ver el estado de mi pedido, para saber cuándo llegará",
+          "findings-applied: 1"
+        ],
+        "not_contains": [
+          "- [ ] **STORY-901** — Cancelar pedido: Como cliente, quiero cancelar un pedido aún no enviado, para no pagar algo que ya no necesito\n- [ ] **STORY-903** — Reembolsar pedido cancelado: Como cliente, quiero recibir el reembolso de un pedido cancelado, para recuperar mi dinero",
+          "- [ ] **STORY-902** — Consultar pedido: Como cliente, quiero ver el estado de mi pedido, para saber cuándo llegará\n- [ ] **STORY-903** — Reembolsar pedido cancelado: Como cliente, quiero recibir el reembolso de un pedido cancelado, para recuperar mi dinero",
+          "Plan rechazado"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }

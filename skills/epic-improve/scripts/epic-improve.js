@@ -8,10 +8,13 @@
  *   - Gate por el `verdict` del reporte: solo `NEEDS-REFINEMENT` se corrige; `APPROVED` termina
  *     sin más; un `verdict` ausente/otro valor termina con el comando que regenera el reporte.
  *   - Revalida cada defecto contra el `epic.md` actual (D-3): lo ya resuelto no se corrige.
- *   - Corrige los 4 tipos: `campo-faltante` (§2), `seccion-faltante` (§3, con `M-objetivo`/
- *     `M-criterios` §6), `formato-historias` (§4, F1/F2/F3) y `formato-smoke-tests` (§5, SMOKE-N).
+ *   - Corrige 6 tipos: `campo-faltante` (§2), `seccion-faltante` (§3, con `M-objetivo`/
+ *     `M-criterios` §6), `formato-historias` (§4, F1/F2/F3), `formato-smoke-tests` (§5, SMOKE-N),
+ *     `feature-sin-historias` (§9, elimina solo la línea del encabezado) y `formato-feature` (§10,
+ *     `### <Dominio>-<Capacidad>-<Feature>:`; STORY-210).
  *   - Contenido nuevo solo con fuente citada (§7); sin fuente queda como **decisión del PO** y
- *     no se escribe (tampoco el placeholder del template).
+ *     no se escribe (tampoco el placeholder del template). Un encabezado de feature incompleto
+ *     nunca se deduce: el PO responde con `--feature-heading D-n=<D>-<C>-<F>` (fuente: respuesta del PO).
  *   - `plan` es de solo lectura; `apply` re-planifica, escribe `epic.md.bak`, escribe `epic.md`
  *     una sola vez y lo relee comprobando que cada corrección quedó aplicada y que
  *     `status`/`substatus` son idénticos a los del `.bak`; si falla, restaura desde el `.bak`.
@@ -20,6 +23,10 @@
  * BOM; conserva los finales de línea del original; sin placeholders; IDs `CS-N`/`SMOKE-N` estables.
  *
  * Uso: node epic-improve.js <plan|apply> --repo-root <dir> (--id EPIC-NN | --path <ruta> | --dir <dir-de-la-epica>) [--today YYYY-MM-DD]
+ *        [--feature-heading D-n=<Dominio>-<Capacidad>-<Feature>]…   (repetible, un D-n por defecto formato-feature)
+ *
+ * Un `D-n` de `--feature-heading` que no es un `formato-feature` del reporte → `UNKNOWN_ANSWER`
+ * (`ok: false`, sin escritura). Sin correcciones aplicables, `apply` no escribe nada (`NO_OP`).
  *
  * Salida: un único objeto JSON en stdout. Exit code: 0 si `ok: true`; 1 si `ok: false`;
  * 2 ante argumentos inválidos (error en stderr).
@@ -329,19 +336,87 @@ function renameSmokeHeadings(lines, contract) {
   return { lines, changed };
 }
 
+// ── Encabezados de feature (STORY-210; regla de forma de STORY-208, §9 de domain-epic-lifecycle) ──
+
+/**
+ * Único helper de partición de la regla de forma (F-5): texto tras `### `, recortado; `colon` dice
+ * si termina en `:`; sin ese `:` final se divide por `-` y cada parte se recorta.
+ */
+function featureParts(heading) {
+  const text = String(heading).replace(/^\s*###\s+/, '').trim();
+  const colon = text.endsWith(':');
+  const body = colon ? text.slice(0, -1) : text;
+  return { parts: body.split('-').map((part) => part.trim()), colon };
+}
+
+const threeParts = (parts) => parts.length === 3 && parts.every(Boolean);
+
+/** Forma canónica `<D>-<C>-<F>` (partes recortadas) de una respuesta del PO; `null` si no es válida. */
+function canonicalFeatureHeading(value) {
+  const text = String(value ?? '').trim();
+  if (!text || text.endsWith(':')) return null;
+  const { parts } = featureParts(`### ${text}`);
+  return threeParts(parts) ? parts.join('-') : null;
+}
+
+const DELETED = '\u0000epic-improve:eliminada\u0000';
+
+/**
+ * Localiza en la sección `historias` (fuera de fences) la línea cuyo texto recortado es el literal
+ * de `Encontrado` (sin comillas invertidas). La `línea <n>` de `Ubicación` solo desambigua.
+ * `{ status: 'found' | 'none' | 'ambiguous', idx, literal, historias }`.
+ */
+function locateFeatureHeading(lines, contract, defect, renamed) {
+  const historias = mapSections(lines, contract).find((s) => s.clave === 'historias');
+  let literal = (defect.encontrado || '').trim().replace(/^`|`$/g, '').trim();
+  if (renamed.has(literal)) literal = renamed.get(literal);
+  if (!historias || !literal) return { status: 'none', literal, historias };
+  const matches = [];
+  let fence = false;
+  for (let i = historias.start + 1; i < historias.end; i += 1) {
+    if (FENCE.test(lines[i])) {
+      fence = !fence;
+      continue;
+    }
+    if (!fence && lines[i].trim() === literal) matches.push(i);
+  }
+  const n = Number((String(defect.ubicacion || '').match(/l[ií]nea\s+(\d+)/i) || [])[1]);
+  if (n && matches.includes(n - 1)) return { status: 'found', idx: n - 1, literal, historias };
+  if (matches.length === 1) return { status: 'found', idx: matches[0], literal, historias };
+  return { status: matches.length ? 'ambiguous' : 'none', literal, historias };
+}
+
+/** ¿La feature de la línea `idx` tiene una línea `- ` de nivel superior antes del siguiente `### `? */
+function featureHasStories(lines, idx, historias) {
+  let fence = false;
+  for (let i = idx + 1; i < historias.end; i += 1) {
+    if (FENCE.test(lines[i])) {
+      fence = !fence;
+      continue;
+    }
+    if (fence) continue;
+    if (/^###\s/.test(lines[i])) return false;
+    if (/^- /.test(lines[i])) return true;
+  }
+  return false;
+}
+
 // ── Plan de correcciones (núcleo puro) ────────────────────────────────────────────
 
 /**
  * Núcleo puro: aplica el catálogo a `epicText` con los `defects` del reporte. Sin E/S.
  * Devuelve `{ content, changed, corrections, poDecisions, resolved, outOfScope }`.
  */
-function planCorrections({ epicText, contract, defects = [], hasMigration = false, epicDir = '', today = localToday() }) {
+function planCorrections({ epicText, contract, defects = [], hasMigration = false, epicDir = '', today = localToday(), featureHeadings = {} }) {
   const { lines, eol, hadTrailingNewline } = toLines(epicText);
   const epicId = (epicDir.match(/^EPIC-\d{2,}/) || [null])[0] || 'EPIC-NN';
   const corrections = [];
   const poDecisions = [];
   const resolved = [];
   const outOfScope = [];
+  // Encabezados de feature ya corregidos en este plan (literal anterior → línea nueva), para que un
+  // `feature-sin-historias` de la misma línea lo siga encontrando tras un `formato-feature`.
+  const renamed = new Map();
 
   const byClave = new Map((contract || []).filter((e) => e.clave).map((e) => [e.clave, e]));
   const titleOf = (clave) => byClave.get(clave)?.heading || clave;
@@ -475,9 +550,78 @@ function planCorrections({ epicText, contract, defects = [], hasMigration = fals
         continue;
       }
       recordCorrection(defect, defect.id, `## ${smoke.title}`, 'modificar', 'SMOKE-N + gherkin', null);
+    } else if (defect.tipo === 'feature-sin-historias') {
+      // §9 — eliminar solo la línea del encabezado de una feature vacía (D-1).
+      const loc = locateFeatureHeading(lines, contract, defect, renamed);
+      if (loc.status === 'none') {
+        resolved.push({ id: defect.id, motivo: 'el encabezado ya no figura' });
+        continue;
+      }
+      if (loc.status === 'ambiguous') {
+        poDecisions.push({ origen: defect.id, pregunta: `¿Qué encabezado «${loc.literal}» se elimina?` });
+        continue;
+      }
+      if (featureHasStories(lines, loc.idx, loc.historias)) {
+        resolved.push({ id: defect.id, motivo: 'la feature ya tiene historias' });
+        continue;
+      }
+      // Marca diferida: las inserciones de otras correcciones no desplazan la eliminación.
+      lines[loc.idx] = DELETED;
+      recordCorrection(defect, defect.id, `## ${loc.historias.title}`, 'eliminar', loc.literal, null);
+    } else if (defect.tipo === 'formato-feature') {
+      // §10 — corrección determinista o decisión del PO; nunca reparte partes (D-2, D-3).
+      const loc = locateFeatureHeading(lines, contract, defect, renamed);
+      if (loc.status === 'none') {
+        resolved.push({ id: defect.id, motivo: 'el encabezado ya no figura' });
+        continue;
+      }
+      if (loc.status === 'ambiguous') {
+        poDecisions.push({ origen: defect.id, pregunta: `¿Qué encabezado «${loc.literal}» se corrige?` });
+        continue;
+      }
+      const answer = canonicalFeatureHeading(featureHeadings[defect.id]);
+      const { parts, colon } = featureParts(lines[loc.idx]);
+      let heading = null;
+      let fuente = null;
+      if (answer) {
+        heading = `### ${answer}:`;
+        fuente = 'respuesta del PO';
+      } else if (colon && threeParts(parts)) {
+        resolved.push({ id: defect.id, motivo: 'el encabezado ya tiene la forma <Dominio>-<Capacidad>-<Feature>:' });
+        continue;
+      } else if (threeParts(parts)) {
+        heading = `### ${parts.join('-')}:`;
+      } else if (parts.length === 1 && parts[0]) {
+        poDecisions.push({
+          origen: defect.id,
+          pregunta: `¿Cuál es el dominio y la capacidad de la feature «${parts[0]}»?`,
+          pide: ['dominio', 'capacidad'],
+          feature: parts[0],
+        });
+        continue;
+      } else {
+        poDecisions.push({
+          origen: defect.id,
+          pregunta: `¿Cuál es el encabezado completo <Dominio>-<Capacidad>-<Feature> de «${loc.literal}»?`,
+          pide: ['encabezado'],
+        });
+        continue;
+      }
+      if (heading === lines[loc.idx]) {
+        resolved.push({ id: defect.id, motivo: 'el encabezado ya tiene la forma <Dominio>-<Capacidad>-<Feature>:' });
+        continue;
+      }
+      lines[loc.idx] = heading;
+      renamed.set(loc.literal, heading);
+      recordCorrection(defect, defect.id, `## ${loc.historias.title}`, 'modificar', `${loc.literal} → ${heading}`, fuente);
     } else {
       poDecisions.push({ origen: defect.id, pregunta: `¿Cómo se corrige el defecto «${defect.tipo}»?` });
     }
+  }
+
+  // Eliminaciones diferidas de `feature-sin-historias` (§9).
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    if (lines[i] === DELETED) lines.splice(i, 1);
   }
 
   // `updated:` siempre avanza al aplicar (D-4, §1); en `plan` se refleja en el contenido.
@@ -584,7 +728,7 @@ function locateEpic({ repoRoot, id, epicPath, epicDir }) {
 }
 
 /** Plan de solo lectura: localiza, gate por `verdict`, revalida y planifica las correcciones (D-3). */
-function planImprove({ repoRoot, id, epicPath, epicDir, today = localToday() }) {
+function planImprove({ repoRoot, id, epicPath, epicDir, today = localToday(), featureHeadings = {} }) {
   const located = locateEpic({ repoRoot, id, epicPath, epicDir });
   if (!located.ok) return located;
   const { dir, physDir } = located;
@@ -610,6 +754,12 @@ function planImprove({ repoRoot, id, epicPath, epicDir, today = localToday() }) 
   if (!contract) return fail('NO_TEMPLATE', 'Template epic-template.md no encontrado (docs/templates/ y seed de epic-creation).', { epic: { id: epicId, dir } });
 
   const defects = parseDefects(reportText);
+  // D-3 — cada respuesta del PO debe corresponder a un defecto `formato-feature` del reporte.
+  const featureIds = new Set(defects.filter((d) => d.tipo === 'formato-feature').map((d) => d.id));
+  const unknown = Object.keys(featureHeadings || {}).find((key) => !featureIds.has(key));
+  if (unknown) {
+    return fail('UNKNOWN_ANSWER', `La respuesta para ${unknown} no corresponde a ningún defecto formato-feature del reporte`, { epic: { id: epicId, dir } });
+  }
   const migration = hasMigration(reportText);
   const plan = planCorrections({
     epicText,
@@ -618,6 +768,7 @@ function planImprove({ repoRoot, id, epicPath, epicDir, today = localToday() }) 
     hasMigration: migration,
     epicDir: path.basename(dir),
     today,
+    featureHeadings: featureHeadings || {},
   });
   const frontmatter = parseFrontmatter(toLines(epicText).lines).fields;
   return {
@@ -643,8 +794,8 @@ function planImprove({ repoRoot, id, epicPath, epicDir, today = localToday() }) 
  * y lo relee comprobando cada corrección y que `status`/`substatus` son idénticos al `.bak`;
  * ante cualquier fallo, restaura `epic.md` desde el `.bak` (D-7.5).
  */
-function applyImprove({ repoRoot, id, epicPath, epicDir, today = localToday() }) {
-  const plan = planImprove({ repoRoot, id, epicPath, epicDir, today });
+function applyImprove({ repoRoot, id, epicPath, epicDir, today = localToday(), featureHeadings = {} }) {
+  const plan = planImprove({ repoRoot, id, epicPath, epicDir, today, featureHeadings });
   if (!plan.ok) return plan;
   const { epic, epicPath: epicRel, bakPath, physDir } = plan;
   const epicFile = path.join(physDir, 'epic.md');
@@ -652,7 +803,8 @@ function applyImprove({ repoRoot, id, epicPath, epicDir, today = localToday() })
   const before = plan.epicBefore;
   const after = plan.epicAfter;
 
-  if (!plan.corrections.length && plan.changed === false) {
+  // Sin correcciones solo cambiaría `updated:`: no se escribe nada (STORY-210 AC-2 «Pero»).
+  if (!plan.corrections.length) {
     return { ...plan, code: 'NO_OP', message: `${epic.id}: no hay correcciones aplicables — no se modifica ningún archivo.`, wrote: [] };
   }
 
@@ -698,10 +850,31 @@ function verifyEpic(epicFile, bakFile, plan) {
   const beforeFm = parseFrontmatter(toLines(before).lines).fields;
   if ((afterFm.status || null) !== (beforeFm.status || null)) return { ok: false, reason: 'status cambió' };
   if ((afterFm.substatus || null) === undefined && beforeFm.substatus !== undefined) return { ok: false, reason: 'substatus cambió' };
+  const afterLines = toLines(after).lines;
+  const beforeLines = toLines(before).lines;
+  const count = (lines, literal) => lines.filter((line) => line.trim() === literal).length;
+  const removals = new Map();
+  const headings = [];
   for (const correction of plan.corrections) {
     if (correction.operacion === 'añadir' && correction.contenido.startsWith('## ')) {
       const title = correction.contenido.slice(3).split(' (')[0];
       if (!after.includes(`## ${title}`)) return { ok: false, reason: `falta la sección «${title}»` };
+    } else if (correction.operacion === 'eliminar') {
+      removals.set(correction.contenido, (removals.get(correction.contenido) || 0) + 1);
+    } else if (correction.operacion === 'modificar') {
+      const heading = (correction.contenido.match(/ → (###\s.*)$/) || [])[1];
+      if (heading) headings.push(heading);
+    }
+  }
+  // D-5 — cada encabezado de feature corregido está presente (salvo que otra corrección lo elimine).
+  for (const heading of headings) {
+    if (!removals.has(heading) && !afterLines.includes(heading)) return { ok: false, reason: `falta el encabezado «${heading}»` };
+  }
+  // D-5 — cada `eliminar` deja una aparición menos del encabezado que en el `.bak` (un encabezado
+  // corregido en el mismo plan no figura en el `.bak`: entonces no debe quedar ninguno).
+  for (const [literal, n] of removals) {
+    if (count(afterLines, literal) !== Math.max(0, count(beforeLines, literal) - n)) {
+      return { ok: false, reason: `el encabezado «${literal}» no se eliminó` };
     }
   }
   return { ok: true };
@@ -711,14 +884,27 @@ function parseArgs(argv) {
   const [command, ...rest] = argv;
   if (command !== 'plan' && command !== 'apply') throw new Error(`subcomando no reconocido: ${command ?? '(ninguno)'} (usa plan o apply)`);
   const opts = {};
+  const featureHeadings = {};
   for (let i = 0; i < rest.length; i += 2) {
     const flag = rest[i];
     const value = rest[i + 1];
-    const key = { '--repo-root': 'repoRoot', '--id': 'id', '--path': 'epicPath', '--dir': 'epicDir', '--today': 'today' }[flag];
+    const key = { '--repo-root': 'repoRoot', '--id': 'id', '--path': 'epicPath', '--dir': 'epicDir', '--today': 'today', '--feature-heading': 'featureHeading' }[flag];
     if (!key) throw new Error(`argumento no reconocido: ${flag}`);
     if (value === undefined || value.startsWith('--')) throw new Error(`${flag} requiere un valor`);
+    if (key === 'featureHeading') {
+      // D-3 — repetible: `D-n=<Dominio>-<Capacidad>-<Feature>`, una respuesta del PO por defecto.
+      const match = value.match(/^([^=]*)=([\s\S]*)$/);
+      const defectId = match ? match[1].trim() : '';
+      if (!/^D-\d+$/.test(defectId)) throw new Error(`--feature-heading mal formado: ${value} (se esperaba D-n=<Dominio>-<Capacidad>-<Feature>)`);
+      const heading = canonicalFeatureHeading(match[2]);
+      if (!heading) throw new Error(`--feature-heading mal formado: ${value} (se esperaban tres partes no vacías <Dominio>-<Capacidad>-<Feature>, sin ":" final)`);
+      if (featureHeadings[defectId] !== undefined) throw new Error(`--feature-heading repetido para ${defectId}`);
+      featureHeadings[defectId] = heading;
+      continue;
+    }
     opts[key] = value;
   }
+  opts.featureHeadings = featureHeadings;
   if (!opts.repoRoot) throw new Error('falta --repo-root <dir>');
   const selectors = ['id', 'epicPath', 'epicDir'].filter((k) => opts[k] !== undefined);
   if (selectors.length !== 1) throw new Error('indica exactamente uno de --id EPIC-NN, --path <ruta> o --dir <dir>');
@@ -733,7 +919,7 @@ function main() {
     parsed = parseArgs(process.argv.slice(2));
   } catch (error) {
     console.error(`[ERROR] ${error.message}`);
-    console.error('Uso: node epic-improve.js <plan|apply> --repo-root <dir> (--id EPIC-NN | --path <ruta> | --dir <dir-de-la-epica>)');
+    console.error('Uso: node epic-improve.js <plan|apply> --repo-root <dir> (--id EPIC-NN | --path <ruta> | --dir <dir-de-la-epica>) [--today YYYY-MM-DD] [--feature-heading D-n=<Dominio>-<Capacidad>-<Feature>]…');
     process.exit(2);
   }
   const run = parsed.command === 'plan' ? planImprove : applyImprove;
@@ -753,4 +939,5 @@ module.exports = {
   locateEpic,
   planImprove,
   applyImprove,
+  parseArgs,
 };
