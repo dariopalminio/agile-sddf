@@ -33,6 +33,8 @@ Mejorar épicas logrando que el índice de historias de cada épica muestre qué
 - [x] **STORY-211** — Fusión de historias dentro de una misma feature: Como Product Owner que genera las historias de una épica agrupada, quiero que `/epic-generate-stories` y `/epic-generate-all-stories` solo me propongan fusionar historias planificadas de una misma feature y conserven los encabezados de feature al asignar IDs, para que ninguna feature quede vacía ni una historia acabe bajo una feature que no implementa
 - [x] **STORY-212** — Modelo dominio-capacidad-feature en la documentación del dominio: Como Product Owner que lee la documentación del dominio, quiero que `docs/domains/domain-story-vs-feature.md`, `docs/domains/domain-work-item-hierarchy.md` y `README.md` describan la jerarquía dominio → capacidad → feature → historia del glosario, para no encontrar la feature definida como «Capacidad del sistema» en un documento y como un comportamiento dentro de una capacidad en el glosario
 - [x] **STORY-213** — Sección opcional «Fuera de alcance» en la épica: Como Product Owner que define una épica, quiero contar en la plantilla de épica con una sección opcional «Fuera de alcance» y que `/epic-creation` me ofrezca completarla, para dejar explícito qué no abordará la épica sin mezclarlo con las decisiones y acuerdos de las Notas
+- [x] **STORY-214** El skill story-analyze debe analizar la sección "fuera de alcance" de la épica.  
+- [x] **STORY-215** El skill epic-generate-stories debe tener en cuenta la sección "fuera de alcance" de la épica para generar "fuera de alcance" en historias correspondientes. 
 
 ## Criterios de salida
 

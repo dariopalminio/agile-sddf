@@ -16,9 +16,9 @@ updated: 2026-12-06
 |---|---|
 | Historia | STORY-215 |
 | Total de tareas | 12 |
-| Tareas completadas | 12 |
+| Tareas completadas | 0 |
 | Tareas bloqueadas | 0 |
-| Tareas omitidas (ya completadas antes) | 0 |
+| Tareas omitidas (ya completadas antes) | 12 |
 | Fecha de implementación | 2026-12-06 |
 
 **Estado:** ✅ Implementación completa
@@ -29,22 +29,46 @@ updated: 2026-12-06
 
 | ID | Descripción | Estado | Archivos generados |
 |---|---|---|---|
-| T001 | Evals TC-016…TC-018 de `/epic-generate-stories` (1.4.0 → 1.5.0) | ✓ completado | `skills/epic-generate-stories/evals/evals.json` |
-| T002 | Eval TC-010 de `/epic-generate-all-stories` (1.3.0 → 1.4.0) | ✓ completado | `skills/epic-generate-all-stories/evals/evals.json` |
-| T003 | JSON válido, sin U+FEFF ni CR, IDs únicos; `node scripts/verify-eval-inventory.js` → código 0 | ✓ completado | — |
-| T004 | Paso 1b: título de `clave: fuera-de-alcance` (`<título-exclusiones>`), ausencia sin mensaje, duplicado con aviso | ✓ completado | `skills/epic-generate-stories/SKILL.md` |
-| T005 | Paso 2: exclusiones de la épica (viñetas de nivel superior con sub-ítems), solo lectura | ✓ completado | `skills/epic-generate-stories/SKILL.md` |
-| T006 | Paso 4e: regla «Fuera de alcance heredado» (6 puntos) y bloque opcional en el fallback | ✓ completado | `skills/epic-generate-stories/SKILL.md` |
-| T007 | Paso 5: anotación ` — exclusiones heredadas de la épica: <n>` y avisos; «Qué hace» y `## Salida` | ✓ completado | `skills/epic-generate-stories/SKILL.md` |
-| T008 | `/epic-generate-all-stories` por referencia (Pasos 4a, 4b.5, fallback y 5; «Qué hace») | ✓ completado | `skills/epic-generate-all-stories/SKILL.md` |
-| T009 | Bytes sin U+FEFF ni CR en los cuatro archivos; `grep` de la clave, la regla, la referencia y las formas | ✓ completado | — |
-| T010 | `npm test` y `npm run verify:repository` | ✓ completado | — |
-| T011 | `graphify update .` | ✓ completado | — |
-| T012 | Evals LLM a criterio humano | ✓ completado (no ejecutados: a criterio humano) | — |
+| T001 | Evals TC-016…TC-018 de `/epic-generate-stories` (1.4.0 → 1.5.0) | ✓ completado (ejecución anterior) | `skills/epic-generate-stories/evals/evals.json` |
+| T002 | Eval TC-010 de `/epic-generate-all-stories` (1.3.0 → 1.4.0) | ✓ completado (ejecución anterior) | `skills/epic-generate-all-stories/evals/evals.json` |
+| T003 | JSON válido, sin U+FEFF ni CR, IDs únicos; `node scripts/verify-eval-inventory.js` → código 0 | ✓ completado (ejecución anterior) | — |
+| T004 | Paso 1b: título de `clave: fuera-de-alcance` (`<título-exclusiones>`), ausencia sin mensaje, duplicado con aviso | ✓ completado (ejecución anterior) | `skills/epic-generate-stories/SKILL.md` |
+| T005 | Paso 2: exclusiones de la épica (viñetas de nivel superior con sub-ítems), solo lectura | ✓ completado (ejecución anterior) | `skills/epic-generate-stories/SKILL.md` |
+| T006 | Paso 4e: regla «Fuera de alcance heredado» (6 puntos) y bloque opcional en el fallback | ✓ completado (ejecución anterior) | `skills/epic-generate-stories/SKILL.md` |
+| T007 | Paso 5: anotación ` — exclusiones heredadas de la épica: <n>` y avisos; «Qué hace» y `## Salida` | ✓ completado (ejecución anterior) | `skills/epic-generate-stories/SKILL.md` |
+| T008 | `/epic-generate-all-stories` por referencia (Pasos 4a, 4b.5, fallback y 5; «Qué hace») | ✓ completado (ejecución anterior) | `skills/epic-generate-all-stories/SKILL.md` |
+| T009 | Bytes sin U+FEFF ni CR en los cuatro archivos; `grep` de la clave, la regla, la referencia y las formas | ✓ completado (ejecución anterior) | — |
+| T010 | `npm test` y `npm run verify:repository` | ✓ completado (ejecución anterior) | — |
+| T011 | `graphify update .` | ✓ completado (ejecución anterior) | — |
+| T012 | Evals LLM a criterio humano | ✓ completado (ejecución anterior; evals LLM no ejecutados: a criterio humano) | — |
+
+---
+
+## Correcciones de fix-directives.md (ronda 1)
+
+Origen: /story-code-review (code-review-report.md)
+
+| # | Archivo:Línea | Severidad | Resultado |
+|---|---|---|---|
+| 1 | skills/epic-generate-stories/evals/evals.json:472 | MEDIUM | 💻 corregido: skills/epic-generate-stories/evals/evals.json — se quitó el `not_contains` `"- Imprimir etiquetas de envío"` de TC-018 (literal en `epic_content`, que el skill reescribe y `gradeOutput` califica); la anotación `STORY-091-exportar-pedidos/story.md — exclusiones heredadas de la épica: 1` de `contains` ya prueba que esa viñeta no se copió |
+
+**Archivos corregidos:** `skills/epic-generate-stories/evals/evals.json`
+**Hallazgos omitidos por archivo inexistente:** ninguno
 
 ---
 
 ## Pruebas ejecutadas
+
+### Ronda 1 de correcciones (2026-12-06)
+
+| Comando | Resultado |
+|---|---|
+| Comprobación con Node de `skills/epic-generate-stories/evals/evals.json` | JSON válido; sin U+FEFF ni CR; 18 casos con IDs `TC-NNN` únicos (TC-001…TC-018) |
+| `node scripts/verify-eval-inventory.js` | `[OK] Inventario de evals válido: 43 skills; 0 excepción(es) explícita(s).` (código 0) |
+| `npm run verify:repository` | `[OK] Verificación determinista del repositorio aprobada.` (código 0; incluye `node --test test`) |
+| `graphify update .` | Código 0 |
+
+### Ejecución inicial
 
 | Comando | Resultado |
 |---|---|
@@ -61,7 +85,7 @@ npm run test:eval -- epic-generate-stories --only TC-016,TC-017,TC-018
 npm run test:eval -- epic-generate-all-stories --only TC-010
 ```
 
-Como regresión opcional de la lista agrupada y plana: `epic-generate-stories` TC-009…TC-015 y `epic-generate-all-stories` TC-006…TC-009.
+Tras la corrección, TC-018 ya no puede fallar por el literal de `epic_content`. Como regresión opcional de la lista agrupada y plana: `epic-generate-stories` TC-009…TC-015 y `epic-generate-all-stories` TC-006…TC-009.
 
 ---
 

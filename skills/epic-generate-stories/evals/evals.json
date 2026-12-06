@@ -469,7 +469,6 @@
           "STORY-091-exportar-pedidos/story.md — exclusiones heredadas de la épica: 1"
         ],
         "not_contains": [
-          "- Imprimir etiquetas de envío",
           "cancelar-pedido/story.md — exclusiones heredadas"
         ]
       },

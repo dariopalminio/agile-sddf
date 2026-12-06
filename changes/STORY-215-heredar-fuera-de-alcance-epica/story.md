@@ -5,8 +5,8 @@ id: STORY-215
 kind: feat
 slug: STORY-215-heredar-fuera-de-alcance-epica
 title: "Historias generadas con las exclusiones de la épica que las nombran"
-status: IMPLEMENT
-substatus: TODO
+status: CODE-REVIEW
+substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-06
 updated: 2026-12-06
