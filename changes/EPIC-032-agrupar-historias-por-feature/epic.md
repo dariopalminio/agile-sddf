@@ -77,6 +77,7 @@ Escenario: Una épica plana sigue aprobando
 ## Notas
 
 - Origen: mejora-024 (plantilla de épica con features). Los términos dominio, capacidad y feature son los del glosario del dominio (`docs/domains/glossary.md`).
+- Organización conceptual: **domain → capability → feature → story**.
 - STORY-208 ya existía (creada con `/story-creation` el 2026-12-05) y se incorpora como F2; las demás historias están planificadas (F1) y las genera `/epic-generate-stories`.
 - Fuera de alcance: `/epic-from-project-plan` y el roadmap siguen escribiendo la lista plana, que sigue siendo válida; no se migran las épicas existentes, activas o archivadas.
 - Esta épica usa la lista plana porque la plantilla agrupada es su propio entregable.
