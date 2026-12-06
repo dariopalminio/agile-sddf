@@ -31,6 +31,7 @@ El skill nunca modifica los artefactos que analiza. Solo lee, correlaciona y gen
 - Verifica la cobertura de ACs en testcases.md (si existe)
 - Informa la vía de implementación disponible (`/story-implement` o `/story-implement-tasks`)
 - Detecta objetivos de la historia desalineados con la épica padre
+- Avisa (WARNING D) cuando la historia aborda un elemento de la sección de clave `fuera-de-alcance` de la épica
 - Valida el cumplimiento del DoD para la fase PLAN
 - Genera `analyze.md` con un veredicto `APPROVED` o `NEEDS-CHANGES` en `## Veredicto` y en `verdict`, más recomendaciones accionables
 - Actualiza `story.md` a `PLAN/DONE` con veredicto `APPROVED` (cierre de la planificación, ADR-0022)
@@ -74,6 +75,7 @@ La actualización de estado ocurre tanto en modo manual como en modo Agent (invo
 - `tasks.md` — plan de tareas de implementación (obligatorio con `kind: docs`; para otros tipos, requerido si testcases.md ausente)
 - DoD de la etapa `plan` (`docs/guardrails/dod-story-plan.md`, ver `## DoD aplicable`) — opcional
 - `changes/{parent}/epic.md` (o `changes/{parent}-*/epic.md`, ver Paso 5a) — épica padre para verificar alineación (opcional)
+- Template de épica: `docs/templates/epic-template.md` o, si no existe, el seed `$CLI_ROOT/skills/epic-creation/assets/epic-template.md` — para el título de la sección de clave `fuera-de-alcance` (opcional, ver Paso 5b)
 - Template del reporte: `assets/analyze-report-template.md` (opcional, hay fallback interno)
 
 ---
@@ -160,6 +162,8 @@ Resuelve `REPO_ROOT` (raíz del repositorio) y usa rutas fijas relativas a él:
 work items en `changes/` (archivo en `changes/archive/`), especificación viva en `specs/`, templates en `docs/templates/` y DoD en `docs/guardrails/`.
 El layout no es configurable (ADR-0023).
 
+Resuelve `CLI_ROOT` (instalación del paquete) por separado y solo para leer el seed del template de épica; nunca lo derives de `REPO_ROOT`.
+
 El diagnóstico de entorno se solicita explícitamente con `/skill-preflight`; este workflow no lo invoca en su hot path.
 
 
@@ -218,6 +222,9 @@ Extraer y registrar internamente:
 - **Criterios de aceptación numerados como AC-1, AC-2 … AC-N** — fuente de verdad del comportamiento esperado
 - Requisitos no funcionales
 - Objetivo de la historia (frase "Para ..." del user story)
+- Reglas de negocio `Regla-N` de la sección de reglas (si existe)
+
+El **ámbito comparado** de la historia para el Paso 5c es exactamente: la narrativa (Como/Quiero/Para), los criterios de aceptación AC-1…AC-N y las reglas `Regla-N`. Ninguna otra sección entra en esa comparación (contexto, criterios no funcionales, notas ni la sección «🚫 Fuera de alcance» de la propia historia).
 
 Construir la tabla interna de ACs:
 ```
@@ -339,12 +346,24 @@ Si epic.md existe, extraer:
 - Lista de features incluidas (buscar la feature correspondiente a la historia analizada)
 - Restricciones o criterios de la épica
 
+**Exclusiones de la épica.** Solo si `epic.md` existe, aplicar el procedimiento de lectura del template de épica (`domain-epic-lifecycle` §9) para la clave `fuera-de-alcance`:
+
+1. Template efectivo: `docs/templates/epic-template.md`; si no existe, el seed `$CLI_ROOT/skills/epic-creation/assets/epic-template.md`. Tomar el **título** de la línea `## ` (fuera de bloques de código) cuyo marcador declara `clave: fuera-de-alcance`, sin el comentario. El título nunca se escribe en este skill: un proyecto que renombre o traduzca la sección sigue funcionando.
+2. Buscar en `epic.md`, fuera de bloques de código, la línea `## <título>` (se ignora un comentario `<!-- … -->` al final de la línea). La sección abarca hasta el siguiente `## `.
+3. Registrar `$EPIC_EXCLUSIONS` = el texto de cada línea `- ` de nivel superior de esa sección, sin el `- `, y `$EPIC_EXCLUSIONS_TITLE` = el título.
+4. `$EPIC_EXCLUSIONS` queda vacío, y la comprobación de exclusiones se omite en silencio (sin hallazgo ni línea en `analyze.md`), si no hay template, el template no declara la clave, `epic.md` no tiene el encabezado o la sección no tiene líneas `- `. La sección es opcional: su ausencia no es un aviso.
+
 #### 5c. Verificar alineación
 
 Comparar:
 - ¿El objetivo de la historia ("Para ..." del user story) está alineado con los objetivos de la épica?
 - ¿La historia está listada como feature de la épica?
 - ¿Existen restricciones de la épica que la historia no respeta?
+- ¿El ámbito comparado de la historia (Paso 2) aborda algún elemento de `$EPIC_EXCLUSIONS`? Solo si `$EPIC_EXCLUSIONS` no está vacío; si lo está, el Paso 5c es el de las tres preguntas anteriores.
+
+**Abordar** un elemento significa que la narrativa, un AC o una regla pide construir, cambiar o entregar lo que el elemento excluye. Se juzga por significado, no por coincidencia de palabras: «devolver un pedido ya entregado» aborda «Devoluciones de pedidos entregados», pero «Cancelar un pedido pendiente» no. Una mención en la sección «🚫 Fuera de alcance» de la propia historia nunca cuenta: esa sección no forma parte del ámbito comparado. Marcar solo con evidencia clara; ante duda, no marcar (el hallazgo es informativo y un falso positivo en cada historia erosiona el aviso).
+
+Por cada elemento abordado registrar `{elemento, ubicación}`, con ubicación = `narrativa`, `AC-N` o `Regla-N` (varias, separadas por `, `). «Restricciones respetadas» pasa a ❌ si hay al menos un elemento abordado, con el detalle `aborda «<elemento>» (<ubicación>), excluido en la sección «<$EPIC_EXCLUSIONS_TITLE>» de la épica`, uno por elemento y separados por `; `. Si además hay una restricción genérica incumplida, ambos detalles se concatenan con `; `.
 
 Registrar internamente:
 ```
@@ -395,6 +414,13 @@ Registrar elementos sin tarea como inconsistencia **TIPO C** (advertencia, no er
 #### Correlación 4 — Alineación con la épica
 
 Si la verificación de la épica encontró desalineaciones, registrar como inconsistencia **TIPO D**.
+
+Cada elemento de `$EPIC_EXCLUSIONS` abordado por la historia (Paso 5c) genera una inconsistencia **TIPO D** independiente (WARNING), con:
+- **Descripción:** La historia aborda «<elemento>» en <ubicación>, que la épica declara en su sección «<$EPIC_EXCLUSIONS_TITLE>»
+- **Archivo afectado:** `story.md` — <ubicación>
+- **Acción requerida:** Decide con el PO: quita ese alcance de la historia o retira el elemento de la sección «<$EPIC_EXCLUSIONS_TITLE>» de `epic.md`
+
+Un hallazgo D por fuera de alcance nunca es ERROR (STORY-214): no cambia `$VERDICT`.
 
 #### Correlación 5 — Cumplimiento DoD PLAN
 
@@ -610,6 +636,7 @@ Si `$VERDICT = APPROVED`:
 | `tasks.md` ausente (testcases.md presente) | `⚠️ No se encontró tasks.md en: <ruta> — análisis de tareas omitido` | Advertir y continuar. Informar que `/story-tasking {story_id}` habilita el análisis completo |
 | DoD de la etapa plan ausente | `⚠️ DoD de la etapa plan no encontrado …` | Advertir y continuar sin validación DoD |
 | Épica padre no encontrada | `⚠️ No se encontró epic.md para: <parent>` | Advertir y continuar sin verificación de épica |
+| Template de épica ausente o sin la clave `fuera-de-alcance`, o épica sin esa sección | — | Omitir la comprobación de exclusiones y continuar |
 | Template no encontrado | — | Usar template de fallback interno. Informar al usuario |
 
 ---

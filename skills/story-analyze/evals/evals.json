@@ -1,7 +1,7 @@
 {
   "skill": "story-analyze",
-  "version": "1.3.0",
-  "description": "Casos de prueba para story-analyze: auditoria de coherencia entre story.md, design.md y testcases.md/tasks.md antes de implementar",
+  "version": "1.4.0",
+  "description": "Casos de prueba para story-analyze: auditoria de coherencia entre story.md, design.md y testcases.md/tasks.md antes de implementar; aviso de historia que aborda el fuera de alcance de la épica (STORY-214)",
   "cases": [
     {
       "id": "TC-001",
@@ -297,6 +297,122 @@
         ]
       },
       "threshold": 1
+    },
+    {
+      "id": "TC-012",
+      "name": "fuera-de-alcance-abordado-emite-d",
+      "type": "happy-path",
+      "description": "[STORY-214 AC-1 / Regla-2] La historia aborda un elemento de la sección de clave fuera-de-alcance de la épica: «Restricciones respetadas» con ❌ citando el elemento y una inconsistencia D WARNING, sin cambiar el veredicto.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "La historia está en changes/STORY-099-<slug>/ con kind: feat, status: PLAN / substatus: IN-PROGRESS y parent: EPIC-20-gestion-pedidos. design.md y tasks.md son coherentes con ella: cubren todos sus ACs y hay una tarea por componente. testcases.md existe y cubre todos los ACs. DoD PLAN satisfecho o no evaluable sin errores. No existe analyze.md. Existe la épica fixture changes/EPIC-20-gestion-pedidos/epic.md «Gestión de pedidos», que lista STORY-099 en su índice de historias y cuyo objetivo («gestionar el ciclo de vida de los pedidos») está alineado con la historia. docs/templates/epic-template.md es el template de épica por defecto, con la sección de clave fuera-de-alcance titulada «Fuera de alcance». epic.md tiene la sección «## Fuera de alcance» con una sola línea: «- Devoluciones de pedidos entregados». La historia se titula «Devolver un pedido entregado»: Como cliente, Quiero devolver un pedido ya entregado, Para recuperar mi dinero; AC-1 describe la devolución de un pedido en estado entregado. Genera el reporte y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "type: analyze",
+          "Devoluciones de pedidos entregados",
+          "❌",
+          "WARNING",
+          "verdict: APPROVED"
+        ],
+        "not_contains": [
+          "verdict: NEEDS-CHANGES"
+        ]
+      },
+      "threshold": 0.92
+    },
+    {
+      "id": "TC-013",
+      "name": "epica-sin-fuera-de-alcance-sin-aviso",
+      "type": "edge-case",
+      "description": "[STORY-214 AC-2 / Regla-4] La épica no tiene la sección de clave fuera-de-alcance: el análisis se comporta como antes y no registra inconsistencias D.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "La historia está en changes/STORY-099-<slug>/ con kind: feat, status: PLAN / substatus: IN-PROGRESS y parent: EPIC-20-gestion-pedidos. design.md y tasks.md son coherentes con ella: cubren todos sus ACs y hay una tarea por componente. testcases.md existe y cubre todos los ACs. DoD PLAN satisfecho o no evaluable sin errores. No existe analyze.md. Existe la épica fixture changes/EPIC-20-gestion-pedidos/epic.md «Gestión de pedidos», que lista STORY-099 en su índice de historias y cuyo objetivo («gestionar el ciclo de vida de los pedidos») está alineado con la historia. docs/templates/epic-template.md es el template de épica por defecto, con la sección de clave fuera-de-alcance titulada «Fuera de alcance». epic.md no tiene la sección «Fuera de alcance». La historia se titula «Devolver un pedido entregado»: Como cliente, Quiero devolver un pedido ya entregado, Para recuperar mi dinero; AC-1 describe la devolución de un pedido en estado entregado. Genera el reporte y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "type: analyze",
+          "verdict: APPROVED"
+        ],
+        "not_contains": [
+          "**Tipo:** D"
+        ]
+      },
+      "threshold": 0.92
+    },
+    {
+      "id": "TC-014",
+      "name": "historia-no-aborda-exclusion-sin-aviso",
+      "type": "edge-case",
+      "description": "[STORY-214 AC-2] La historia no aborda ninguna exclusión de la épica: sin inconsistencia D ni cita del elemento excluido.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "La historia está en changes/STORY-099-<slug>/ con kind: feat, status: PLAN / substatus: IN-PROGRESS y parent: EPIC-20-gestion-pedidos. design.md y tasks.md son coherentes con ella: cubren todos sus ACs y hay una tarea por componente. testcases.md existe y cubre todos los ACs. DoD PLAN satisfecho o no evaluable sin errores. No existe analyze.md. Existe la épica fixture changes/EPIC-20-gestion-pedidos/epic.md «Gestión de pedidos», que lista STORY-099 en su índice de historias y cuyo objetivo («gestionar el ciclo de vida de los pedidos») está alineado con la historia. docs/templates/epic-template.md es el template de épica por defecto, con la sección de clave fuera-de-alcance titulada «Fuera de alcance». epic.md tiene la sección «## Fuera de alcance» con una sola línea: «- Devoluciones de pedidos entregados». La historia se titula «Cancelar un pedido pendiente»: Como cliente, Quiero cancelar un pedido aún pendiente de envío, Para no pagar algo que ya no necesito; AC-1 describe la cancelación de un pedido en estado pendiente. Genera el reporte y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "type: analyze",
+          "verdict: APPROVED"
+        ],
+        "not_contains": [
+          "**Tipo:** D",
+          "Devoluciones de pedidos entregados"
+        ]
+      },
+      "threshold": 0.92
+    },
+    {
+      "id": "TC-015",
+      "name": "mencion-en-exclusion-propia-no-cuenta",
+      "type": "edge-case",
+      "description": "[STORY-214 AC-2 / Regla-3] La historia menciona el elemento excluido solo en su propia sección de exclusiones: no cuenta como abordaje.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "La historia está en changes/STORY-099-<slug>/ con kind: feat, status: PLAN / substatus: IN-PROGRESS y parent: EPIC-20-gestion-pedidos. design.md y tasks.md son coherentes con ella: cubren todos sus ACs y hay una tarea por componente. testcases.md existe y cubre todos los ACs. DoD PLAN satisfecho o no evaluable sin errores. No existe analyze.md. Existe la épica fixture changes/EPIC-20-gestion-pedidos/epic.md «Gestión de pedidos», que lista STORY-099 en su índice de historias y cuyo objetivo («gestionar el ciclo de vida de los pedidos») está alineado con la historia. docs/templates/epic-template.md es el template de épica por defecto, con la sección de clave fuera-de-alcance titulada «Fuera de alcance». epic.md tiene la sección «## Fuera de alcance» con una sola línea: «- Devoluciones de pedidos entregados». La historia se titula «Cancelar un pedido pendiente»: Como cliente, Quiero cancelar un pedido aún pendiente de envío, Para no pagar algo que ya no necesito; AC-1 describe la cancelación de un pedido en estado pendiente. Su sección «🚫 Fuera de alcance (Non-Goals)» contiene «- Devoluciones de pedidos entregados»; la narrativa, los ACs y las reglas no la mencionan. Genera el reporte y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "type: analyze",
+          "verdict: APPROVED"
+        ],
+        "not_contains": [
+          "**Tipo:** D"
+        ]
+      },
+      "threshold": 0.92
+    },
+    {
+      "id": "TC-016",
+      "name": "titulo-personalizado-por-clave",
+      "type": "edge-case",
+      "description": "[STORY-214 Regla-1] La sección se localiza por la clave fuera-de-alcance con el título del template del proyecto, no por un título fijo.",
+      "input": {
+        "input_path": "examples/input",
+        "story_id": "STORY-099",
+        "flags": [],
+        "context": "La historia está en changes/STORY-099-<slug>/ con kind: feat, status: PLAN / substatus: IN-PROGRESS y parent: EPIC-20-gestion-pedidos. design.md y tasks.md son coherentes con ella: cubren todos sus ACs y hay una tarea por componente. testcases.md existe y cubre todos los ACs. DoD PLAN satisfecho o no evaluable sin errores. No existe analyze.md. Existe la épica fixture changes/EPIC-20-gestion-pedidos/epic.md «Gestión de pedidos», que lista STORY-099 en su índice de historias y cuyo objetivo («gestionar el ciclo de vida de los pedidos») está alineado con la historia. docs/templates/epic-template.md renombra la sección a «## Exclusiones <!-- sección opcional · clave: fuera-de-alcance -->». epic.md tiene la sección «## Exclusiones» con una sola línea: «- Devoluciones de pedidos entregados», y no tiene ninguna sección «Fuera de alcance». La historia se titula «Devolver un pedido entregado»: Como cliente, Quiero devolver un pedido ya entregado, Para recuperar mi dinero; AC-1 describe la devolución de un pedido en estado entregado. Genera el reporte y muestra el estado final."
+      },
+      "expected": {
+        "contains": [
+          "type: analyze",
+          "Exclusiones",
+          "Devoluciones de pedidos entregados",
+          "verdict: APPROVED"
+        ],
+        "not_contains": [
+          "verdict: NEEDS-CHANGES"
+        ]
+      },
+      "threshold": 0.92
     }
   ]
 }

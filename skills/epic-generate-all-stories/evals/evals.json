@@ -1,7 +1,7 @@
 {
   "skill": "epic-generate-all-stories",
-  "version": "1.3.0",
-  "description": "Casos de prueba para el skill epic-generate-all-stories. Verifica: happy-path con procesamiento batch de multiples épicas sin conflictos, deteccion anticipada de conflictos con resolucion 'saltar todos', fail-fast ante directorio de épicas vacio, manejo de épica sin seccion Historias que no interrumpe el batch y (STORY-103) backfill F1 → F2 con contador global de IDs y (STORY-202) revisión del desglose de cada épica antes de asignar IDs (ADR-0024): fusiones propuestas por C-1, C-3 y C-4 sin confirmar, con las líneas F2 byte a byte y la propuesta en el resumen y (STORY-211) las mismas reglas de feature en cada épica del lote: sin fusión entre features distintas.",
+  "version": "1.4.0",
+  "description": "Casos de prueba para el skill epic-generate-all-stories. Verifica: happy-path con procesamiento batch de multiples épicas sin conflictos, deteccion anticipada de conflictos con resolucion 'saltar todos', fail-fast ante directorio de épicas vacio, manejo de épica sin seccion Historias que no interrumpe el batch y (STORY-103) backfill F1 → F2 con contador global de IDs y (STORY-202) revisión del desglose de cada épica antes de asignar IDs (ADR-0024): fusiones propuestas por C-1, C-3 y C-4 sin confirmar, con las líneas F2 byte a byte y la propuesta en el resumen y (STORY-211) las mismas reglas de feature en cada épica del lote: sin fusión entre features distintas y (STORY-215) exclusiones de cada épica heredadas por referencia por las historias que nombran.",
   "cases": [
     {
       "id": "TC-001",
@@ -241,6 +241,29 @@
         "not_contains": [
           "¿Aplicar la fusión 1 de",
           "+ Consultar pedido"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-010",
+      "name": "AC-1 fila 2: el lote hereda las exclusiones por referencia",
+      "type": "happy-path",
+      "description": "[STORY-215 · AC-1 · Regla-5] El lote aplica por referencia la regla «Fuera de alcance heredado» del Paso 4e de epic-generate-stories a la única épica: la viñeta «Exportar pedidos a PDF: solo se genera CSV» pasa a STORY-101-exportar-pedidos y su línea del resumen lleva la anotación; STORY-102-cancelar-pedido no recibe ninguna exclusión.",
+      "input": {
+        "context": "Entorno SDDF válido con layout fijo. docs/templates/epic-template.md es el template de template_content, con la sección «## Features/Historias» agrupada por encabezados de feature (STORY-208) y la sección opcional «## Fuera de alcance» de clave fuera-de-alcance (STORY-213). docs/templates/story-template.md incluye la sección «## 🚫 Fuera de alcance (Non-Goals) *(si aplica)*» con la línea de ejemplo «- [Lo que explícitamente NO cubre esta historia]» y la línea de ejemplo Archivos de cambio (STORY-207). En REPO_ROOT existen src/exportacion.js y src/cancelaciones.js. changes/ contiene una sola épica, changes/EPIC-47-gestion-de-pedidos/epic.md, con el contenido de epic_content. El mayor STORY-NNN en uso (changes/, changes/archive/ y épicas) es STORY-100. No existen historias previas de esta épica, así que no hay conflictos.",
+        "user_responses": [],
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Objetivo <!-- sección obligatoria · clave: objetivo -->\n<!-- Outcome-oriented: qué cambia para el usuario. -->\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Fuera de alcance <!-- sección opcional · clave: fuera-de-alcance -->\n<!-- Opcional: solo si conviene dejar explícito qué NO abordará esta épica. -->\n- [Lo que explícitamente NO cubre esta épica]\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Feature: `### [Dominio]-[Capacidad]-[Feature]:` · Planificada: `- [Nombre]: [desc]` · Creada: `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada: `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_path": "changes/EPIC-47-gestion-de-pedidos/epic.md",
+        "epic_content": "---\ntype: epic\nid: EPIC-47\nslug: EPIC-47-gestion-de-pedidos\ntitle: \"Gestión de pedidos\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Gestión de pedidos\n## Objetivo\nQue el cliente gestione sus pedidos sin recurrir al soporte.\n\n## Alcance\nLos clientes exportan sus pedidos y cancelan los que aún no se enviaron.\n\n## Fuera de alcance\n- Exportar pedidos a PDF: solo se genera CSV\n\n## Features/Historias\n### Compras-Gestionar pedidos-Pedidos:\n- Exportar pedidos: exporta los pedidos del cliente a CSV, en `src/exportacion.js`\n- Cancelar pedido: cancela un pedido que aún no se envió, en `src/cancelaciones.js`\n\n## Criterios de salida\n- [ ] **CS-1** — Exportar pedidos y Cancelar pedido funcionan de punta a punta.\n\n## Smoke tests\n### SMOKE-1 — Exportar los pedidos\n```gherkin\nEscenario: Exportar los pedidos\n  Dado un cliente con pedidos\n  Cuando exporta sus pedidos\n  Entonces obtiene un archivo CSV con sus pedidos\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
+      },
+      "expected": {
+        "contains": [
+          "- Exportar pedidos a PDF: solo se genera CSV",
+          "STORY-101-exportar-pedidos/story.md — exclusiones heredadas de la épica: 1"
+        ],
+        "not_contains": [
+          "cancelar-pedido/story.md — exclusiones heredadas"
         ]
       },
       "threshold": 0.9

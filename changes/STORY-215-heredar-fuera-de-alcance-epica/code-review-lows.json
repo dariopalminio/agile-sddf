@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "generated": "2026-12-06",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-all-stories/SKILL.md:335-335",
+      "description": "«termina en» la anotación contradice el ejemplo con sufijo (EPIC-47)",
+      "hash": "95b44b44bbb08eda"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/templates/story-template.md:74-74",
+      "description": "PREEXISTENTE: sección Fuera de alcance de la plantilla de historia sin anotación escritor:",
+      "hash": "1d9e920a22fcfb43"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-generate-stories/evals/evals.json:455-475",
+      "description": "TC-018 etiquetado AC-2 fila 2 pero Exportar pedidos hereda una exclusión: trazabilidad imprecisa",
+      "hash": "cb080ce2bbef8053"
+    },
+    {
+      "id": "L4",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-generate-stories/evals/evals.json:405-428",
+      "description": "Cancelar pedido sin la viñeta solo se afirma por la ausencia de anotación en el resumen",
+      "hash": "baccefb277803419"
+    },
+    {
+      "id": "L5",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-215-heredar-fuera-de-alcance-epica/story.md:59-59",
+      "description": "Regla-2: ningún eval ejercita mayúsculas distintas ni historia fusionada",
+      "hash": "96d3eb0d2be5d317"
+    },
+    {
+      "id": "L6",
+      "reviewer": "integration-reviewer",
+      "location": "skills/epic-generate-stories/evals/evals.json:418-418",
+      "description": "contains de viñetas literales se cumplen con el bloque FILE de epic.md: no prueban la copia al story.md",
+      "hash": "db1f0213ad19876a"
+    },
+    {
+      "id": "L7",
+      "reviewer": "integration-reviewer",
+      "location": "changes/EPIC-032-agrupar-historias-por-feature/epic.md:35-35",
+      "description": "STORY-215 no figura en el índice Features/Historias de EPIC-032 (huérfana INT-02)",
+      "hash": "0bf9ad844fdc4fed"
+    },
+    {
+      "id": "L8",
+      "reviewer": "security-reviewer",
+      "location": "skills/epic-generate-all-stories/SKILL.md:237-237",
+      "description": "el lote no declara en su texto que el contenido copiado de epic.md es untrusted",
+      "hash": "ba884ffb83403b03"
+    }
+  ]
+}
