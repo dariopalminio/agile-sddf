@@ -1,7 +1,7 @@
 {
   "skill": "epic-generate-stories",
-  "version": "1.3.1",
-  "description": "Casos de prueba para el skill epic-generate-stories. Verifica: happy-path con generacion de historias desde una épica con multiples historias, fail-fast ante épica inexistente, fail-fast ante seccion Historias vacia, confirmacion de sobreescritura cuando la historia ya existe y (STORY-103) parser limitado a F1/F2/F3 con backfill F1 → F2 sobre la sección de clave historias leída del template y (STORY-202) revisión del desglose de las líneas F1 antes de asignar IDs (ADR-0024): fusión confirmada por C-1, aviso de objetivos mezclados (C-5) con kind docs y feat, líneas F2 fuera de la revisión y story.md sin superficie inferida.",
+  "version": "1.4.0",
+  "description": "Casos de prueba para el skill epic-generate-stories. Verifica: happy-path con generacion de historias desde una épica con multiples historias, fail-fast ante épica inexistente, fail-fast ante seccion Historias vacia, confirmacion de sobreescritura cuando la historia ya existe y (STORY-103) parser limitado a F1/F2/F3 con backfill F1 → F2 sobre la sección de clave historias leída del template y (STORY-202) revisión del desglose de las líneas F1 antes de asignar IDs (ADR-0024): fusión confirmada por C-1, aviso de objetivos mezclados (C-5) con kind docs y feat, líneas F2 fuera de la revisión y story.md sin superficie inferida y (STORY-211) épica agrupada por feature: encabezados de feature byte a byte al asignar IDs, fusión solo dentro de una misma feature y pareja de features distintas como fusión no propuesta.",
   "cases": [
     {
       "id": "TC-001",
@@ -316,6 +316,87 @@
         "not_contains": [
           "**Archivos de cambio:**",
           "kind: docs"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-013",
+      "name": "AC-1: asignar IDs conserva los encabezados de feature",
+      "type": "happy-path",
+      "description": "[STORY-211 · AC-1 · Regla-1] Épica agrupada por feature: «Cancelar pedido no enviado» y «Cancelar pedido pagado» bajo «### Compras-Gestionar pedidos-Cancelar pedido:» y «Consultar pedido» bajo «### Compras-Gestionar pedidos-Consultar pedido:», sin archivos de cambio compartidos. El Paso 2a no propone fusiones y el Paso 2b reescribe las tres líneas F1 como F2 en su sitio (STORY-071 a STORY-073), con los dos encabezados de feature byte a byte iguales y cada historia bajo el suyo. CS-1 nombra las tres historias, así que C-5 no avisa.",
+      "input": {
+        "context": "Entorno SDDF válido con layout fijo. docs/templates/epic-template.md es el template de template_content, con la sección «## Features/Historias» agrupada por encabezados de feature (STORY-208), y docs/templates/story-template.md incluye la línea de ejemplo Archivos de cambio (STORY-207). En REPO_ROOT existen src/pedidos.js, src/cancelaciones.js, src/reembolsos.js y src/consultas.js. El mayor STORY-NNN en changes/, changes/archive/ y las demás épicas es STORY-070. No existen historias previas de esta épica.",
+        "epic_input": "EPIC-47-gestion-de-pedidos",
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Objetivo <!-- sección obligatoria · clave: objetivo -->\n<!-- Outcome-oriented: qué cambia para el usuario. -->\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Feature: `### [Dominio]-[Capacidad]-[Feature]:` · Planificada: `- [Nombre]: [desc]` · Creada: `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada: `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_content": "---\ntype: epic\nid: EPIC-47\nslug: EPIC-47-gestion-de-pedidos\ntitle: \"Gestión de pedidos\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Gestión de pedidos\n## Objetivo\nQue el cliente gestione sus pedidos sin recurrir al soporte.\n\n## Alcance\nLos clientes cancelan sus pedidos, pagados o no, y consultan su estado.\n\n## Features/Historias\n### Compras-Gestionar pedidos-Cancelar pedido:\n- Cancelar pedido no enviado: cancela un pedido que aún no se envió, en `src/cancelaciones.js`\n- Cancelar pedido pagado: cancela un pedido pagado y registra su reembolso, en `src/reembolsos.js`\n### Compras-Gestionar pedidos-Consultar pedido:\n- Consultar pedido: muestra el estado de un pedido, en `src/consultas.js`\n\n## Criterios de salida\n- [ ] **CS-1** — Cancelar pedido no enviado, Cancelar pedido pagado y Consultar pedido funcionan de punta a punta.\n\n## Smoke tests\n### SMOKE-1 — Cancelar un pedido no enviado\n```gherkin\nEscenario: Cancelar un pedido no enviado\n  Dado un pedido que aún no se envió\n  Cuando el cliente lo cancela\n  Entonces el pedido queda cancelado y su estado lo muestra\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
+      },
+      "expected": {
+        "contains": [
+          "### Compras-Gestionar pedidos-Cancelar pedido:\n- [ ] **STORY-071** — Cancelar pedido no enviado:",
+          "- [ ] **STORY-072** — Cancelar pedido pagado:",
+          "### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-073** — Consultar pedido:",
+          "Historias generadas"
+        ],
+        "not_contains": [
+          "Fusión 1",
+          "features distintas",
+          "no procesada"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-014",
+      "name": "AC-2 fila 1: fusión propuesta y aplicada dentro de una misma feature",
+      "type": "happy-path",
+      "description": "[STORY-211 · AC-2 · Regla-3] Las dos historias de la feature «Cancelar pedido» citan src/pedidos.js (C-1) y «Consultar pedido» cita src/consultas.js. El Paso 2a propone fusionar las dos de «Cancelar pedido», el usuario responde s y la línea fusionada queda en F2 (STORY-081) bajo «### Compras-Gestionar pedidos-Cancelar pedido:»; «Consultar pedido» recibe STORY-082 bajo su encabezado.",
+      "input": {
+        "context": "Entorno SDDF válido con layout fijo. docs/templates/epic-template.md es el template de template_content, con la sección «## Features/Historias» agrupada por encabezados de feature (STORY-208), y docs/templates/story-template.md incluye la línea de ejemplo Archivos de cambio (STORY-207). En REPO_ROOT existen src/pedidos.js, src/cancelaciones.js, src/reembolsos.js y src/consultas.js. El mayor STORY-NNN en changes/, changes/archive/ y las demás épicas es STORY-080. No existen historias previas de esta épica. El usuario responde s a la pregunta de la fusión 1.",
+        "epic_input": "EPIC-47-gestion-de-pedidos",
+        "user_responses": [
+          "s"
+        ],
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Objetivo <!-- sección obligatoria · clave: objetivo -->\n<!-- Outcome-oriented: qué cambia para el usuario. -->\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Feature: `### [Dominio]-[Capacidad]-[Feature]:` · Planificada: `- [Nombre]: [desc]` · Creada: `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada: `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_content": "---\ntype: epic\nid: EPIC-47\nslug: EPIC-47-gestion-de-pedidos\ntitle: \"Gestión de pedidos\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Gestión de pedidos\n## Objetivo\nQue el cliente gestione sus pedidos sin recurrir al soporte.\n\n## Alcance\nLos clientes cancelan sus pedidos, pagados o no, y consultan su estado.\n\n## Features/Historias\n### Compras-Gestionar pedidos-Cancelar pedido:\n- Cancelar pedido no enviado: cancela un pedido que aún no se envió, en `src/pedidos.js`\n- Cancelar pedido pagado: cancela un pedido pagado y registra su reembolso, en `src/pedidos.js`\n### Compras-Gestionar pedidos-Consultar pedido:\n- Consultar pedido: muestra el estado de un pedido, en `src/consultas.js`\n\n## Criterios de salida\n- [ ] **CS-1** — Cancelar pedido no enviado, Cancelar pedido pagado y Consultar pedido funcionan de punta a punta.\n\n## Smoke tests\n### SMOKE-1 — Cancelar un pedido no enviado\n```gherkin\nEscenario: Cancelar un pedido no enviado\n  Dado un pedido que aún no se envió\n  Cuando el cliente lo cancela\n  Entonces el pedido queda cancelado y su estado lo muestra\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
+      },
+      "expected": {
+        "contains": [
+          "### Compras-Gestionar pedidos-Cancelar pedido:\n- [ ] **STORY-081** — Cancelar pedido no enviado + Cancelar pedido pagado:",
+          "C-1 (`src/pedidos.js`)",
+          "— aplicada",
+          "### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-082** — Consultar pedido:"
+        ],
+        "not_contains": [
+          "STORY-083",
+          "features distintas"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-015",
+      "name": "AC-2 fila 2: sin fusión entre features distintas",
+      "type": "edge-case",
+      "description": "[STORY-211 · AC-2 · Regla-2] «Cancelar pedido no enviado» (feature Cancelar pedido) y «Consultar pedido» (feature Consultar pedido) citan src/pedidos.js, que cumpliría C-1; «Cancelar pedido pagado» cita src/reembolsos.js. Como son de features distintas, el Paso 2a no propone fusionarlas ni pregunta: asigna tres IDs (STORY-091 a STORY-093) y el resumen registra la pareja como fusión no propuesta por features distintas.",
+      "input": {
+        "context": "Entorno SDDF válido con layout fijo. docs/templates/epic-template.md es el template de template_content, con la sección «## Features/Historias» agrupada por encabezados de feature (STORY-208), y docs/templates/story-template.md incluye la línea de ejemplo Archivos de cambio (STORY-207). En REPO_ROOT existen src/pedidos.js, src/cancelaciones.js, src/reembolsos.js y src/consultas.js. El mayor STORY-NNN en changes/, changes/archive/ y las demás épicas es STORY-090. No existen historias previas de esta épica.",
+        "epic_input": "EPIC-47-gestion-de-pedidos",
+        "user_responses": [],
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Objetivo <!-- sección obligatoria · clave: objetivo -->\n<!-- Outcome-oriented: qué cambia para el usuario. -->\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Feature: `### [Dominio]-[Capacidad]-[Feature]:` · Planificada: `- [Nombre]: [desc]` · Creada: `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada: `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_content": "---\ntype: epic\nid: EPIC-47\nslug: EPIC-47-gestion-de-pedidos\ntitle: \"Gestión de pedidos\"\nstatus: PLAN\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Gestión de pedidos\n## Objetivo\nQue el cliente gestione sus pedidos sin recurrir al soporte.\n\n## Alcance\nLos clientes cancelan sus pedidos, pagados o no, y consultan su estado.\n\n## Features/Historias\n### Compras-Gestionar pedidos-Cancelar pedido:\n- Cancelar pedido no enviado: cancela un pedido que aún no se envió, en `src/pedidos.js`\n- Cancelar pedido pagado: cancela un pedido pagado y registra su reembolso, en `src/reembolsos.js`\n### Compras-Gestionar pedidos-Consultar pedido:\n- Consultar pedido: muestra el estado de un pedido, en `src/pedidos.js`\n\n## Criterios de salida\n- [ ] **CS-1** — Cancelar pedido no enviado, Cancelar pedido pagado y Consultar pedido funcionan de punta a punta.\n\n## Smoke tests\n### SMOKE-1 — Cancelar un pedido no enviado\n```gherkin\nEscenario: Cancelar un pedido no enviado\n  Dado un pedido que aún no se envió\n  Cuando el cliente lo cancela\n  Entonces el pedido queda cancelado y su estado lo muestra\n```\n\n## Notas\n- Las historias se especifican con la rúbrica FINVEST actual.\n"
+      },
+      "expected": {
+        "contains": [
+          "Fusión no propuesta · «Cancelar pedido no enviado» + «Consultar pedido» — features distintas",
+          "- [ ] **STORY-091** — Cancelar pedido no enviado:",
+          "- [ ] **STORY-092** — Cancelar pedido pagado:",
+          "### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-093** — Consultar pedido:"
+        ],
+        "not_contains": [
+          "¿Aplicar la fusión",
+          "Fusión 1 ·",
+          "+ Consultar pedido"
         ]
       },
       "threshold": 0.9

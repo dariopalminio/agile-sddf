@@ -25,8 +25,8 @@ Lee `epic.md` de un directorio de la épica en `changes/` y genera automáticame
 **Qué hace este skill:**
 - Resuelve la épica a procesar por nombre de directorio (parcial o completo) o por ruta explícita
 - Localiza la sección de historias por su `clave: historias` en el template de épica (no por título) y extrae sus líneas F1/F2/F3
-- Revisa el desglose de las líneas F1 antes de asignar IDs (ADR-0024): propone fusionar las que cambian los mismos archivos (C-1), las micro-historias (C-3) y la documentación que se valida en conjunto (C-4), y avisa si la épica mezcla objetivos (C-5)
-- Asigna `STORY-NNN` a cada historia planificada (F1 → F2) reescribiendo solo esa sección de la épica, con las fusiones que el usuario confirma
+- Revisa el desglose de las líneas F1 antes de asignar IDs (ADR-0024): propone fusionar, dentro de una misma feature, las que cambian los mismos archivos (C-1), las micro-historias (C-3) y la documentación que se valida en conjunto (C-4), y avisa si la épica mezcla objetivos (C-5)
+- Asigna `STORY-NNN` a cada historia planificada (F1 → F2) reescribiendo solo esas líneas de la sección de la épica, sin tocar sus encabezados de feature, con las fusiones que el usuario confirma
 - Genera un `story.md` por feature, respetando el template canónico en tiempo de ejecución, con la línea `Archivos de cambio` de su superficie inferida y `kind: docs` si toda cae dentro del límite de `docs`
 - Pregunta al usuario antes de sobreescribir historias existentes
 
@@ -35,6 +35,9 @@ Lee `epic.md` de un directorio de la épica en `changes/` y genera automáticame
 - Modificar el archivo de épica fuera de la sección de historias (salvo `updated:` del frontmatter)
 - Realizar evaluación INVEST ni splitting automático
 - Fusionar ni cambiar el `kind` de historias ya creadas (F2 o F3): tras asignar IDs, la reagrupación es manual
+- Mover una historia a otra feature ni validar la forma de los encabezados de feature → usar `/epic-format-validation`
+
+**Terminología:** un **encabezado de feature** es la línea `### <Dominio>-<Capacidad>-<Feature>:` que agrupa historias dentro de la sección de clave `historias` (`domain-epic-lifecycle` §9). En los Pasos 4 y 5, «feature» sigue designando la línea de historia que se genera.
 
 ## Entrada
 
@@ -62,7 +65,7 @@ Lee `epic.md` de un directorio de la épica en `changes/` y genera automáticame
 ## Restricciones / Reglas
 
 - El skill **no valida** calidad FINVEST — en flujo batch la validación INVEST se delega al paso posterior `/story-evaluation` para no bloquear la generación masiva de historias; ejecutar `/story-evaluation` sobre cada historia generada como siguiente paso obligatorio
-- El skill **solo modifica** el archivo de épica para asignar IDs y, con confirmación, fusionar líneas F1 (Paso 2a): reescribe cada línea **F1** `- <Nombre>: <desc>` de la sección de clave `historias` como **F2** `- [ ] **STORY-NNN** — <Nombre>: <desc>` antes de generar los directorios de historia, y actualiza `updated:` del frontmatter. El resto del archivo (otras secciones, líneas F2/F3, sub-ítems indentados) queda byte a byte igual.
+- El skill **solo modifica** el archivo de épica para asignar IDs y, con confirmación, fusionar líneas F1 (Paso 2a): reescribe cada línea **F1** `- <Nombre>: <desc>` de la sección de clave `historias` como **F2** `- [ ] **STORY-NNN** — <Nombre>: <desc>` antes de generar los directorios de historia, y actualiza `updated:` del frontmatter. El resto del archivo (otras secciones, encabezados de feature, líneas F2/F3, sub-ítems indentados) queda byte a byte igual.
 - Formatos de línea aceptados (contrato de dominio `domain-epic-lifecycle` §9): F1 planificada, F2 creada, F3 completada. Los formatos heredados de versiones anteriores del template no se interpretan: la épica se migra con `/memory-system migrate --from=epic-template-v1`.
 - El skill procesa **todas** las historias de la sección (F1, F2 y F3)
 - Este skill no contiene títulos de sección de la épica: los lee del template por clave
@@ -133,7 +136,13 @@ Para cada línea del template que empiece con `## `, leer la `clave: <clave>` de
 
 ### Paso 2 — Leer la épica y extraer las historias
 
-Leer el archivo de épica resuelto en el Paso 1 y localizar la sección `## <título>` (hasta el siguiente encabezado `## `). Solo analizar las **líneas de nivel superior** de esa sección que empiezan por `- ` (los sub-ítems indentados no son historias y se conservan intactos).
+Leer el archivo de épica resuelto en el Paso 1 y localizar la sección `## <título>` (hasta el siguiente encabezado `## ` fuera de bloques de código). Solo analizar las **líneas de nivel superior** de esa sección que empiezan por `- ` (los sub-ítems indentados no son historias y se conservan intactos).
+
+**Encabezados de feature.** Dentro de la sección, toda línea que empieza por `### ` fuera de bloques de código es un **encabezado de feature**: no es una historia, no es una línea no reconocida y no cierra la sección. Su forma no se valida aquí (lo hace `/epic-format-validation`): un encabezado mal formado sigue delimitando su grupo.
+
+- La **feature** de una línea de historia es el último encabezado de feature anterior a ella dentro de la sección, identificado por su **número de línea** (no por su texto: dos encabezados iguales son dos features). Las líneas anteriores al primer encabezado forman el grupo **sin feature**.
+- Dos líneas son **de la misma feature** si pertenecen al mismo grupo; en cualquier otro caso (dos encabezados distintos, o una con feature y otra sin ella) son **de features distintas**.
+- Una sección **sin** encabezados de feature es **plana**: todas sus líneas están en el grupo sin feature, ninguna pareja es de features distintas y los Pasos 2a y 2b se aplican sin cambios.
 
 Cada línea debe casar con uno de los tres formatos del dominio:
 
@@ -143,7 +152,7 @@ Cada línea debe casar con uno de los tres formatos del dominio:
 | F2 | creada | `- [ ] **STORY-NNN** — <Nombre>: <descripción>` | ID `STORY-NNN` |
 | F3 | completada | `- [x] **STORY-NNN** — <Nombre>: <descripción>` | ID `STORY-NNN` |
 
-Para cada historia, capturar **ID**, **Nombre**, **Descripción** y **Estado** (planificada / creada / completada); se procesan todas. Una línea que no casa con ningún formato se lista en el resumen como "no procesada (formato no reconocido)" y no se modifica.
+Para cada historia, capturar **ID**, **Nombre**, **Descripción**, **Estado** (planificada / creada / completada) y **Feature** (número de línea de su encabezado de feature, o «sin feature»); se procesan todas. Una línea que no casa con ningún formato se lista en el resumen como "no procesada (formato no reconocido)" y no se modifica.
 
 **Si la sección no contiene ninguna historia reconocible**: terminar sin generar ningún archivo (ver Manejo de errores).
 
@@ -171,16 +180,19 @@ Una línea sin archivos tiene **superficie vacía**.
 | Criterio | Condición sobre dos líneas F1 | Etiqueta |
 |---|---|---|
 | C-1 — superficie de cambio | Comparten un archivo de cambio que no es índice y ninguna de las dos es `mecánica` | `C-1 (<archivos compartidos entre backticks, separados por ", ">)` |
-| C-3 — micro-historia | Una es `mecánica` y comparte un archivo que no es índice con la otra; se une solo con la primera hermana que cumple esa condición, en orden de aparición | `C-3` |
+| C-3 — micro-historia | Una es `mecánica` y comparte un archivo que no es índice con la otra; se une solo con la primera hermana **de su misma feature** que cumple esa condición, en orden de aparición | `C-3` |
 | C-4 — documentación que se valida en conjunto | Un criterio de salida (sección de clave `criterios-salida`) cita entre backticks un comando que nombra, por su ruta o por su directorio padre, un archivo `*.md` de la superficie de cada línea | `C-4 (CS-<n>)` |
 
-- C-3 solo se evalúa por su rama mecánica: una línea F1 todavía no tiene criterios de aceptación. Una línea `mecánica` sin hermana con la que comparta archivos se lista en el resumen para revisarla a mano.
+- C-3 solo se evalúa por su rama mecánica: una línea F1 todavía no tiene criterios de aceptación. Una línea `mecánica` sin hermana con la que comparta archivos, en ninguna feature, se lista en el resumen para revisarla a mano.
 - C-4 no cuenta un comando sin rutas, como los gates completos (`npm test`, `npm run verify:repository`). El directorio padre es el que contiene el archivo de forma directa: `docs/guides` lo es de `docs/guides/x.md`; `docs`, no.
+- **Features distintas:** se evalúan antes de unir parejas. Una pareja que cumple C-1 o C-4 y es de features distintas (Paso 2) no se une y se registra como `no propuesta (features distintas)`. Una línea `mecánica` sin hermana de su misma feature, pero con una de otra feature, registra así **una** pareja con la primera de ellas, en orden de aparición, y no se lista como «C-3 sin hermana». Cada pareja no propuesta se registra una sola vez aunque cumpla varios criterios, con `<Nombre 1>` = la línea que aparece antes. En una sección plana no hay parejas de features distintas.
 - **Umbral de tamaño:** no se propone una fusión cuya superficie unida tenga más de 5 `SKILL.md` o más de 20 archivos que no son índice; el resumen la registra como no propuesta.
 
 **C-5 — objetivos mezclados** (aviso: nunca fusiona ni bloquea). Se evalúa si hay al menos dos líneas F1 con superficie. Dos líneas están conectadas si comparten un archivo que no es índice, o si un mismo criterio de salida o smoke test (`SMOKE-N`) nombra a las dos. Un texto nombra una línea si contiene su `<Nombre>`, una ruta de su superficie, el directorio padre de un archivo de su superficie o el comando de un skill de su superficie. Si las líneas forman dos o más grupos conectados, el resumen avisa con los grupos. Las líneas de superficie vacía no cuentan para C-5.
 
-**Propuestas de fusión.** Cada pareja une sus dos líneas, y las líneas unidas, directa o indirectamente, forman una propuesta, numerada en el orden de aparición de su primera línea. La **línea fusionada** ocupa el lugar de la primera y tiene la forma F1 `- <Nombre 1> + <Nombre 2>[ + …]: <descripción 1>; <descripción 2>[; …]`, con los nombres y las descripciones copiados tal cual, en orden de aparición. Su superficie es la unión de las superficies, en ese orden.
+**C-5 no mira las features:** se evalúa sobre todas las líneas F1 con superficie, agrupadas o no.
+
+**Propuestas de fusión.** Cada pareja que queda tras descartar las de features distintas une sus dos líneas, y las líneas unidas, directa o indirectamente, forman una propuesta, numerada en el orden de aparición de su primera línea. Como toda pareja unida es de la misma feature, cada propuesta queda dentro de un único grupo. La **línea fusionada** ocupa el lugar de la primera, bajo su encabezado de feature, y tiene la forma F1 `- <Nombre 1> + <Nombre 2>[ + …]: <descripción 1>; <descripción 2>[; …]`, con los nombres y las descripciones copiados tal cual, en orden de aparición. Su superficie es la unión de las superficies, en ese orden.
 
 - **Modo manual:** mostrar el encabezado `🔀 Revisión del desglose (ADR-0024)` y, por cada propuesta:
 
@@ -206,14 +218,15 @@ Si **alguna** historia es F1:
    - **Fuente B — Épicas existentes:** leer todos los archivos `changes/EPIC-*/epic.md` y extraer cualquier `STORY-NNN` presente en ellos. Tomar el mayor.
    - `MAX_ID = máximo entre Fuente A y Fuente B` (o `0` si ambas están vacías).
 
-2. **Asignar IDs secuencialmente** a la lista de líneas F1 que deja el Paso 2a, en orden de aparición (una línea fusionada cuenta como una):
+2. **Asignar IDs secuencialmente** a la lista de líneas F1 que deja el Paso 2a, en orden de aparición en la sección, atravesando los encabezados de feature (una línea fusionada cuenta como una):
    - Primera F1 → `STORY-(MAX_ID+1)` con cero-padding a 3 dígitos (ej. `STORY-091`)
    - Segunda F1 → `STORY-(MAX_ID+2)`, etc.
 
 3. **Reescribir en `epic.md` solo esas líneas**, dentro de la sección `## <título>`, en una sola escritura:
    - `- <Nombre>: <desc>` → `- [ ] **STORY-NNN** — <Nombre>: <desc>` (F2; raya `—` U+2014 tras el ID, guion ASCII dentro del ID)
    - **Fusión confirmada:** la primera línea de la propuesta se reemplaza por la línea fusionada, ya en F2, y las demás líneas de la propuesta se quitan. Los sub-ítems indentados de las líneas fusionadas se conservan byte a byte bajo la línea fusionada, en el orden de las líneas originales. Sin fusiones confirmadas, este paso no cambia.
-   - Las líneas F2/F3, los sub-ítems y el resto del archivo quedan **byte a byte iguales**; solo se actualiza `updated:` del frontmatter a la fecha de hoy.
+   - Cada línea reescrita, y la línea fusionada, queda en la posición de su línea original, bajo su mismo encabezado de feature; una fusión nunca quita líneas de otro grupo (lo garantiza el Paso 2a).
+   - Los encabezados de feature (`### `), las líneas F2/F3, los sub-ítems y el resto del archivo quedan **byte a byte iguales**; solo se actualiza `updated:` del frontmatter a la fecha de hoy.
 
    Escribir el archivo actualizado antes de continuar al Paso 3.
 
@@ -398,11 +411,14 @@ El bloque `Revisión del desglose` aparece si hubo líneas F1 o si algún `story
 |---|---|
 | Propuesta | `- Fusión <n> · <criterios> · «<Nombre 1>» + «<Nombre 2>»[ + …] — <estado>`, con `<estado>` = `aplicada`, `no confirmada` o `no confirmada (modo automático)` |
 | Umbral | `- Fusión no propuesta · «<Nombre 1>» + «<Nombre 2>»[ + …] — supera el umbral de tamaño (<n> SKILL.md, <m> archivos)` |
+| Features distintas | `- Fusión no propuesta · «<Nombre 1>» + «<Nombre 2>» — features distintas` |
 | C-3 sin hermana | `- ℹ️ C-3 — «<Nombre>» es una micro-historia sin hermana con la que comparta archivos: revísala a mano` |
 | C-5 | `- ⚠️ C-5 — la épica mezcla objetivos: {«…», «…»} · {«…»}. Sugerencia: separarla en una épica por grupo` |
 | Superficie vacía | `- ℹ️ Sin superficie inferida: «<Nombre>» — su story.md no lleva la línea Archivos de cambio` |
 | Template sin notas | `- ⚠️ El template no tiene sección de notas adicionales: los story.md no llevan la línea Archivos de cambio` |
 | Nada que informar | `- Sin propuestas de fusión ni avisos` |
+
+Las líneas `features distintas` van junto a las del umbral, ordenadas por la aparición de `<Nombre 1>` y después de `<Nombre 2>`, y se emiten igual en modo manual y automático (no dependen de ninguna confirmación). Con al menos una de ellas, el bloque no muestra `- Sin propuestas de fusión ni avisos`.
 
 Si alguna feature fue saltada (usuario eligió no sobreescribir), listarla como:
 ```

@@ -362,3 +362,14 @@ Ninguna.
 - **Documento afectado**: story.md (notas) / design.md (D-8)
 - **Acción requerida**: incluir FR-028 y FR-029 en el plan (D-8); el PO puede añadirlos a `Archivos de cambio` de
   story.md.
+
+### CR-002
+- **Tipo**: ajuste de implementación
+- **Descripción**: al implementar (2026-12-06), las versiones de partida de los manifiestos eran 1.3.1 y 1.2.1 (no
+  1.3.0 y 1.2.0); se subieron igualmente a 1.4.0 y 1.3.0. El `template_content` de los casos nuevos parte del de
+  TC-007 pero refleja el template real tras STORY-208: incluye `## Objetivo` (obligatoria) y el encabezado de feature
+  de ejemplo, y el `epic_content` incluye `## Objetivo`, para que la épica que deja TC-013 apruebe el gate de formato
+  también contra `docs/templates/epic-template.md` (contrato 2). FR-028 y FR-029 llevan `updated: 2026-12-06`, fecha
+  real de la edición.
+- **Documento afectado**: design.md (D-7, D-8)
+- **Acción requerida**: ninguna.
