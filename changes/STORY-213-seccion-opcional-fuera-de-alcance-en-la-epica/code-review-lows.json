@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "generated": "2026-12-06",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/templates/epic-template.md:23-23",
+      "description": "La guía de la sección opcional empieza por «Opcional:»: /epic-creation la marca como opcional en contenido y podría quedar ## Fuera de alcance vacío",
+      "hash": "e8fb84493143472d"
+    },
+    {
+      "id": "L2",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-creation/evals/evals.json:302-381",
+      "description": "Evals TC-002, TC-011 y TC-012 de AC-1/AC-2 no ejecutados",
+      "hash": "042677c2f8bcfbad"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-213-seccion-opcional-fuera-de-alcance-en-la-epica/story.md:50-50",
+      "description": "Ninguna prueba comprueba directamente APPROVED de /epic-format-validation sobre una épica existente sin la sección",
+      "hash": "03572bf8a15be7b8"
+    },
+    {
+      "id": "L4",
+      "reviewer": "integration-reviewer",
+      "location": "skills/epic-format-validation/SKILL.md:270-270",
+      "description": "El título previo de una sección ausente no distingue opcionales: podría indicar tras ## Fuera de alcance",
+      "hash": "4cfb9e14511203d9"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ related: []
 
 ## Objetivo
 
-Que el índice de historias de cada épica muestre qué features entrega, identificadas por su dominio y su capacidad, y qué historias implementan cada una, y que el pipeline de épicas escriba, valide y corrija ese agrupamiento.
+Mejorar épicas logrando que el índice de historias de cada épica muestre qué features entrega, identificadas por su dominio y su capacidad, y qué historias implementan cada una, y que el pipeline de épicas escriba, valide y corrija ese agrupamiento; además de incluir la sección opcional «Fuera de alcance» para dejar explícito qué no aborda la épica.
 
 ## Alcance
 
