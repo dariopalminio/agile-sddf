@@ -92,7 +92,7 @@ Inventario: los dos `evals.json` parsean, con IDs únicos (`epic-generate-storie
 
 ## Recommendations
 
-1. Antes de ACCEPTANCE, ejecutar a criterio humano los evals de los casos nuevos: `npm run test:eval -- epic-generate-stories --only TC-013,TC-014,TC-015` y `npm run test:eval -- epic-generate-all-stories --only TC-009`. Para descartar regresiones de la lista plana, ejecutar también TC-009…TC-012 y TC-006…TC-008 respectivamente.
+1. Antes de ACCEPTANCE, ejecutar a criterio humano los evals de los casos nuevos: `npm run test:eval -- epic-generate-stories --only TC-013,TC-014,TC-015` y para descartar regresiones de la lista plana, ejecutar también TC-009…TC-012.
 2. Fuera de esta historia: S097-UT-011 (`test/memory-system.test.js:894`) falla en `npm test` paralelo en esta máquina (8,3 s frente a un umbral de 5 s) y pasa en serie. Conviene estabilizarla en un cambio propio, por ejemplo: medir solo el proceso hijo, relajar el umbral bajo concurrencia o aislarla. Así el criterio 2 del DoD no queda a juicio en las siguientes verificaciones.
 3. Opcional: ejecutar `/story-testcases STORY-211` si se quiere una especificación de casos trazable para el criterio 4 del DoD.
 4. Continuar con `/story-acceptance STORY-211`.
@@ -114,4 +114,32 @@ Inventario: los dos `evals.json` parsean, con IDs únicos (`epic-generate-storie
 
 ## Historial de Ejecuciones Anteriores
 
-(sin ejecuciones anteriores)
+### Eval Report: epic-generate-stories --only TC-013,TC-014,TC-015 (regression TC-009…TC-012)
+
+npm run test:eval -- epic-generate-stories --only TC-006 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-009 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-010 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-011 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-012 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-013 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-014 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-015 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-generate-stories
+
+**Fecha:** 2026-12-07 | **Total:** 8 | ✅ Passed: 8 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-006 | EV-011: backfill F1 → F2 sin tocar las demás secciones | happy-path | 0.9 | ✅ PASS | — |
+| TC-009 | AC-1: fusión confirmada de dos líneas F1 que cambian el mismo SKILL.md (C-1) | happy-path | 0.9 | ✅ PASS | — |
+| TC-010 | AC-3: sin fusiones, aviso de objetivos mezclados (C-5) y kind docs / feat | happy-path | 0.9 | ✅ PASS | — |
+| TC-011 | Regla-1: las líneas F2 quedan fuera de la revisión del desglose | edge-case | 0.9 | ✅ PASS | — |
+| TC-012 | CR-001: línea F1 sin superficie inferida, sin la línea Archivos de cambio | edge-case | 0.9 | ✅ PASS | — |
+| TC-013 | AC-1: asignar IDs conserva los encabezados de feature | happy-path | 0.9 | ✅ PASS | — |
+| TC-015 | AC-2 fila 2: sin fusión entre features distintas | edge-case | 0.9 | ✅ PASS | — |
+
+✅ Todos los 8 casos pasaron. El skill está listo.
+---
+

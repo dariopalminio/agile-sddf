@@ -46,6 +46,7 @@ El agregado corresponde a evidencia reutilizada: 23 pruebas del instalador más 
 - [ ] E2E tests
 - [ ] Performance tests
 - [ ] Security tests
+- [x] Evals
 
 | Origen | Comando previo | Resultado reutilizado | Fuente consultada |
 |---|---|---|---|
@@ -119,4 +120,60 @@ No hay medición porcentual de cobertura ni evaluación general de rendimiento; 
 
 ## Historial de Ejecuciones Anteriores
 
-(sin ejecuciones anteriores de VERIFY para STORY-208)
+### Eval Report: epic-format-validation TC-017…TC-020 ✅ Passed
+
+npm run test:eval -- epic-format-validation --only TC-017 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-format-validation --only TC-018 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-format-validation
+
+**Fecha:** 2026-12-07 | **Total:** 4 | ✅ Passed: 4 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-017 | EV-001 STORY-208: sección agrupada por feature approved | happy-path | 1 | ✅ PASS | — |
+| TC-018 | EV-002 STORY-208: sección plana bajo Features/Historias approved | regression | 1 | ✅ PASS | — |
+| TC-019 | EV-003 STORY-208: feature sin historias needs-refinement | edge-case | 1 | ✅ PASS | — |
+| TC-020 | EV-004 STORY-208: encabezado de feature mal identificado needs-refinement | edge-case | 1 | ✅ PASS | — |
+
+✅ Todos los 4 casos pasaron. El skill está listo.
+
+### Eval Report: epic-analyze TC-043/TC-044
+
+npm run test:eval -- epic-analyze --only TC-043 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-analyze --only TC-044 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-analyze
+
+**Fecha:** 2026-12-07 | **Total:** 2 | ✅ Passed: 2 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-043 | seccion-agrupada-por-feature-sin-hallazgos-int | happy-path | 1 | ✅ PASS | — |
+| TC-044 | seccion-plana-bajo-features-historias-sin-hallazgos-int | regression | 1 | ✅ PASS | — |
+
+✅ Todos los 2 casos pasaron. El skill está listo.
+
+### Eval Report: epic-validate TC-018/TC-042/TC-043 
+
+npm run test:eval -- epic-validate --only TC-018 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-validate --only TC-042 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-validate --only TC-043 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-validate
+
+**Fecha:** 2026-12-07 | **Total:** 3 | ✅ Passed: 3 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-018 | repeticion-conserva-created-y-orden | regression | 1 | ✅ PASS | — |
+| TC-042 | repeticion-desde-validate-done-sin-cambio | regression | 1 | ✅ PASS | — |
+| TC-043 | repeticion-desde-validate-devuelve-a-develop | regression | 1 | ✅ PASS | — |
+
+✅ Todos los 3 casos pasaron. El skill está listo.
+
+---
+

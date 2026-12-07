@@ -5,7 +5,7 @@ id: STORY-208
 kind: feat
 slug: STORY-208-agrupar-historias-de-epica-por-feature
 title: "Agrupar las historias de la épica por feature"
-status: VERIFY
+status: AACCEPTANCE
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05

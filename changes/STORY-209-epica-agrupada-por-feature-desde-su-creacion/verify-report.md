@@ -44,6 +44,7 @@ El agregado suma las 23 pruebas de la ejecución requerida del instalador y las 
 - [ ] E2E tests
 - [ ] Performance tests
 - [ ] Security tests
+- [x] Evals
 
 | Origen | Comando | Resultado actual | Salida |
 |---|---|---|---|
@@ -111,4 +112,25 @@ Los dos últimos puntos no cuentan con medición en esta ejecución.
 
 ## Historial de Ejecuciones Anteriores
 
-(sin ejecuciones anteriores)
+### Eval Report: epic-creation --only TC-005, TC-009, TC-010
+
+npm run test:eval -- epic-creation --only TC-005 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-creation --only TC-009 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-creation --only TC-010 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-creation
+
+**Fecha:** 2026-12-07 | **Total:** 3 | ✅ Passed: 3 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-005 | EV-008: happy-path v2 escribe F1 en historias y SMOKE-1 gherkin | happy-path | 0.9 | ✅ PASS | — |
+| TC-009 | happy-path: historias agrupadas bajo su feature en orden de primera aparición | happy-path | 0.9 | ✅ PASS | — |
+| TC-010 | edge-case: feature sin sus tres partes se vuelve a pedir sin registrar la historia | edge-case | 0.9 | ✅ PASS | — |
+
+✅ Todos los 3 casos pasaron. El skill está listo.
+
+
+
+---

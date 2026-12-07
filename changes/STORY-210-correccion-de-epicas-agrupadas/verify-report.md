@@ -44,7 +44,7 @@ Conteo: ?ltima ejecuci?n de `npm test` (615 pruebas) m?s la suite requerida del 
 - [ ] E2E tests
 - [ ] Performance tests (suite espec?fica)
 - [ ] Security tests
-- [ ] Evals
+- [x] Evals
 
 ## Comandos de verificaci?n
 
@@ -95,4 +95,44 @@ Conteo: ?ltima ejecuci?n de `npm test` (615 pruebas) m?s la suite requerida del 
 
 ## Historial de Ejecuciones Anteriores
 
-Sin ejecuciones previas registradas.
+### Eval Report: epic-improve --only TC-009` … `TC-012` ✅ Passed
+
+npm run test:eval -- epic-improve --only TC-009 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-improve --only TC-010 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-improve --only TC-011 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-improve --only TC-012 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-improve
+
+**Fecha:** 2026-12-07 | **Total:** 4 | ✅ Passed: 4 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-009 | elimina-feature-sin-historias-y-revalida | happy-path | 1 | ✅ PASS | — |
+| TC-010 | feature-sin-historias-plan-rechazado | edge-case | 1 | ✅ PASS | — |
+| TC-011 | encabezado-de-feature-con-respuestas-del-po | happy-path | 1 | ✅ PASS | — |
+| TC-012 | encabezado-de-feature-sin-respuesta-queda-pendiente | edge-case | 1 | ✅ PASS | — |
+
+✅ Todos los 4 casos pasaron. El skill está listo.
+
+### Eval Report: epic-refine --only TC-001, TC-030, TC-031 ✅ Passed
+
+npm run test:eval -- epic-refine --only TC-001 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-refine --only TC-030 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-refine --only TC-031 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-refine
+
+**Fecha:** 2026-12-07 | **Total:** 3 | ✅ Passed: 3 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-001 | aplica-huerfana-y-related-roto-con-backup | happy-path | 1 | ✅ PASS | — |
+| TC-030 | huerfana-bajo-la-feature-elegida | happy-path | 1 | ✅ PASS | — |
+| TC-031 | huerfana-sin-feature-antes-del-primer-encabezado | edge-case | 1 | ✅ PASS | — |
+
+✅ Todos los 3 casos pasaron. El skill está listo.
+
+---
