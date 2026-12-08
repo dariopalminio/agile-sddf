@@ -26,12 +26,12 @@ related:
 
 | Métrica | Estado | Detalle |
 |---|---|---|
-| Cobertura de ACs en design.md | ✓ | 3/3 criterios cubiertos |
+| Cobertura de ACs en design.md | ✓ | 4/4 criterios cubiertos |
 | Cobertura de ACs en testcases.md | ⚠️ | testcases.md no presente: la cobertura de pruebas no se evaluó (`--only-tasks`) |
 | Alineación tareas → diseño | ✓ | 25/25 tareas con diseño |
 | Cobertura diseño → tareas | ✓ | 19/19 componentes con tarea (C-11 y C-19 son «sin cambios» y tienen tarea de comprobación) |
-| Comando de verificación por tarea | ℹ️ | No aplica: kind: feat |
-| Alineación con la épica EPIC-033-retirar-estado-acceptance | ✓ | Listada como STORY-220; cubre la viñeta «DoD de historia sin etapa `acceptance`» del Alcance y la parte de DoD de CS-3 |
+| Comando de verificación por tarea | ℹ️ | No aplica — kind: feat |
+| Alineación con la épica EPIC-033-retirar-estado-acceptance | ✓ | Listada como STORY-220; cubre la viñeta «DoD de historia sin etapa `acceptance`» del Alcance, la parte de DoD de CS-3 y es dueña de SMOKE-3 (AC-4) |
 | Cumplimiento DoD — Fase PLAN | ✓ | 7/7 criterios ✓ |
 
 ---
@@ -43,6 +43,7 @@ related:
 | AC-1 | Un proyecto nuevo no tiene `dod-story-acceptance.md` ni la clave `acceptance`, y `memory-system` reconoce seis etapas | ✓ | Componentes C-1 a C-14; Interfaces `DOD_STAGES`, `guardrails.dod.story` y «Plantillas de `sddf-constitution`»; D-01, D-02, D-03 y D-06; Flujo 1; V-1 a V-4 |
 | AC-2 | La aceptación del PO no confirmada bloquea la entrega | ✓ | C-17 y la fila nueva de «Precondición y bloqueos»; D-05 (traza por la tabla 4a, fila 4 `confirmación`); Flujo 2; V-9; CR-003 (orden con STORY-219) |
 | AC-3 | La nota está documentada fuera de la lista de criterios | ✓ | C-15, C-17 y C-19 (invariante); Interfaz «Criterio literal de aceptación del PO»; D-04; V-6 y V-7 |
+| AC-4 | Cierre del contrato de salida: SMOKE-3 de EPIC-033 | ✓ | D-05 (`// satisface: AC-2, AC-4`, design.md:276); V-9 (origen `AC-2, AC-4`, design.md:319); Flujo 2 (mismo recorrido que AC-2) |
 
 Reglas y NFR:
 
@@ -77,7 +78,7 @@ Reglas y NFR:
 | T018 | El DoD de entrega no cambia | C-19; V-7 | ✓ |
 | T019 | README de `story-delivery`: precondición `VERIFY/DONE` y `--force` | C-17; V-8 | ✓ |
 | T020 | README de `story-delivery`: sección de aceptación del PO | C-17; D-04; V-6 | ✓ |
-| T021 | Traza de AC-2 en `implement-report.md` | D-05; V-9 | ✓ |
+| T021 | Traza de AC-2 y AC-4 en `implement-report.md` | D-05; V-9 | ✓ |
 | T022 | Grep de NFR-1 | V-5 | ✓ |
 | T023 | Codificación sin BOM ni U+FEFF | Restricción de codificación de tasks.md; NFR-2 | ✓ |
 | T024 | `npm test` | V-10 | ✓ |
@@ -113,7 +114,7 @@ Reglas y NFR:
 
 ## Comando de Verificación por Tarea
 
-ℹ️ No aplica: kind: feat. Las 25 tareas declaran igualmente un comando de verificación, aunque no es obligatorio. Se contrastaron con el estado actual de los archivos: los greps de T006, T012 y T013 apuntan a las líneas que hoy contienen los textos que se retiran.
+ℹ️ No aplica — kind: feat. Las 25 tareas declaran igualmente un comando de verificación, aunque no es obligatorio.
 
 ---
 
@@ -123,9 +124,9 @@ Reglas y NFR:
 
 | Criterio | Estado | Detalle |
 |---|---|---|
-| Historia listada en la épica | ✓ | `epic.md`, «Pipeline-Quality gates-DoD sin etapa de aceptación»: STORY-220 |
-| Objetivo de la historia alineado con la épica | ✓ | La historia busca que no se siembre un guardrail sin lector y expresar la aceptación del PO con un criterio de `dod-story-deliver.md`. Coincide con el objetivo de la épica («el equipo que exige la aceptación del PO la expresa como un criterio de su DoD de entrega») y con CS-3 y CS-5 |
-| Restricciones de la épica respetadas | ✓ | Ningún elemento de «Fuera de alcance» queda abordado. No hay mecanismo nuevo de aceptación (D-05, sin código). No hay migración automática con `memory-system migrate`: se conserva el `[NO MIGRADO]` legado (D-01, D-03). El índice deprecado no se retira, solo pierde su entrada (C-16) |
+| Historia listada en la épica | ✓ | `epic.md:64`, STORY-220; `epic.md:151` la nombra dueña de SMOKE-3 |
+| Objetivo de la historia alineado con la épica | ✓ | La historia busca que no se siembre un guardrail sin lector y expresar la aceptación del PO con un criterio de `dod-story-deliver.md`. Coincide con el objetivo de la épica («el equipo que exige la aceptación del PO la expresa como un criterio de su DoD de entrega») y con CS-3 y CS-5. AC-4 reproduce el escenario de SMOKE-3 (`epic.md:121`) |
+| Restricciones de la épica respetadas | ✓ | Ningún elemento de «Fuera de alcance» queda abordado. No hay mecanismo nuevo de aceptación (D-05, sin código). No hay migración automática con `memory-system migrate` (D-01, D-03). El índice deprecado no se retira, solo pierde su entrada (C-16). La nota de orden de VERIFY (`story.md:84`) coincide con `epic.md:151` |
 
 ---
 
@@ -139,15 +140,18 @@ Sin inconsistencias detectadas.
 
 No hay inconsistencias que corregir. Observaciones para la implementación (no son hallazgos):
 
-1. Las CR-001 y CR-002 de `design.md` amplían la lista «Archivos de cambio» de `story.md` con cuatro archivos: `skills/sddf-constitution/README.md`, `skills/sddf-constitution/evals/evals.json`, `skills/memory-system/evals/evals.json` y `docs/index.md`. Los motivos son la regla de veracidad y que `verify:links` no falle. Conviene que el PO lo conozca antes de `/story-implement-tasks`. La épica asigna `docs/index.md` y estos README a otras historias solo de forma implícita.
-2. T001 (CR-003) bloquea la implementación hasta que STORY-219 esté implementada. Hoy STORY-219 está en `PLAN/DONE`, así que esta historia debe implementarse después.
-3. T023 compara contra `HEAD`: si se hace commit entre tareas, la comprobación de codificación debe hacerse antes de ese commit o contra la rama base.
+1. **AC-4 repite AC-2.** `story.md:57-62` tiene el mismo Dado/Cuando/Entonces que AC-2 (`story.md:41-47`); solo cambia el título. Es válido como ancla del contrato de salida (SMOKE-3), pero la evidencia de los dos será idéntica. Si el PO prefiere evitar la redundancia, AC-4 podría declararse como «AC-2 ejecutado de punta a punta en VERIFY, evidencia de SMOKE-3», con `/story-refine`.
+2. **Trazabilidad de AC-4 solo en D-05 y V-9.** La columna «Satisface» de C-17 (`design.md:167`), el Goal de `story-delivery` (`design.md:136`) y el título del Flujo 2 (`design.md:233`) siguen nombrando solo AC-2/AC-3. Es suficiente para el DoD, pero conviene añadir AC-4 ahí si se vuelve a tocar el diseño.
+3. **La evidencia de punta a punta de AC-4 llega en VERIFY, no en IMPLEMENT.** T021 solo registra la traza en `implement-report.md`. Según `story.md:84` y `epic.md:151`, `/story-verify STORY-220` debe ejecutarse con STORY-219 al menos en `VERIFY/DONE` para que `verify-report.md` sirva de evidencia de SMOKE-3 a `/epic-validate --mode manual`.
+4. **T001 sigue bloqueando la implementación.** STORY-219 está hoy en `PLAN/DONE` y `docs/guardrails/dod-story-acceptance.md` aún existe: esta historia se implementa después de STORY-219.
+5. **Archivos fuera de la lista de la historia.** CR-001 y CR-002 amplían «Archivos de cambio» con `skills/sddf-constitution/README.md`, `skills/sddf-constitution/evals/evals.json`, `skills/memory-system/evals/evals.json` y `docs/index.md`. Conviene que el PO lo conozca antes de `/story-implement-tasks`.
+6. **T023 compara contra `HEAD`.** Si se hace commit entre tareas, la comprobación de codificación debe hacerse antes de ese commit o contra la rama base.
 
 ---
 
 ## Cobertura de ACs en Testcases
 
-⚠️ testcases.md no presente: la cobertura de pruebas no se evaluó (planificada con `--only-tasks`; la evidencia son `node --test` y los gates de T009, T011, T024 y T025).
+⚠️ testcases.md no presente — cobertura de pruebas no evaluada (planificada con `--only-tasks`; la evidencia son `node --test` y los gates de T009, T011, T024 y T025).
 
 ---
 
@@ -166,10 +170,10 @@ DoD: `docs/guardrails/dod-story-plan.md` (`enforcement: error`), 7 criterios.
 
 | Criterio DoD | Estado | Severidad | Evidencia |
 |---|---|---|---|
-| story.md tiene criterios de aceptación en formato Gherkin (Dado/Cuando/Entonces) que cubren los escenarios principales | ✓ | — | AC-1 a AC-3 en bloques `gherkin` con Dado/Cuando/Entonces |
-| design.md existe y cubre todos los ACs de story.md con al menos un elemento de diseño por criterio | ✓ | — | 3/3 ACs cubiertos (tabla de cobertura) |
-| Todos los elementos de diseño en design.md tienen trazabilidad explícita al AC que satisfacen | ✓ | — | Columna «Satisface» en Componentes e Interfaces; `// satisface:` en Goals y D-01 a D-07; columna «Origen» en Contratos de verificación |
+| story.md tiene criterios de aceptación en formato Gherkin (Dado/Cuando/Entonces) que cubren los escenarios principales | ✓ | — | AC-1 a AC-4 en bloques `gherkin` con Dado/Cuando/Entonces |
+| design.md existe y cubre todos los ACs de story.md con al menos un elemento de diseño por criterio | ✓ | — | 4/4 ACs cubiertos (tabla de cobertura) |
+| Todos los elementos de diseño en design.md tienen trazabilidad explícita al AC que satisfacen | ✓ | — | Columna «Satisface» en Componentes e Interfaces; `// satisface:` en Goals y D-01 a D-07 (D-05 incluye AC-4); columna «Origen» en Contratos de verificación |
 | No hay decisiones de arquitectura aplazadas: toda ambigüedad técnica está resuelta en design.md o registrada como CR | ✓ | — | «Open Questions: Ninguna»; CR-001 a CR-003 registradas con acción requerida |
 | DEBE existir tasks.md o testcases.md o ambos | ✓ | — | tasks.md presente |
-| Si tasks.md existe DEBE contener únicamente tareas atómicas para todos los escenarios principales de story.md | ✓ | — | 25 tareas con un solo archivo o una sola comprobación cada una; AC-1 (T002 a T014 y T022), AC-2 (T019 y T021) y AC-3 (T015, T018 y T020) |
+| Si tasks.md existe DEBE contener únicamente tareas atómicas para todos los escenarios principales de story.md | ✓ | — | 25 tareas con un solo archivo o una sola comprobación cada una; AC-1 (T002 a T014 y T022), AC-2 (T019 y T021), AC-3 (T015, T018 y T020) y AC-4 (T021) |
 | Si testcases.md existe DEBE contener pruebas definidas para todos los escenarios principales de story.md | ✓ | — | No aplica: testcases.md no existe (`--only-tasks`) |
