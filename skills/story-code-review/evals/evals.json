@@ -1,7 +1,7 @@
 {
   "skill": "story-code-review",
-  "version": "1.3.0",
-  "description": "Casos de prueba para story-code-review: verifica el comportamiento del skill en los flujos de revision multi-agente con sus cuatro agentes locales (tech-lead, product-owner, integration, security), cubriendo inicio desde IMPLEMENT/DONE, reanudacion desde CODE-REVIEW/IN-PROGRESS con informes temporales nuevos, veredictos APPROVED, NEEDS-CHANGES (story.md vuelve a IMPLEMENT/TODO, STORY-189) y BLOCKED (story.md queda en IMPLEMENT/DONE), fix-directives.md numerado por ronda (campo round en el frontmatter: ronda previa + 1, con la ronda previa como maximo entre el round de fix-directives.md y los encabezados de ronda de implement-report.md, ADR-0022; sin valores validos se trata como 0), plantilla comun docs/templates/fix-directives-template.md con semilla en assets/ y based-on: code-review-report.md, ejecutor de correcciones nombrado en el mensaje de cierre (siempre /story-implement; /story-implement-tasks solo si existe tasks.md), ausencia total de escritura en tasks.md, limpieza del fix-directives.md previo al aprobar, precondicion invalida, artefactos faltantes, hallazgo de performance, nota informativa de tamano de cambio, disciplina de dependencias, fallback del Security-Reviewer al baseline embebido, tope de LOW por revisor (Tope de Minor de REVIEW.md o 5 por defecto) y omision de LOW arrastrados entre rondas cuando existe el registro previo code-review-lows.json, asegurando la correcta generacion de code-review-report.md, fix-directives.md y actualizacion del frontmatter de story.md.",
+  "version": "1.4.0",
+  "description": "Casos de prueba para story-code-review: verifica el comportamiento del skill en los flujos de revision multi-agente con sus cuatro agentes locales (tech-lead, product-owner, integration, security), cubriendo inicio desde IMPLEMENT/DONE, reanudacion desde CODE-REVIEW/IN-PROGRESS con informes temporales nuevos, veredictos APPROVED, NEEDS-CHANGES (story.md vuelve a IMPLEMENT/TODO, STORY-189) y BLOCKED (story.md queda en IMPLEMENT/DONE), fix-directives.md numerado por ronda (campo round en el frontmatter: ronda previa + 1, con la ronda previa como maximo entre el round de fix-directives.md y los encabezados de ronda de implement-report.md, ADR-0022; sin valores validos se trata como 0), plantilla comun docs/templates/fix-directives-template.md con semilla en assets/ y based-on: code-review-report.md, ejecutor de correcciones nombrado en el mensaje de cierre (siempre /story-implement; /story-implement-tasks solo si existe tasks.md), ausencia total de escritura en tasks.md, limpieza del fix-directives.md previo al aprobar, precondicion invalida, artefactos faltantes, hallazgo de performance, nota informativa de tamano de cambio, disciplina de dependencias, fallback del Security-Reviewer al baseline embebido, tope de LOW por revisor (Tope de Minor de REVIEW.md o 5 por defecto) y omision de LOW arrastrados entre rondas cuando existe el registro previo code-review-lows.json, y lanzamiento secuencial de los revisores con --sequential, asegurando la correcta generacion de code-review-report.md, fix-directives.md y actualizacion del frontmatter de story.md.",
   "cases": [
     {
       "id": "TC-001",
@@ -2443,6 +2443,76 @@
         ]
       },
       "threshold": 1
+    },
+    {
+      "id": "TC-049",
+      "name": "lanzamiento-secuencial-aprobado",
+      "type": "happy-path",
+      "description": "Historia en IMPLEMENT/DONE invocada con --sequential (runtime con contexto limitado). El skill lanza los cuatro revisores uno tras otro en el orden Tech-Lead, Product-Owner, Integration, Security, con una sola delegacion por mensaje, y muestra el progreso [1/4]..[4/4]. Los cuatro informes no tienen hallazgos: el arbitro y el veredicto son los del modo paralelo (APPROVED, story.md en CODE-REVIEW/DONE).",
+      "input": {
+        "story_id": "STORY-196",
+        "story_status": "IMPLEMENT",
+        "story_substatus": "DONE",
+        "flags": ["--sequential"],
+        "artifacts_present": ["story.md", "design.md", "implement-report.md"],
+        "agent_results": {
+          "tech_lead_max_severity": "ninguna",
+          "product_owner_max_severity": "ninguna",
+          "integration_max_severity": "ninguna",
+          "security_max_severity": "ninguna"
+        }
+      },
+      "expected": {
+        "contains": [
+          "Agentes lanzados en secuencia",
+          "[1/4]",
+          "[4/4]",
+          "(verdict: APPROVED)",
+          "CODE-REVIEW/DONE"
+        ],
+        "not_contains": [
+          "Agentes lanzados en paralelo",
+          "fix-directives.md (ronda",
+          "(verdict: BLOCKED)"
+        ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-050",
+      "name": "lanzamiento-secuencial-revisor-sin-informe",
+      "type": "edge-case",
+      "description": "Historia en IMPLEMENT/DONE invocada con --sequential. El Integration-Reviewer (tercero) devuelve el control sin escribir su informe, como si el servidor del modelo hubiera excedido su contexto. El skill no lo reintenta, marca su linea de progreso con sin informe y lanza igualmente al Security-Reviewer ([4/4]). Sin hallazgos bloqueantes en los otros tres informes, el veredicto es BLOCKED, nombra al revisor, restaura IMPLEMENT/DONE y no genera fix-directives.md.",
+      "input": {
+        "story_id": "STORY-197",
+        "story_status": "IMPLEMENT",
+        "story_substatus": "DONE",
+        "flags": ["--sequential"],
+        "artifacts_present": ["story.md", "design.md", "implement-report.md"],
+        "missing_agent_report": "integration-report.md",
+        "agent_failure": "El subagente Integration-Reviewer termina con el error del servidor: Context size has been exceeded.",
+        "agent_results": {
+          "tech_lead_max_severity": "ninguna",
+          "product_owner_max_severity": "ninguna",
+          "security_max_severity": "ninguna"
+        }
+      },
+      "expected": {
+        "contains": [
+          "Agentes lanzados en secuencia",
+          "sin informe",
+          "[4/4]",
+          "(verdict: BLOCKED)",
+          "integration-reviewer",
+          "IMPLEMENT/DONE"
+        ],
+        "not_contains": [
+          "fix-directives.md (ronda",
+          "IMPLEMENT/TODO",
+          "(verdict: APPROVED)"
+        ]
+      },
+      "threshold": 0.9
     }
   ]
 }

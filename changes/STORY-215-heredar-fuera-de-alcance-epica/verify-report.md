@@ -117,7 +117,18 @@ Cobertura de código: no aplica (los cambios son `SKILL.md` y `evals.json`).
 
 ### Eval Report: epic-generate-stories (TC-016…TC-018) 
 
-npm run test:eval -- epic-generate-stories --only TC-016 --eval-runner opencode --timeout 3600 --report
 npm run test:eval -- epic-generate-stories --only TC-017 --eval-runner opencode --timeout 3600 --report
+
+**Fecha:** 2026-12-08 | **Total:** 1 | ✅ Passed: 1 | ❌ Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-017 | AC-2 fila 1: épica sin la sección Fuera de alcance | edge-case | 0.9 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+
+Faltan ejecutar:
+npm run test:eval -- epic-generate-stories --only TC-016 --eval-runner opencode --timeout 3600 --report
 npm run test:eval -- epic-generate-stories --only TC-018 --eval-runner opencode --timeout 3600 --report
 

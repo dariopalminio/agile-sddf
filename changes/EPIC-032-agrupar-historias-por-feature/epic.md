@@ -35,6 +35,7 @@ Mejorar épicas logrando que el índice de historias de cada épica muestre qué
 - [x] **STORY-213** — Sección opcional «Fuera de alcance» en la épica: Como Product Owner que define una épica, quiero contar en la plantilla de épica con una sección opcional «Fuera de alcance» y que `/epic-creation` me ofrezca completarla, para dejar explícito qué no abordará la épica sin mezclarlo con las decisiones y acuerdos de las Notas
 - [x] **STORY-214** El skill story-analyze debe analizar la sección "fuera de alcance" de la épica.  
 - [x] **STORY-215** El skill epic-generate-stories debe tener en cuenta la sección "fuera de alcance" de la épica para generar "fuera de alcance" en historias correspondientes. 
+- [x] **STORY-216** — Lanzamiento secuencial de revisores con `story-code-review --sequential`: Como desarrollador que ejecuta `story-code-review` con un LLM local o en un runtime con ventana de contexto limitada, quiero poder lanzar los cuatro revisores uno tras otro mediante el flag `--sequential`, para evitar errores de tamaño de contexto y lanzamientos duplicados sin alterar los informes, el árbitro ni el veredicto del gate del DoD.
 
 ## Criterios de salida
 

@@ -8,7 +8,7 @@
 
 ## What it does
 
-Ejecuta el quality gate posterior a la implementación mediante cuatro revisores paralelos: código, requisitos, integración y seguridad. Arbitra sus hallazgos, evalúa el DoD de CODE-REVIEW y deja un veredicto consolidado (`APPROVED`, `NEEDS-CHANGES` o `BLOCKED`) para la historia.
+Ejecuta el quality gate posterior a la implementación mediante cuatro revisores: código, requisitos, integración y seguridad. Se lanzan en paralelo por defecto, o uno tras otro con `--sequential`. Arbitra sus hallazgos, evalúa el DoD de CODE-REVIEW y deja un veredicto consolidado (`APPROVED`, `NEEDS-CHANGES` o `BLOCKED`) para la historia.
 
 Si existe `REVIEW.md` en la raíz del repositorio, el skill lo pasa a los revisores y al árbitro para calibrar qué se reporta y con qué severidad; si no existe, advierte y revisa como antes.
 
@@ -66,3 +66,5 @@ Para otro runtime compatible, sustituye `claude-code` por un identificador decla
 ### Invocation
 
 Usa `/story-code-review STORY-NNN` después de `story-implement` o para reanudar una revisión interrumpida. En la reanudación, los informes parciales de `.tmp/story-code-review/STORY-NNN/` se descartan y se repite la revisión completa.
+
+Con un LLM local o una ventana de contexto limitada (p. ej. llama-server con `--ctx-size 131072`), cuatro subagentes a la vez pueden agotar el contexto del servidor (`Context size has been exceeded`). Usa entonces `/story-code-review STORY-NNN --sequential`: los cuatro revisores se lanzan uno tras otro, cada uno cuando el anterior terminó, con los mismos informes y el mismo veredicto. Un revisor que falla no se reintenta: la revisión queda `BLOCKED` si no hay hallazgos bloqueantes.

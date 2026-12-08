@@ -6,7 +6,7 @@ slug: FR-043-revision-de-codigo-multi-agente-gate-del-dod-code
 title: "Revisión de código multi-agente (gate del DoD CODE-REVIEW)"
 status: active
 created: 2026-10-10
-updated: 2026-11-14
+updated: 2026-12-08
 related: []
 ---
 
@@ -23,7 +23,8 @@ SHALL validar la existencia de los artefactos requeridos antes de revisar, y SHA
 `fix-directives.md` con instrucciones accionables si hay hallazgos bloqueantes (severidad
 `HIGH` o `MEDIUM`), devolviendo entonces la historia a `IMPLEMENT/TODO` (ADR-0022,
 [[workflows-sin-estados-buffer]]). Dispone de
-un modo degradado `--single-agent`.
+un modo degradado `--single-agent` y de un modo `--sequential` que lanza los revisores uno tras
+otro para runtimes con contexto limitado.
 
 ## Atributos
 
