@@ -9,7 +9,7 @@ status: DELIVER
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
-updated: 2026-12-07
+updated: 2026-12-08
 related:
   - EPIC-032-agrupar-historias-por-feature
   - STORY-208-agrupar-historias-de-epica-por-feature
@@ -69,3 +69,4 @@ No aplica.
 - **Dependencia:** STORY-208 (formato agrupado de la sección de historias).
 - **Supuesto:** el aviso C-5 (objetivos mezclados) no cambia: sigue evaluándose sobre las líneas F1, estén o no agrupadas.
 - **Archivos de cambio:** `skills/epic-generate-stories/SKILL.md`, `skills/epic-generate-stories/evals/evals.json`, `skills/epic-generate-all-stories/SKILL.md`, `skills/epic-generate-all-stories/evals/evals.json`
+- Cubre **CS-5** de la épica EPIC-032.

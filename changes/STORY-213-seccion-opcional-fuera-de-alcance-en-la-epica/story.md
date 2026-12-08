@@ -9,7 +9,7 @@ status: DELIVER
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-08
 related:
   - EPIC-032-agrupar-historias-por-feature
 ---
@@ -64,3 +64,4 @@ Ejemplos:
 - **Supuesto:** el título es `## Fuera de alcance`, sin emoji ni «(Non-Goals)», para seguir el estilo de las demás secciones de la plantilla de épica (decisión del PO, 2026-12-06).
 - **Supuesto:** la infraestructura ya trata secciones opcionales de forma genérica: `readTemplateContract` las marca `obligatoria: false`, `planEpicMigration` no las inserta si faltan, `/epic-format-validation` solo exige las obligatorias y `/epic-creation` pregunta por ellas en su Paso 5.
 - **Archivos de cambio:** `docs/templates/epic-template.md`, `skills/epic-creation/assets/epic-template.md`, `test/epic-template.test.js`, `docs/domains/domain-epic-lifecycle.md`, `skills/epic-creation/SKILL.md`, `skills/epic-creation/evals/evals.json`, `skills/epic-from-project-plan/SKILL.md`
+- Cubre **CS-9** de la épica EPIC-032.

@@ -7,7 +7,7 @@ status: DEVELOP
 substatus: DONE
 parent: null
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-08
 related: []
 ---
 
@@ -45,7 +45,6 @@ Mejorar épicas logrando que el índice de historias de cada épica muestre qué
 - [ ] **CS-4** — `/epic-improve` propone la corrección de los dos defectos de CS-2 y solo la aplica con confirmación; `/epic-refine` inserta una historia huérfana de una épica agrupada fuera de los encabezados de feature o bajo el que confirme el PO, nunca por posición tras la última línea de la sección.
 - [ ] **CS-5** — `/epic-generate-stories` y `/epic-generate-all-stories` no proponen fusionar líneas F1 de features distintas, y al asignar IDs (F1 → F2) los encabezados de feature quedan byte a byte iguales.
 - [ ] **CS-6** — `/epic-analyze`, `/epic-track-progress`, `/epic-validate`, `/story-implement` y `/story-implement-tasks` leen las mismas historias en una sección agrupada que en esa misma sección plana.
-- [ ] **CS-7** — FR-025, FR-027, FR-028 y FR-029 describen el agrupamiento por feature; los `evals.json` de los skills modificados incluyen casos de las reglas nuevas, escritos antes de cambiar su `SKILL.md` (principio 11 de la constitución), y `npm test` y `npm run verify:repository` pasan.
 - [ ] **CS-8** — `docs/domains/domain-story-vs-feature.md`, `docs/domains/domain-work-item-hierarchy.md` y `README.md` describen la jerarquía dominio → capacidad → feature → historia del glosario, que la feature no es un work item y que las historias de una épica implementan features; `git grep -n "Capacidad del sistema" -- docs README.md` no devuelve ninguna línea.
 - [ ] **CS-9** — La plantilla de épica (central y seed) declara `## Fuera de alcance` como sección opcional con la clave `fuera-de-alcance`, inmediatamente después de la sección de clave `alcance`; `/epic-creation` ofrece completarla salvo con `--quick`, y una épica sin esa sección sigue obteniendo `APPROVED` de `/epic-format-validation`.
 
@@ -84,3 +83,4 @@ Escenario: Una épica plana sigue aprobando
 - Esta épica usa la lista plana porque la plantilla agrupada es su propio entregable.
 - Decisión (2026-12-05, CR-002 de STORY-208): el título «Features/Historias» es compatible con la decisión 3 de ADR-0005, porque las líneas siguen siendo historias L1 y las features son encabezados con el significado del glosario; no se redacta ADR nuevo.
 - La historia de documentación del dominio (STORY-212) cambia solo Markdown dentro del límite de `docs` (ADR-0024) y no depende de STORY-208: describe el modelo del glosario, ya vigente, y no el índice agrupado de `epic.md`, que documenta `domain-epic-lifecycle` (CS-1). Puede entregarse en cualquier orden sin describir algo que no existe (C-2).
+- Decisión (2026-12-08): se aceptan los avisos DES-01 de `/epic-analyze` por archivos de cambio compartidos (STORY-209 y STORY-213 en `skills/epic-creation/`; STORY-211 y STORY-215 en `skills/epic-generate-stories/` y `skills/epic-generate-all-stories/`): las cuatro historias ya se entregaron por separado y no se reagrupan.

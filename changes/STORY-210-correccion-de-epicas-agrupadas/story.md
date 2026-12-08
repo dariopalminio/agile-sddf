@@ -9,7 +9,7 @@ status: DELIVER
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-08
 related:
   - EPIC-032-agrupar-historias-por-feature
   - STORY-208-agrupar-historias-de-epica-por-feature
@@ -68,3 +68,4 @@ Entonces la línea F2 de "STORY-903" queda bajo el encabezado de feature que el 
 - **Dependencia:** STORY-208 (los dos defectos nuevos de `/epic-format-validation`). Según su AC-3, cada defecto se reporta en la línea del encabezado con una corrección esperada fija: «al menos una historia F1, F2 o F3 bajo la feature» para la feature sin historias y `### <Dominio>-<Capacidad>-<Feature>:` para el encabezado sin sus tres partes. Los evals de esta historia pueden usar un `epic-format-validation-report.md` fijo con esa forma sin esperar la entrega de STORY-208.
 - **Supuesto:** en una épica sin encabezados de feature, `/epic-refine` sigue insertando las huérfanas tras la última línea del índice, como hoy; lo cubren los casos actuales de INT-02 de sus evals, no esta historia.
 - **Archivos de cambio:** `skills/epic-improve/SKILL.md`, `skills/epic-improve/references/correction-rules.md`, `skills/epic-improve/evals/evals.json`, `skills/epic-refine/SKILL.md`, `skills/epic-refine/references/int-corrections.md`, `skills/epic-refine/evals/evals.json`
+- Cubre **CS-4** de la épica EPIC-032.

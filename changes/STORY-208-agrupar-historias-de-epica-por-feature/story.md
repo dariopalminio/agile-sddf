@@ -9,7 +9,7 @@ status: DELIVER
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-08
 related:
   - EPIC-032-agrupar-historias-por-feature
 ---
@@ -85,3 +85,6 @@ Ejemplos:
 - **Supuesto:** los nombres de dominio, capacidad y feature no contienen guiones, porque el guion separa las tres partes del encabezado.
 - **Supuesto:** el `[ID Story n]` de la propuesta es el `**STORY-NNN**` del formato F2; una historia planificada todavía sin ID sigue en formato F1 bajo su feature.
 - **Supuesto:** los skills que leen la sección de historias (`/epic-analyze`, `/epic-generate-stories`, `/epic-track-progress`, `/epic-refine`, `/story-implement`) la delimitan hasta el siguiente encabezado `## ` y solo leen las líneas de nivel superior que empiezan por `- `, de modo que los encabezados `###` no alteran su lectura; AC-2 lo verifica para `/epic-analyze`.
+- Cubre **CS-2** de la épica EPIC-032.
+- Cubre **CS-6** de la épica EPIC-032.
+- Cubre **SMOKE-3** de la épica EPIC-032.
