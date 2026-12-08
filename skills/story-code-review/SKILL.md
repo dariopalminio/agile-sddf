@@ -1,8 +1,9 @@
 ---
 name: story-code-review
 description: >-
-  Genera code-review-report.md con revisión multi-agente: 4 subagentes en paralelo (Inspector de
-  Código, Guardián de Requisitos, Inspector de Integración, Auditor de Seguridad).
+  Genera code-review-report.md con revisión multi-agente: 4 subagentes en paralelo, o uno tras
+  otro con --sequential (Inspector de Código, Guardián de Requisitos, Inspector de Integración,
+  Auditor de Seguridad).
   Usar después de story-implement como quality gate antes de Done.
   Invocar para "code review", "revisar código", "story-code-review",
   "quality gate post-implement" o "validar implementación".
@@ -19,12 +20,12 @@ triggers:
 
 ## Objetivo
 
-Quality gate formal entre la implementación y la marca final de Done. Compatible con `/story-implement` (TDD completo) y `/story-implement-tasks` (tarea a tarea). Lanza cuatro subagentes revisores en paralelo, consolida sus hallazgos y genera `code-review-report.md` con el veredicto.
+Quality gate formal entre la implementación y la marca final de Done. Compatible con `/story-implement` (TDD completo) y `/story-implement-tasks` (tarea a tarea). Lanza cuatro subagentes revisores en paralelo (o uno tras otro con `--sequential`), consolida sus hallazgos y genera `code-review-report.md` con el veredicto.
 
 **Qué hace este skill:**
 - Verifica precondiciones antes de revisar (fail-fast ante artefactos faltantes)
 - Limpia `.tmp/story-code-review/{story_id}/` para garantizar idempotencia
-- Lanza cuatro subagentes revisores en paralelo con responsabilidades exclusivas
+- Lanza cuatro subagentes revisores con responsabilidades exclusivas: en paralelo por defecto, o uno tras otro con `--sequential` para runtimes con contexto limitado
 - Consolida los informes parciales y calcula la severidad máxima
 - Clasifica como **PREEXISTENTE** (🟣, ADR-0021) los defectos en líneas que la historia no tocó: se informan en su dimensión, pero no cuentan para `max-severity`, el veredicto ni `fix-directives.md`. Sin evidencia de git (Paso 4a.2), ningún hallazgo es PREEXISTENTE
 - Controla el ruido de los `LOW` (Paso 4a.5): muestra como máximo el «Tope de Minor» de `REVIEW.md` (5 por defecto) por revisor y, si la revisión anterior guardó `code-review-lows.json`, omite los `LOW` que se repiten sobre líneas cuyo contenido no cambió. Los `HIGH`/`MEDIUM` se muestran siempre
@@ -93,6 +94,7 @@ Los siguientes artefactos se usan en `$STORY_DIR`. Solo `story.md` y `design.md`
 - `{story_id}` — identificador de la historia (ej. `STORY-064`)
 - `{story_path}` — ruta explícita al directorio de la historia (opcional)
 - `--single-agent` — modo agente único para historias ≤3 archivos modificados (lanza solo el Tech-Lead-Reviewer)
+- `--sequential` — lanza los cuatro revisores uno tras otro: cada uno cuando el anterior devolvió el control (Paso 3c). Para runtimes con contexto limitado o un LLM local cuya caché de contexto se reparte entre las peticiones concurrentes (p. ej. llama-server con `--ctx-size 131072`), donde cuatro subagentes a la vez agotan la ventana. No cambia el bloque de contexto, los informes parciales, el árbitro ni el veredicto. Con `--single-agent` no tiene efecto: solo hay un revisor
 
 ---
 
@@ -134,7 +136,7 @@ Se carga **solo** ese archivo: sus criterios son todas sus líneas `- [ ]`. Es e
 - **Modo manual** (`/story-code-review {story_id}`): interactivo, muestra progreso de cada agente en tiempo real
 - **Modo Agent** (invocado por orquestador): automático, reporta resultado consolidado al finalizar
 
-El flujo por defecto es siempre el equipo de cuatro agentes. El flag `--single-agent` es la excepción para historias muy pequeñas.
+El flujo por defecto es siempre el equipo de cuatro agentes, lanzados en paralelo. El flag `--sequential` conserva el equipo y solo cambia el lanzamiento: uno tras otro. El flag `--single-agent` es la excepción para historias muy pequeñas.
 
 ---
 
@@ -182,6 +184,8 @@ Si no se proporcionó ningún argumento, preguntar:
 ¿Qué historia deseas revisar?
 Proporciona el ID (ej. STORY-064) o la ruta completa al directorio.
 ```
+
+Los flags `--single-agent` y `--sequential` se aceptan en cualquier orden después del ID o de la ruta. Registrar `$LAUNCH_MODE = sequential` si se recibió `--sequential`; si no, `$LAUNCH_MODE = parallel`.
 
 #### 1b. Resolución del directorio de la historia
 
@@ -359,7 +363,7 @@ Mostrar resumen de carga:
 
 ---
 
-### Paso 3 — Preparar ejecución paralela
+### Paso 3 — Preparar la ejecución de los revisores
 
 #### 3a. Limpiar directorio temporal (idempotencia)
 
@@ -367,11 +371,11 @@ Eliminar el directorio `.tmp/story-code-review/{story_id}/` si existe y recrearl
 
 Esto impide que un informe anterior, aunque parezca válido, se consolide con evidencia de una ejecución nueva (NF-2).
 
-#### 3b. Lanzar cuatro agentes en paralelo
+#### 3b. Lanzar los cuatro agentes
 
 > **Mecanismo de invocación:** cada agente local se lanza leyendo su archivo `agents/<nombre>.agent.md` y creando un subagente `general-purpose` cuyo prompt es el contenido del archivo más el bloque de contexto con las variables resueltas. El subagente escribe en el `output:` declarado en su frontmatter y devuelve el control. Ver contrato completo en `docs/guides/best-practices-for-skills.md` (ADR-0002).
 
-Lanzar simultáneamente los siguientes subagentes, pasando a cada agente:
+Lanzar los siguientes subagentes según `$LAUNCH_MODE` (Paso 3c), pasando a cada agente:
 - `$STORY_ID`: id de la historia según el campo `id` del frontmatter de `story.md` (ej. `STORY-177`); es el valor de `{story_id}` en la ruta de salida de cada revisor
 - `$STORY_DIR`: ruta del directorio de la historia
 - `$REPO_PATH`: ruta raíz del repositorio (`$REPO_ROOT`)
@@ -406,7 +410,11 @@ En `--single-agent`, el Tech-Lead-Reviewer recibe el mismo bloque, `$REVIEW_PATH
 - Audita los archivos de la historia contra las fuentes de reglas, en este orden: primero los checklists de seguridad del proyecto — el glob `docs/guardrails/gr-*security*.md` bajo la raíz, unido a los checklists de seguridad enlazados desde la constitución o el DoD que existan, deduplicados por ruta —; después el checklist de un skill de seguridad instalado, que **lee** como fuente de reglas sin invocarlo; y, por último, su baseline embebido
 - Output: `.tmp/story-code-review/{story_id}/security-report.md`
 
-Mostrar progreso:
+#### 3c. Modo de lanzamiento
+
+El modo solo decide cuándo se lanza cada revisor. El bloque de contexto, los informes parciales, el árbitro (Paso 4) y el veredicto son los mismos en los dos modos, y los revisores no saben en cuál se los lanzó.
+
+**`$LAUNCH_MODE = parallel` (por defecto):** lanzar simultáneamente los cuatro subagentes. Mostrar progreso:
 ```
 ⚙️  Agentes lanzados en paralelo...
    🔍 Tech-Lead-Reviewer     → analizando calidad de código
@@ -417,6 +425,25 @@ Mostrar progreso:
 ```
 
 Esperar a que los cuatro finalicen antes de continuar.
+
+**`$LAUNCH_MODE = sequential` (`--sequential`):** lanzar los cuatro subagentes uno tras otro, en el orden fijo Tech-Lead-Reviewer → Product-Owner-Reviewer → Integration-Reviewer → Security-Reviewer (el mismo del desempate del Paso 4a.4):
+
+1. **Una sola delegación por mensaje:** lanzar el revisor N, esperar a que devuelva el control y solo entonces lanzar el N+1. Nunca dos delegaciones en el mismo mensaje.
+2. **Cada revisor se lanza una sola vez por ejecución**, haya escrito o no su informe.
+3. **Si un revisor falla o devuelve el control sin escribir su informe** (p. ej. el servidor del modelo responde `Context size has been exceeded`): no reintentar; continuar con el siguiente. El Paso 4a lo registra como revisor sin informe válido (`$REVIEWERS_BLOCKED`).
+4. **Entre lanzamientos, solo comprobar si existe el archivo de salida** del revisor que terminó, para el progreso. No leer los informes parciales: los lee el árbitro en el Paso 4a, y así la sesión principal no acumula su contenido.
+
+Mostrar la cabecera al lanzar el primero y una línea por revisor al terminar, con `✓` si su archivo de salida existe y `⚠️ sin informe` si no:
+```
+⚙️  Agentes lanzados en secuencia (--sequential)...
+   [1/4] 🔍 Tech-Lead-Reviewer     → analizando calidad de código ✓
+   [2/4] 📋 Product-Owner-Reviewer → verificando cobertura de requisitos ✓
+   [3/4] 🏗️  Integration-Reviewer   → validando integración con design.md ⚠️ sin informe
+   [4/4] 🔒 Security-Reviewer      → auditando seguridad de los archivos de la historia ✓
+   📁 Informes parciales     → .tmp/story-code-review/{story_id}/
+```
+
+Continuar al Paso 4 cuando el cuarto revisor haya devuelto el control.
 
 ---
 
@@ -921,6 +948,7 @@ Si `$VERDICT = BLOCKED`, mostrar `Veredicto: BLOCKED`, nombrar los revisores de 
 | Motor `low-ledger.js` o `node` no encontrados, exit distinto de `0` o salida incompleta (Paso 4a.5) | `⚠️ arrastre no comprobado: no se encontró el motor low-ledger.js o node — …` | Ningún `LOW` se omite por arrastre; el tope se sigue aplicando. Reinstalar el paquete corrige una copia instalada sin el motor |
 | `record` falla o el motor no está (Paso 5c) | `⚠️ No se pudo escribir code-review-lows.json — la próxima ronda mostrará de nuevo estos LOW` | Continuar: el informe y el veredicto no cambian |
 | «Tope de Minor» de `REVIEW.md` ausente o ilegible (Paso 4a.5) | — (`tope 5 LOW por revisor (por defecto (REVIEW.md sin tope declarado))` en `Control de LOW`) | Usar el tope por defecto de 5 y continuar |
+| Revisor que falla o devuelve el control sin informe con `--sequential` (p. ej. contexto del modelo excedido, Paso 3c) | — (`⚠️ sin informe` en su línea de progreso) | Continuar con el siguiente revisor sin reintentar; el Paso 4a lo trata como revisor sin informe válido |
 | Informe de revisor ausente o con frontmatter inválido, sin otros hallazgos bloqueantes | `Veredicto: BLOCKED` con el nombre del revisor | Generar reporte y restaurar `IMPLEMENT/DONE`; no generar `fix-directives.md` |
 | Hallazgo `HIGH`/`MEDIUM` sin `Archivo:Línea` válido o sin escenario de fallo (Paso 4a.3) | — (prefijo `**[no verificado — <motivo>]**` en el informe) | Marcarlo `no verificado`: figura en el informe con su severidad original, pero no cuenta para `max-severity`, el veredicto ni `fix-directives.md`; se cuenta en `{{DECISION_RATIONALE}}` |
 | Duda sobre si dos hallazgos piden la misma corrección (Paso 4a.4) | — | No fusionarlos: quedan como hallazgos separados |

@@ -22,7 +22,7 @@ related: []
 ## Alcance
 Permitir a los clientes pagar sus pedidos en línea con tarjeta.
 
-## Historias
+## Features/Historias
 - [ ] **STORY-010** — Pasarela de pago: integración con el proveedor de pagos
 - [x] **STORY-011** — Recibos: envío del recibo por correo
 - Reembolsos: devolución total o parcial

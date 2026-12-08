@@ -20,7 +20,7 @@ Cierra el bucle de `PLAN` (`epic-analyze → NEEDS-REFINEMENT → epic-refine �
 **Qué hace este skill:**
 - Lee el `verdict` del reporte de análisis y solo trabaja con `NEEDS-REFINEMENT`.
 - Revalida cada hallazgo contra los archivos actuales y lo clasifica en *aplicable · ya resuelto · fuera de alcance*.
-- Corrige INT-02 (añade la línea F2/F3 de la historia huérfana), INT-03 (deja una sola línea) y MAD-02 (retira la entrada `related` rota).
+- Corrige INT-02 (añade la línea F2/F3 de la historia huérfana), INT-03 (deja una sola línea) y MAD-02 (retira la entrada `related` rota). En una épica agrupada por feature, la huérfana va bajo la feature que elige el PO en el plan o, sin elección (y siempre con `--auto`), antes del primer encabezado de feature: nunca bajo una feature que el PO no eligió.
 - Asigna la cobertura de SAL-01/SAL-02 (criterio de salida o smoke test sin cobertura) a la historia de cierre: la única con evidencia `parcial` sin dependientes, a la que añade un AC de cierre y una cita E1.
 - Detecta por su cuenta (familia `COH`, propia de este skill) los slugs de historia que un `/story-split` dejó obsoletos en el índice y en los `related`, y los reemplaza por el del único directorio con el mismo ID.
 - Muestra un único plan, pide confirmación (o aplica en `--auto`), crea los `.bak` y escribe cada archivo una sola vez.
@@ -58,7 +58,7 @@ Cierra el bucle de `PLAN` (`epic-analyze → NEEDS-REFINEMENT → epic-refine �
 
 | Modo | Activación | Preguntas | Salida |
 |---|---|---|---|
-| Manual (por defecto) | `/epic-refine <epica>` | Argumento ausente o ambiguo (Paso 1) y `¿Aplicar el plan? (s / n)` (Paso 5) | Resumen en consola (Paso 9) |
+| Manual (por defecto) | `/epic-refine <epica>` | Argumento ausente o ambiguo (Paso 1), la feature de cada huérfana en una épica agrupada y `¿Aplicar el plan? (s / n)` (Paso 5) | Resumen en consola (Paso 9) |
 | Agent | `--auto` o invocado por un orquestador | Ninguna: aplica sin preguntar; ausencia o ambigüedad detienen con `❌` | Bloque de retorno (Paso 9) |
 
 ## Restricciones / Reglas
@@ -160,6 +160,18 @@ Clasificar cada hallazgo contra el estado **actual** de los archivos, con las re
 Un hallazgo cuya historia solo existe archivada queda fuera de alcance con responsable `PO` y nota `historia archivada: registro histórico`. La revalidación hace segura la re-ejecución tras un fallo parcial: lo ya escrito se clasifica «ya resuelto» y no se vuelve a escribir ni se sobrescribe su `.bak`.
 
 ### Paso 5 — Plan consolidado y confirmación
+
+**Feature de una huérfana (INT-02 en una épica agrupada).** Solo en modo manual y solo si la sección de historias tiene encabezados de feature `### `: antes de construir el plan consolidado, por cada INT-02 aplicable y en orden `STORY-NNN` ascendente, pregunta:
+
+```
+¿Bajo qué feature va STORY-NNN — <Nombre>?
+  1. ### <primer encabezado de feature>
+  2. ### <segundo encabezado de feature>
+  …
+(Enter: ninguna)
+```
+
+Un número de la lista coloca la línea bajo esa feature; Enter o cualquier otra respuesta la coloca antes del primer encabezado de feature, fuera de los grupos. Con `--auto` no se pregunta y se aplica siempre «ninguna». La posición exacta y la columna **Ubicación** siguen «Posición» de INT-02 en [references/int-corrections.md](references/int-corrections.md).
 
 Construir, en memoria y sin escribir, un cambio `C-NN` por cada modificación de los hallazgos aplicables, ordenados por archivo (`epic.md` primero, después los `story.md` por `STORY-NNN`) y, dentro de cada archivo, por línea:
 

@@ -30,8 +30,13 @@ const KEYLESS_TEMPLATE = path.join(FIXTURES, 'templates', 'epic-template-sin-cla
 const engine = require(ENGINE);
 const epicTemplate = require(path.join(SKILL_DIR, 'scripts', 'epic-template.js'));
 
-const V2_HEADINGS = ['Objetivo', 'Alcance', 'Historias', 'Criterios de salida', 'Smoke tests', 'Notas'];
+const V2_HEADINGS = ['Objetivo', 'Alcance', 'Features/Historias', 'Criterios de salida', 'Smoke tests', 'Notas'];
 const V2_CLAVES = ['objetivo', 'alcance', 'historias', 'criterios-salida', 'smoke-tests', 'notas'];
+// STORY-213: el contrato del template suma la sección opcional «Fuera de alcance»; V2_* siguen siendo las
+// obligatorias, que son las únicas que la migración inserta en una épica.
+const TEMPLATE_HEADINGS = ['Objetivo', 'Alcance', 'Fuera de alcance', 'Features/Historias', 'Criterios de salida', 'Smoke tests', 'Notas'];
+const TEMPLATE_CLAVES = ['objetivo', 'alcance', 'fuera-de-alcance', 'historias', 'criterios-salida', 'smoke-tests', 'notas'];
+const OPTIONAL_CLAVES = ['fuera-de-alcance'];
 const REMOVED_SECTIONS = [
   'Descripción', 'Requerimiento', 'Impacto en Procesos Claves', 'Dependencias Críticas',
   'Riesgos', 'Criterios de éxito', 'Notas adicionales', 'Flujos Críticos',
@@ -74,25 +79,29 @@ const h2Titles = (text) => text.split('\n').filter((line) => line.startsWith('##
 // Template v2 (UT-001…UT-004, T028)
 // ---------------------------------------------------------------------------
 
-test('UT-001: el template de épica tiene como máximo 45 líneas', () => {
+test('UT-001: el template de épica tiene como máximo 49 líneas', () => {
+  // STORY-213: 45 → 49 por la sección opcional «Fuera de alcance» (encabezado, guía, ejemplo y separador).
   const lines = read(CENTRAL).replace(/\n$/, '').split('\n');
-  assert.ok(lines.length <= 45, `el template tiene ${lines.length} líneas`);
+  assert.ok(lines.length <= 49, `el template tiene ${lines.length} líneas`);
 });
 
 test('UT-002: el template central y el seed de epic-creation son idénticos byte a byte', () => {
   assert.ok(fs.readFileSync(CENTRAL).equals(fs.readFileSync(SEED)), 'docs/templates/epic-template.md difiere del seed');
 });
 
-test('UT-003: exactamente 6 secciones obligatorias en orden, con claves únicas y sin opcionales', () => {
+test('UT-003: 6 secciones obligatorias y la opcional «Fuera de alcance», en orden y con claves únicas (STORY-213)', () => {
   const text = read(CENTRAL);
   const headings = text.split('\n').filter((line) => line.startsWith('## '));
-  assert.equal(headings.length, 6, headings.join('\n'));
-  for (const heading of headings) assert.ok(heading.includes('<!-- sección obligatoria'), heading);
-  assert.ok(!text.includes('<!-- sección opcional'));
+  assert.equal(headings.length, 7, headings.join('\n'));
   const contract = v2Contract();
-  assert.deepEqual(contract.map((entry) => entry.heading), V2_HEADINGS);
-  assert.deepEqual(contract.map((entry) => entry.clave), V2_CLAVES);
-  assert.ok(contract.every((entry) => entry.obligatoria));
+  assert.deepEqual(contract.map((entry) => entry.heading), TEMPLATE_HEADINGS);
+  assert.deepEqual(contract.map((entry) => entry.clave), TEMPLATE_CLAVES);
+  headings.forEach((heading, i) => {
+    const optional = OPTIONAL_CLAVES.includes(TEMPLATE_CLAVES[i]);
+    assert.ok(heading.includes(optional ? '<!-- sección opcional' : '<!-- sección obligatoria'), heading);
+    assert.equal(contract[i].obligatoria, !optional, heading);
+  });
+  assert.deepEqual(contract.filter((entry) => entry.obligatoria).map((entry) => entry.clave), V2_CLAVES);
   for (const removed of REMOVED_SECTIONS) {
     assert.ok(!headings.some((heading) => heading.slice(3).startsWith(removed)), `sección eliminada presente: ${removed}`);
     assert.ok(!text.includes(`**${removed}`), `párrafo eliminado presente: ${removed}`);
@@ -108,12 +117,15 @@ test('UT-003b: guías de AC-2…AC-6 presentes y ejemplo de Historias en F1', ()
     return next < 0 ? rest : rest.slice(0, next);
   };
   assert.ok(text.indexOf('## Objetivo') < text.indexOf('## Alcance'), 'Objetivo debe ser la primera sección');
-  assert.ok(text.indexOf('## Alcance') < text.indexOf('## Historias'), 'Alcance debe preceder a Historias');
+  assert.ok(text.indexOf('## Alcance') < text.indexOf('## Fuera de alcance'), 'Alcance debe preceder a Fuera de alcance');
+  assert.ok(text.indexOf('## Fuera de alcance') < text.indexOf('## Features/Historias'), 'Fuera de alcance debe preceder a Features/Historias');
+  assert.match(block('Fuera de alcance'), /Opcional/);
+  assert.match(block('Fuera de alcance'), /NO abordará/);
   assert.match(block('Objetivo'), /una oración/);
   assert.match(block('Alcance'), /Output-oriented/);
   assert.match(block('Alcance'), /product\/vision\.md/);
   assert.match(block('Alcance'), /requirements\//);
-  const historias = block('Historias');
+  const historias = block('Features/Historias');
   assert.ok(historias.includes('- [Nombre]: [desc]'), 'falta el formato planificada (F1)');
   assert.ok(historias.includes('- [ ] **STORY-NNN** — [Nombre]: [desc]'), 'falta el formato creada (F2)');
   assert.ok(historias.includes('- [x] **STORY-NNN** — [Nombre]: [desc]'), 'falta el formato completada (F3)');
@@ -130,6 +142,33 @@ test('UT-003b: guías de AC-2…AC-6 presentes y ejemplo de Historias en F1', ()
   const headings = text.split('\n').filter((line) => line.startsWith('## '));
   assert.ok(headings[headings.length - 1].startsWith('## Notas'), 'Notas debe ser la última sección');
   assert.match(block('Notas'), /Opcional/);
+});
+
+test('UT-003d: Features/Historias agrupa sus ejemplos bajo encabezados de feature y define los términos (STORY-208 AC-1)', () => {
+  const text = read(CENTRAL);
+  const start = text.indexOf('## Features/Historias');
+  assert.ok(start >= 0, 'falta la sección ## Features/Historias');
+  const rest = text.slice(start + 3);
+  const section = rest.slice(0, rest.search(/^## /m)).split('\n');
+  const features = section.map((line, i) => [line, i]).filter(([line]) => /^### [^-\n]+-[^-\n]+-[^-\n]+:$/.test(line));
+  assert.equal(features.length, 2, section.join('\n'));
+  for (const [line, i] of features) assert.match(section[i + 1] ?? '', /^- /, `la feature no va seguida de una historia: ${line}`);
+  assert.equal(section.filter((line) => line.startsWith('### ')).length, 2, 'todo ### de la sección debe ser un encabezado de feature válido');
+  const guide = section.filter((line) => !line.startsWith('### ') && !line.startsWith('- ')).join('\n');
+  for (const term of ['Compras', 'Gestionar pedidos', 'Cancelar pedido', 'F1', 'F2', 'F3']) assert.ok(guide.includes(term), `la guía no menciona ${term}`);
+});
+
+test('UT-003e: domain-epic-lifecycle §9 describe los encabezados de feature junto a F1/F2/F3 (STORY-208 AC-1)', () => {
+  const domain = read(path.join(REPO_ROOT, 'docs', 'domains', 'domain-epic-lifecycle.md'));
+  const start = domain.indexOf('Estructura de `epic.md`');
+  assert.ok(start >= 0, 'falta la sección «Estructura de epic.md»');
+  const rest = domain.slice(start);
+  const next = rest.slice(1).search(/^## /m);
+  const s9 = next < 0 ? rest : rest.slice(0, next + 1);
+  assert.ok(s9.includes('### <Dominio>-<Capacidad>-<Feature>:'), 'falta el encabezado de feature en §9');
+  assert.match(s9, /^\|[^\n]*`historias`[^\n]*Features\/Historias[^\n]*\|$/m, 'la fila historias no declara «Features/Historias»');
+  for (const format of ['F1', 'F2', 'F3']) assert.ok(s9.includes(format), `§9 no menciona ${format}`);
+  assert.match(s9, /^\|[^\n]*`fuera-de-alcance`[^\n]*opcional[^\n]*\|$/m, 'la tabla de §9 no declara la clave opcional fuera-de-alcance (STORY-213)');
 });
 
 test('UT-003c: frontmatter mínimo con status DEFINE y sin campos retirados', () => {
@@ -158,8 +197,10 @@ test('UT-004: IDs y slugs con guion ASCII; el raya U+2014 solo separa **STORY-NN
 // readTemplateContract (UT-020, UT-021)
 // ---------------------------------------------------------------------------
 
-test('UT-020: readTemplateContract devuelve las 6 entradas en el orden del template', () => {
-  assert.deepEqual(v2Contract(), V2_HEADINGS.map((heading, i) => ({ heading, clave: V2_CLAVES[i], obligatoria: true })));
+test('UT-020: readTemplateContract devuelve las 7 entradas en el orden del template', () => {
+  assert.deepEqual(v2Contract(), TEMPLATE_HEADINGS.map((heading, i) => ({
+    heading, clave: TEMPLATE_CLAVES[i], obligatoria: !OPTIONAL_CLAVES.includes(TEMPLATE_CLAVES[i]),
+  })));
   const custom = customContract();
   assert.deepEqual(custom.map((entry) => entry.heading), ['Objetivo técnico', 'Features', 'Bitácora', 'Pruebas de humo', 'Definición de terminado']);
   assert.deepEqual(custom.map((entry) => entry.clave), ['alcance', 'historias', 'notas', 'smoke-tests', 'criterios-salida']);
@@ -214,7 +255,7 @@ test('UT-006: R7 convierte las líneas de Historias a F1/F2/F3 conservando el ch
   ].join('\n');
   const { content, findings } = epicTemplate.planEpicMigration(epic, v2Contract());
   assert.deepEqual(findings, []);
-  const historias = content.slice(content.indexOf('## Historias'), content.indexOf('## Criterios de salida'));
+  const historias = content.slice(content.indexOf('## Features/Historias'), content.indexOf('## Criterios de salida'));
   assert.deepEqual(historias.trim().split('\n').slice(1), [
     '- [ ] **STORY-101** — Uno: primera',
     '- [x] **STORY-102** — Dos: segunda',
@@ -326,6 +367,20 @@ test('UT-014: la migración es un punto fijo y una épica que ya cumple no cambi
   const custom = customContract();
   const once = epicTemplate.planEpicMigration(fixture('EPIC-01-v1-completa'), custom);
   assert.equal(epicTemplate.planEpicMigration(once.content, custom).changed, false);
+});
+
+test('UT-023: la migración no inserta la sección opcional Fuera de alcance y conserva una existente (STORY-213)', () => {
+  const contract = v2Contract();
+  const without = fixture('EPIC-01-v1-completa', 'expected.md');
+  const plain = epicTemplate.planEpicMigration(without, contract);
+  assert.equal(plain.changed, false);
+  assert.doesNotMatch(plain.content, /^## Fuera de alcance/m);
+  const withSection = without.replace(/\n## Features\/Historias\n/, '\n## Fuera de alcance\n- Devoluciones de pedidos entregados\n\n## Features/Historias\n');
+  assert.notEqual(withSection, without, 'la fixture debe tener la sección Features/Historias');
+  const kept = epicTemplate.planEpicMigration(withSection, contract);
+  assert.deepEqual(kept.findings, []);
+  assert.equal(kept.changed, false, kept.content);
+  assert.equal(kept.content, withSection);
 });
 
 test('UT-022: la migración hacia un template personalizado usa sus títulos y su orden', () => {

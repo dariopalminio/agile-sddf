@@ -176,20 +176,22 @@ El template `templates/epic-template.md` (seed en `epic-creation/assets/`) defin
 cada `epic.md`. Los skills la leen en runtime: **la estructura es libre, el formato de línea es fijo**.
 
 **Contrato por claves.** Cada sección `##` del template lleva en su marcador una clave estable
-(`<!-- sección obligatoria · clave: <clave> -->`). Los skills localizan las secciones **por clave** y
-leen su título del template; nunca escriben un título fijo.
+(`<!-- sección obligatoria · clave: <clave> -->` o `<!-- sección opcional · clave: <clave> -->`). Los skills
+localizan las secciones **por clave** y leen su título del template; nunca escriben un título fijo. Una
+sección opcional ausente de una épica no se exige ni la inserta la migración.
 
 | Clave | Sección v2 (título por defecto) | Regla de máquina |
 |---|---|---|
 | `alcance` | Alcance | — (output-oriented; el valor de negocio vive en `product/vision.md` o `requirements/`) |
-| `historias` | Historias | Formatos F1/F2/F3 (abajo) |
+| `fuera-de-alcance` | Fuera de alcance | — (sección opcional: qué NO aborda la épica; ningún gate la exige ni la migración la inserta) |
+| `historias` | Features/Historias | Formatos F1/F2/F3 y encabezados de feature (abajo) |
 | `criterios-salida` | Criterios de salida | — (criterios técnicos verificables) |
 | `smoke-tests` | Smoke tests | Patrón `SMOKE-N` + `gherkin` (abajo) |
 | `notas` | Notas | — (encabezado obligatorio, contenido opcional) |
 
 | El usuario puede cambiar en el template | Es contrato fijo |
 |---|---|
-| Títulos de las secciones, su orden, añadir o quitar secciones, comentarios guía, obligatoriedad, claves de frontmatter | La `clave:` de cada sección que conserve · el formato F1/F2/F3 de `historias` · el patrón `SMOKE-N` + `gherkin` de `smoke-tests` |
+| Títulos de las secciones, su orden, añadir o quitar secciones, comentarios guía, obligatoriedad, claves de frontmatter | La `clave:` de cada sección que conserve · el formato F1/F2/F3 de `historias` · el encabezado de feature `### <Dominio>-<Capacidad>-<Feature>:` de `historias` · el patrón `SMOKE-N` + `gherkin` de `smoke-tests` |
 
 **Lectura del template** (procedimiento único): resolver primero el template —
 `$SPECS_BASE/templates/epic-template.md`; si no existe, el seed `epic-creation/assets/epic-template.md`;
@@ -204,11 +206,27 @@ desactiva esa regla. Implementación de referencia: `readTemplateContract` en
 
 | ID | Estado | Forma | Transición y responsable |
 |---|---|---|---|
-| F1 | planificada, sin ID | `- <Nombre>: <descripción>` (sin checkbox ni `STORY-NNN`; `- [Por completar]` es F1 válido) | la escriben `epic-creation` y `epic-from-project-plan` desde `product/roadmap.md` |
+| F1 | planificada, sin ID | `- <Nombre>: <descripción>` (sin checkbox ni `STORY-NNN`; `- [Por completar]` es F1 válido) | la escriben `epic-creation` (bajo el encabezado de su feature) y `epic-from-project-plan` (lista plana) desde `product/roadmap.md` |
 | F2 | creada | `- [ ] **STORY-NNN** — <Nombre>: <descripción>` | F1 → F2: `epic-generate-stories`, `epic-generate-all-stories` (asignan el ID) |
 | F3 | completada | `- [x] **STORY-NNN** — <Nombre>: <descripción>` | F2 → F3: `story-implement` (11d), `story-implement-tasks` (4c) |
 
 `STORY-NNN` usa guion ASCII; el separador tras `**STORY-NNN**` es la raya `—` (U+2014).
+
+**Encabezados de feature** (STORY-208): las historias de `historias` se agrupan bajo la feature que implementan con un
+encabezado `### <Dominio>-<Capacidad>-<Feature>:`, con los términos de [[glossary]]: el **dominio** es un área
+funcional del producto (p. ej. Compras), la **capacidad** es una capacidad reconocible dentro de ese dominio (p. ej.
+Gestionar pedidos), la **feature** es un comportamiento concreto dentro de esa capacidad (p. ej. Cancelar pedido) y la
+**historia** es la unidad de trabajo que implementa la feature; una feature agrupa una o varias historias.
+
+* **Forma:** el texto tras `### ` termina en `:` y el texto previo se divide por el guion ASCII `-` en exactamente tres
+  partes no vacías (sin espacios en los extremos); los nombres no llevan guiones internos. Defecto si no:
+  `formato-feature`.
+* **Feature no vacía:** entre el encabezado y el siguiente `### ` o el fin de la sección hay al menos una línea de nivel
+  superior `- `. Defecto si no: `feature-sin-historias`.
+* Las líneas bajo una feature conservan F1/F2/F3. Una sección sin encabezados de feature (lista plana) sigue siendo
+  válida, y también las líneas `- ` anteriores al primer encabezado.
+* Los lectores del índice delimitan la sección desde su `## ` hasta el siguiente `## ` y solo leen las líneas `- ` de
+  nivel superior: un `###` no es una historia ni cierra la sección. `####` o más no son encabezados de feature.
 
 **Smoke tests:** cada escenario es un encabezado `### SMOKE-N — <nombre>` seguido de un bloque
 `gherkin` con `Escenario:`, `Dado`, `Cuando` y `Entonces`. Los IDs `SMOKE-N` son estables: no se

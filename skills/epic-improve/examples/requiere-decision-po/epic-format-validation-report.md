@@ -27,8 +27,8 @@ updated: 2026-10-21
 
 | ID | Tipo | Ubicación | Encontrado | Corrección esperada |
 |---|---|---|---|---|
-| D-1 | seccion-faltante | tras ## Historias | — | añadir ## Criterios de salida según docs/templates/epic-template.md |
-| D-2 | formato-historias | línea 23 (## Historias) | `- [ ] Exportar CSV — permite exportar datos` | F1 `- <Nombre>: <descripción>`, F2 `- [ ] **STORY-NNN** — <Nombre>: <descripción>` o F3 `- [x] **STORY-NNN** — <Nombre>: <descripción>` |
+| D-1 | seccion-faltante | tras ## Features/Historias | — | añadir ## Criterios de salida según docs/templates/epic-template.md |
+| D-2 | formato-historias | línea 23 (## Features/Historias) | `- [ ] Exportar CSV — permite exportar datos` | F1 `- <Nombre>: <descripción>`, F2 `- [ ] **STORY-NNN** — <Nombre>: <descripción>` o F3 `- [x] **STORY-NNN** — <Nombre>: <descripción>` |
 
 ## Migración
 Si la épica se creó con una versión anterior del template → `/memory-system migrate --from=epic-template-v1`

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "generated": "2026-12-06",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-analyze/SKILL.md:416-423",
+      "description": "Correlación 4: no aclara si el ❌ por exclusiones genera también el D genérico (doble registro)",
+      "hash": "478f8080b67e62a0"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-analyze/evals/evals.json:313-318",
+      "description": "TC-012/TC-016 no exigen **Tipo:** D en contains",
+      "hash": "bb91b4ae8c1b4ecd"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-analyze/evals/evals.json:366-366",
+      "description": "TC-014 not_contains del elemento es más estricto que AC-2",
+      "hash": "7abf9dd3a4438ff9"
+    },
+    {
+      "id": "L4",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-214-avisar-historia-fuera-de-alcance-epica/story.md:57-57",
+      "description": "Regla-4 rama sin épica padre sin eval nuevo",
+      "hash": "462a52c8b3cd905a"
+    },
+    {
+      "id": "L5",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-analyze/SKILL.md:352-352",
+      "description": "Paso 5b: límite de sección sin «fuera de bloques de código»",
+      "hash": "8b2bc3d83eb9c328"
+    },
+    {
+      "id": "L6",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-analyze/SKILL.md:351-351",
+      "description": "Paso 5b: clave fuera-de-alcance repetida en el template no contemplada",
+      "hash": "b1edd2b006ececbb"
+    }
+  ]
+}

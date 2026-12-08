@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated": "2026-12-08",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md:193-193",
+      "description": "Etiqueta C-1 de la tabla envuelta en backticks exteriores; dos formas para la misma etiqueta",
+      "hash": "7e3554637c04bcc2"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-generate-stories/SKILL.md.bak:1-1",
+      "description": "Backup SKILL.md.bak versionado en skills/: se publica en npm y se instala en los runtimes",
+      "hash": "cb3f91d54eee30e5"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/epic-generate-stories/evals/evals.json:366-366",
+      "description": "TC-014 comprueba la etiqueta C-1 como subcadena, no la línea fija del resumen",
+      "hash": "8803c2bb81a91a91"
+    }
+  ]
+}

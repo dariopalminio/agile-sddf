@@ -1,6 +1,6 @@
 {
   "skill": "epic-analyze",
-  "version": "1.8.0",
+  "version": "1.9.1",
   "description": "Casos de prueba para epic-analyze (STORY-120): cruza la sección de historias de epic.md (localizada por la clave 'historias' del template de épica) con los story.md que declaran la épica como parent, escribe <EPIC_DIR>/epic-analyze-report.md desde un template leído en runtime (central → seed) con hallazgos INT-01…INT-06 y un veredicto APPROVED / NEEDS-REFINEMENT; desde STORY-121 añade la familia SAL-01…SAL-04 (cobertura de criterios de salida y smoke tests por las historias, con evidencia E1 mención explícita / E2 AC que verifica) y la tabla de cobertura del contrato de salida; desde STORY-122 añade la familia MAD-01…MAD-03 (madurez de las historias hijas: estado mínimo SPECIFY/DONE y referencias related a historias o épicas resolubles por ID), todos WARNING; nunca modifica epic.md ni story.md y se detiene sin escribir ante una épica no resuelta o un template ausente; desde BUG-003 un criterio con ID declarado (`**CS-<id>** — …`) se cubre por la mención de su ID (E1, como SMOKE-<N>), el reporte lo etiqueta con ese ID y cita su enunciado literal de epic.md. Desde STORY-204 añade la familia DES (DES-01, WARNING: un archivo de cambio de la línea `Archivos de cambio` compartido por ≥ 2 historias hijas activas).",
   "cases": [
     {
@@ -17,7 +17,7 @@
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: slug: EPIC-30-ejemplo", "5: title: \"Épica de ejemplo\"",
           "6: status: PLAN", "7: substatus: IN-PROGRESS", "8: created: 2026-10-01", "9: updated: 2026-10-01", "10: ---",
           "11: ", "12: # Épica: Épica de ejemplo", "13: ", "14: ## Alcance", "15: Gestionar el listado de clientes.", "16: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ", "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->", "22: - [ ] El listado y el filtro funcionan.", "23: ", "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->", "25: ### SMOKE-1 — Listado visible", "26: ```gherkin", "27: Escenario: Listado visible", "28:   Dado clientes registrados", "29:   Cuando el usuario abre el listado", "30:   Entonces ve los clientes paginados", "31: ```"
@@ -29,7 +29,7 @@
           { "path": "changes/STORY-305-otra-cosa/story.md", "parent": "EPIC-300-otra", "status": "SPECIFY", "substatus": "DONE", "related": [] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "docs/templates/epic-analyze-report-template.md": "no existe",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
@@ -54,7 +54,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-203** — Exportar clientes: descarga el listado.",
           "20: ", "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->", "22: - [ ] El listado funciona.", "23: ", "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->", "25: ### SMOKE-1 — Listado visible", "26: ```gherkin", "27: Escenario: Listado visible", "28:   Dado clientes registrados", "29:   Cuando el usuario abre el listado", "30:   Entonces ve los clientes paginados", "31: ```"
@@ -64,7 +64,7 @@
           { "path": "changes/STORY-201-listar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia", "8: ## 📎 Notas", "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica."] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -87,7 +87,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [x] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ", "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->", "22: - [ ] El listado funciona.", "23: ", "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->", "25: ### SMOKE-1 — Listado visible", "26: ```gherkin", "27: Escenario: Listado visible", "28:   Dado clientes registrados", "29:   Cuando el usuario abre el listado", "30:   Entonces ve los clientes paginados", "31: ```"
@@ -99,7 +99,7 @@
           { "path": "changes/STORY-204-auditar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -122,7 +122,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
@@ -134,7 +134,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia", "8: ## 📎 Notas", "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica."] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -157,7 +157,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: - Exportar CSV: exporta el listado en CSV.",
@@ -169,7 +169,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -192,7 +192,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - Listar clientes: muestra el listado paginado.",
           "19: - Filtrar clientes: filtra el listado por estado.",
           "20: - Exportar CSV: exporta el listado en CSV.",
@@ -201,7 +201,7 @@
         ],
         "stories": [],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias' y no declara las claves criterios-salida ni smoke-tests (el proyecto retiró esas secciones de su contrato)",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y no declara las claves criterios-salida ni smoke-tests (el proyecto retiró esas secciones de su contrato)",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -241,7 +241,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ", "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->", "22: - [ ] El listado funciona.", "23: ", "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->", "25: ### SMOKE-1 — Listado visible", "26: ```gherkin", "27: Escenario: Listado visible", "28:   Dado clientes registrados", "29:   Cuando el usuario abre el listado", "30:   Entonces ve los clientes paginados", "31: ```"
@@ -252,7 +252,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "previous_report": {
@@ -280,7 +280,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: ", "20: ## Criterios de salida"
         ],
@@ -288,7 +288,7 @@
           { "path": "changes/STORY-201-listar-clientes/story.md", "parent": "EPIC-30-ejemplo" }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias'",
           "docs/templates/epic-analyze-report-template.md": "no existe",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "no existe (seed eliminado en este escenario)"
         },
@@ -312,7 +312,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ", "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->", "22: - [ ] El listado funciona.", "23: ", "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->", "25: ### SMOKE-1 — Listado visible", "26: ```gherkin", "27: Escenario: Listado visible", "28:   Dado clientes registrados", "29:   Cuando el usuario abre el listado", "30:   Entonces ve los clientes paginados", "31: ```"
@@ -323,7 +323,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -346,7 +346,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: deriva el veredicto de los hallazgos.",
           "20: ",
@@ -358,7 +358,7 @@
           { "path": "changes/STORY-202-calcular-veredicto/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Calcular veredicto", "8: ## ✅ Criterios de aceptación", "9: ### AC-1 — Veredicto aprobado", "10: ```gherkin", "11: Dado una épica sin hallazgos", "12: Cuando se ejecuta \"/epic-analyze EPIC-30\"", "13: Entonces el reporte declara el veredicto \"APPROVED\"", "14: ```"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -381,7 +381,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: deriva el veredicto de los hallazgos.",
           "20: ",
@@ -393,7 +393,7 @@
           { "path": "changes/STORY-202-calcular-veredicto/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Calcular veredicto", "8: ## ✅ Criterios de aceptación", "9: ### AC-1 — Orden del índice", "10: ```gherkin", "11: Dado una épica con tres historias", "12: Cuando se ejecuta \"/epic-analyze EPIC-30\"", "13: Entonces la tabla del índice lista las historias ordenadas por ID", "14: ```"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -416,7 +416,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -428,7 +428,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes", "8: ## ✅ Criterios de aceptación", "9: ### AC-1 — Filtro por estado", "10: ```gherkin", "11: Dado clientes activos e inactivos", "12: Cuando el usuario filtra por \"activo\"", "13: Entonces el listado muestra solo los clientes activos", "14: ```"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -451,7 +451,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -462,7 +462,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -485,7 +485,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -497,7 +497,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -520,7 +520,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: deriva el veredicto de los hallazgos.",
           "20: - [ ] **STORY-203** — Notas del análisis: lista observaciones.",
@@ -534,7 +534,7 @@
           { "path": "changes/STORY-203-notas-analisis/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Notas del análisis", "8: ## Fuera de alcance (Non-Goals)", "9: - El flujo de SMOKE-2 → STORY-205."] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -557,7 +557,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -569,7 +569,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "CANCELED", "related": [], "body_lines": ["1: ---", "2: status: CANCELED", "3: parent: EPIC-30-ejemplo", "4: ---", "5: # Historia: Filtrar clientes", "6: ## 📎 Notas", "7: - Cubre el criterio de salida `El listado funciona.` de la épica."] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -592,7 +592,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -604,7 +604,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "previous_report": {
@@ -637,7 +637,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -659,7 +659,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": ["EPIC-30-ejemplo", "STORY-201"], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: [EPIC-30-ejemplo, STORY-201]", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -687,7 +687,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -709,7 +709,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "IN-PROGRESS", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: IN-PROGRESS", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -737,7 +737,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -759,7 +759,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -787,7 +787,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -809,7 +809,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "CANCELED", "related": ["STORY-999"], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: CANCELED", "4: related:", "5:   - STORY-999", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -837,7 +837,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -859,7 +859,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -887,7 +887,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: - [ ] **STORY-203** — Exportar clientes: descarga el listado.",
@@ -915,7 +915,7 @@
           { "path": "changes/STORY-205-ordenar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "BACKLOG", "substatus": "READY", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: BACKLOG", "4: substatus: READY", "5: related: []", "6: ---", "7: # Historia: Ordenar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -943,7 +943,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -965,7 +965,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "previous_report": {
@@ -993,7 +993,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ", "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->", "22: - [ ] El listado funciona.", "23: ", "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->", "25: ### SMOKE-1 — Listado visible", "26: ```gherkin", "27: Escenario: Listado visible", "28:   Dado clientes registrados", "29:   Cuando el usuario abre el listado", "30:   Entonces ve los clientes paginados", "31: ```"
@@ -1004,7 +1004,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia", "8: ## 📎 Notas", "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica."] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -1019,7 +1019,7 @@
       "id": "TC-027",
       "name": "epica-sin-seccion-de-historias-int-06",
       "type": "error-handling",
-      "description": "CR-001 (INT-06): el template de épica declara la sección con clave 'historias' (título 'Historias'), pero epic.md de EPIC-30-ejemplo no tiene ese encabezado. STORY-201 tiene parent: EPIC-30-ejemplo. Se espera un hallazgo ERROR INT-06 (no hay índice que analizar), la Vía B se evalúa igual (STORY-201 aparece como huérfana INT-02) y el veredicto es NEEDS-REFINEMENT.",
+      "description": "CR-001 (INT-06): el template de épica declara la sección con clave 'historias' (título 'Features/Historias'), pero epic.md de EPIC-30-ejemplo no tiene ese encabezado. STORY-201 tiene parent: EPIC-30-ejemplo. Se espera un hallazgo ERROR INT-06 (no hay índice que analizar), la Vía B se evalúa igual (STORY-201 aparece como huérfana INT-02) y el veredicto es NEEDS-REFINEMENT.",
       "input": {
         "invocation": "/epic-analyze EPIC-30",
         "mode": "manual",
@@ -1035,7 +1035,7 @@
           { "path": "changes/STORY-201-listar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia", "8: ## 📎 Notas", "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica."] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -1058,7 +1058,7 @@
         "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
         "epic_md_lines": [
           "1: ---", "2: type: epic", "3: id: EPIC-30", "4: title: \"Épica de ejemplo\"", "5: ---", "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -1070,7 +1070,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -1100,7 +1100,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [x] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -1154,7 +1154,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -1221,7 +1221,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: deriva el veredicto de los hallazgos.",
           "20: ",
@@ -1291,7 +1291,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-12"
@@ -1336,7 +1336,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: deriva el veredicto de los hallazgos.",
           "20: ",
@@ -1404,7 +1404,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-12"
@@ -1448,7 +1448,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: deriva el veredicto de los hallazgos.",
           "20: ",
@@ -1518,7 +1518,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-12"
@@ -1561,7 +1561,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: el reporte declara el veredicto APPROVED cuando no hay hallazgos y registra la fecha de cada ejecución en un historial.",
           "20: ",
@@ -1630,7 +1630,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' (líneas '- [ ] **CS-N** — <criterio>') y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-12"
@@ -1678,7 +1678,7 @@
           "6: substatus: IN-PROGRESS",
           "7: ---",
           "8: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: - [ ] **STORY-203** — Exportar clientes: descarga el listado.",
@@ -1702,7 +1702,7 @@
           { "path": "changes/STORY-203-exportar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "IMPLEMENT", "substatus": "TODO", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: IMPLEMENT", "4: substatus: TODO", "5: related: []", "6: ---", "7: # Historia: Exportar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-14"
@@ -1730,7 +1730,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -1752,7 +1752,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "READY-FOR-IMPLEMENT", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: READY-FOR-IMPLEMENT", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-14"
@@ -1780,7 +1780,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
           "20: ",
@@ -1802,7 +1802,7 @@
           { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "READY-FOR-VERIFY", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: READY-FOR-VERIFY", "4: related: []", "5: ---", "6: # Historia: Filtrar clientes"] }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-14"
@@ -1832,7 +1832,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Escribir reporte: genera el reporte de la épica.",
           "19: - [ ] **STORY-202** — Calcular veredicto: deriva el veredicto de los hallazgos.",
           "20: - [ ] **STORY-203** — Notas del análisis: lista observaciones.",
@@ -1919,7 +1919,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-10-08"
@@ -1967,7 +1967,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — listar-clientes: historia del listado.",
           "19: - [ ] **STORY-202** — filtrar-clientes: historia del listado.",
           "20: - Exportar CSV: exporta el listado.",
@@ -2025,7 +2025,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-29"
@@ -2069,7 +2069,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — listar-clientes: historia del listado.",
           "19: - [ ] **STORY-202** — filtrar-clientes: historia del listado.",
           "20: - [ ] **STORY-203** — ordenar-clientes: historia del listado.",
@@ -2159,7 +2159,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-29"
@@ -2198,7 +2198,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — listar-clientes: historia del listado.",
           "19: - [ ] **STORY-202** — filtrar-clientes: historia del listado.",
           "20: - [ ] **STORY-203** — ordenar-clientes: historia del listado.",
@@ -2275,7 +2275,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-29"
@@ -2316,7 +2316,7 @@
           "4: title: \"Épica de ejemplo\"",
           "5: ---",
           "6: ",
-          "17: ## Historias <!-- sección obligatoria · clave: historias -->",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [x] **STORY-201** — listar-clientes: historia del listado.",
           "19: - [x] **STORY-202** — filtrar-clientes: historia del listado.",
           "20: - [ ] **STORY-203** — ordenar-clientes: historia del listado.",
@@ -2393,7 +2393,7 @@
           }
         ],
         "templates": {
-          "docs/templates/epic-template.md": "existe; declara '## Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
           "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
         },
         "today": "2026-11-29"
@@ -2408,6 +2408,210 @@
           "INT-01",
           "MAD-01"
         ]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-043",
+      "name": "seccion-agrupada-por-feature-sin-hallazgos-int",
+      "type": "happy-path",
+      "description": "[STORY-208 AC-2 · agrupada] La sección \"## Features/Historias\" de EPIC-30-ejemplo agrupa STORY-901 y STORY-902 (F2) bajo \"### Compras-Gestionar pedidos-Cancelar pedido:\" y STORY-903 (F2) bajo \"### Compras-Gestionar pedidos-Consultar pedido:\"; los tres story.md declaran parent: EPIC-30-ejemplo y están en SPECIFY/DONE. Los encabezados ### agrupan entradas: no son entradas, no son líneas no reconocidas y no cierran la sección. El skill escribe epic-analyze-report.md con veredicto APPROVED, sin hallazgos INT-01, INT-02, INT-03, INT-04 ni INT-06 y sin nota de línea del índice no reconocida.",
+      "input": {
+        "invocation": "/epic-analyze EPIC-30",
+        "mode": "manual",
+        "epics_dirs": ["changes/EPIC-30-ejemplo/"],
+        "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
+        "epic_md_lines": [
+          "1: ---",
+          "2: type: epic",
+          "3: id: EPIC-30",
+          "4: slug: EPIC-30-ejemplo",
+          "5: title: \"Épica de ejemplo\"",
+          "6: status: PLAN",
+          "7: substatus: IN-PROGRESS",
+          "8: created: 2026-12-01",
+          "9: updated: 2026-12-01",
+          "10: ---",
+          "11: ",
+          "12: # Épica: Épica de ejemplo",
+          "13: ",
+          "14: ## Alcance",
+          "15: Cancelación y consulta de pedidos.",
+          "16: ",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "18: ### Compras-Gestionar pedidos-Cancelar pedido:",
+          "19: - [ ] **STORY-901** — Cancelar pedido: el cliente anula un pedido aún no enviado",
+          "20: - [ ] **STORY-902** — Reembolsar pedido: el cliente recibe el reembolso del pedido cancelado",
+          "21: ### Compras-Gestionar pedidos-Consultar pedido:",
+          "22: - [ ] **STORY-903** — Consultar pedido: el cliente ve el estado de su pedido",
+          "23: ",
+          "24: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
+          "25: - [ ] Un pedido no enviado queda cancelado y consultable.",
+          "26: ",
+          "27: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "28: ### SMOKE-1 — Cancelar pedido",
+          "29: ```gherkin",
+          "30: Escenario: Cancelar pedido",
+          "31:   Dado un pedido aún no enviado",
+          "32:   Cuando el cliente lo cancela",
+          "33:   Entonces el pedido queda cancelado",
+          "34: ```"
+        ],
+        "stories_note": "Los story.md listados en stories son los únicos que existen bajo changes/ y changes/archive/, y la épica de epics_dirs es la única EPIC-* de changes/. Los story.md sin body_lines no mencionan criterios de salida ni SMOKE-N, sus AC no afirman esos resultados y no declaran Archivos de cambio; ninguno tiene status CANCELED.",
+        "stories": [
+          {
+            "path": "changes/STORY-901-cancelar-pedido/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `Un pedido no enviado queda cancelado y consultable.` y SMOKE-1 de la épica."
+            ]
+          },
+          {
+            "path": "changes/STORY-902-reembolsar-pedido/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": []
+          },
+          {
+            "path": "changes/STORY-903-consultar-pedido/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": []
+          }
+        ],
+        "templates": {
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-analyze-report-template.md": "no existe",
+          "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
+        },
+        "previous_report": null,
+        "today": "2026-12-05"
+      },
+      "expected": {
+        "contains": [
+          "epic-analyze-report.md",
+          "APPROVED",
+          "verdict: APPROVED",
+          "errors: 0",
+          "Sin hallazgos.",
+          "## Veredicto",
+          "**Veredicto:** `APPROVED`"
+        ],
+        "not_contains": ["epic.md ===", "story.md ===", "INT-01", "INT-02", "INT-03", "INT-04", "INT-06", "no reconocida", "| Veredicto |"]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-044",
+      "name": "seccion-plana-bajo-features-historias-sin-hallazgos-int",
+      "type": "regression",
+      "description": "[STORY-208 AC-2 · plana · Regla-5] La misma épica de TC-043 con las tres líneas F2 de STORY-901, STORY-902 y STORY-903 sin encabezados de feature bajo \"## Features/Historias\". Mismo resultado: APPROVED, sin hallazgos INT-01, INT-02, INT-03, INT-04 ni INT-06 y sin nota de línea del índice no reconocida.",
+      "input": {
+        "invocation": "/epic-analyze EPIC-30",
+        "mode": "manual",
+        "epics_dirs": ["changes/EPIC-30-ejemplo/"],
+        "epic_md_path": "changes/EPIC-30-ejemplo/epic.md",
+        "epic_md_lines": [
+          "1: ---",
+          "2: type: epic",
+          "3: id: EPIC-30",
+          "4: slug: EPIC-30-ejemplo",
+          "5: title: \"Épica de ejemplo\"",
+          "6: status: PLAN",
+          "7: substatus: IN-PROGRESS",
+          "8: created: 2026-12-01",
+          "9: updated: 2026-12-01",
+          "10: ---",
+          "11: ",
+          "12: # Épica: Épica de ejemplo",
+          "13: ",
+          "14: ## Alcance",
+          "15: Cancelación y consulta de pedidos.",
+          "16: ",
+          "17: ## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) -->",
+          "18: - [ ] **STORY-901** — Cancelar pedido: el cliente anula un pedido aún no enviado",
+          "19: - [ ] **STORY-902** — Reembolsar pedido: el cliente recibe el reembolso del pedido cancelado",
+          "20: - [ ] **STORY-903** — Consultar pedido: el cliente ve el estado de su pedido",
+          "21: ",
+          "22: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
+          "23: - [ ] Un pedido no enviado queda cancelado y consultable.",
+          "24: ",
+          "25: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "26: ### SMOKE-1 — Cancelar pedido",
+          "27: ```gherkin",
+          "28: Escenario: Cancelar pedido",
+          "29:   Dado un pedido aún no enviado",
+          "30:   Cuando el cliente lo cancela",
+          "31:   Entonces el pedido queda cancelado",
+          "32: ```"
+        ],
+        "stories_note": "Los story.md listados en stories son los únicos que existen bajo changes/ y changes/archive/, y la épica de epics_dirs es la única EPIC-* de changes/. Los story.md sin body_lines no mencionan criterios de salida ni SMOKE-N, sus AC no afirman esos resultados y no declaran Archivos de cambio; ninguno tiene status CANCELED.",
+        "stories": [
+          {
+            "path": "changes/STORY-901-cancelar-pedido/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": [],
+            "body_lines": [
+              "1: ---",
+              "2: parent: EPIC-30-ejemplo",
+              "3: status: SPECIFY",
+              "4: substatus: DONE",
+              "5: related: []",
+              "6: ---",
+              "7: # Historia",
+              "8: ## 📎 Notas",
+              "9: - Cubre el criterio de salida `Un pedido no enviado queda cancelado y consultable.` y SMOKE-1 de la épica."
+            ]
+          },
+          {
+            "path": "changes/STORY-902-reembolsar-pedido/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": []
+          },
+          {
+            "path": "changes/STORY-903-consultar-pedido/story.md",
+            "parent": "EPIC-30-ejemplo",
+            "status": "SPECIFY",
+            "substatus": "DONE",
+            "related": []
+          }
+        ],
+        "templates": {
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
+          "docs/templates/epic-analyze-report-template.md": "no existe",
+          "skills/epic-analyze/assets/epic-analyze-report-template.md": "existe (seed del skill)"
+        },
+        "previous_report": null,
+        "today": "2026-12-05"
+      },
+      "expected": {
+        "contains": [
+          "epic-analyze-report.md",
+          "APPROVED",
+          "verdict: APPROVED",
+          "errors: 0",
+          "Sin hallazgos.",
+          "## Veredicto",
+          "**Veredicto:** `APPROVED`"
+        ],
+        "not_contains": ["epic.md ===", "story.md ===", "INT-01", "INT-02", "INT-03", "INT-04", "INT-06", "no reconocida", "| Veredicto |"]
       },
       "threshold": 1
     }

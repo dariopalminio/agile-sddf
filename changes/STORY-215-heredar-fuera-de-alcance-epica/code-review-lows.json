@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "generated": "2026-12-06",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-215-heredar-fuera-de-alcance-epica/design.md:127-127",
+      "description": "D-6 y T001 siguen declarando el not_contains quitado de TC-018 en la ronda 1",
+      "hash": "d07f17adf63ebc67"
+    },
+    {
+      "id": "L2",
+      "reviewer": "integration-reviewer",
+      "location": "changes/EPIC-032-agrupar-historias-por-feature/epic.md:36-37",
+      "description": "líneas de STORY-214/215 en el índice de EPIC-032 sin forma F2/F3 y marcadas [x] antes de completarse",
+      "hash": "2f7c8aa421c12605"
+    }
+  ]
+}

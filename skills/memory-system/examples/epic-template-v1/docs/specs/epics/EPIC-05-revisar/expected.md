@@ -18,7 +18,7 @@ updated: 2026-03-01
 ## Alcance
 Endurecer la seguridad del pipeline.
 
-## Historias
+## Features/Historias
 - [x] **Integrar escáner**: auditoría de seguridad en CI
 - [x] STORY-081 es "Fases GREEN" del builder
 - [ ] **STORY-030** — Auditoría: revisión semanal

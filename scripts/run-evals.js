@@ -516,6 +516,7 @@ function buildPrompt(skillName, skillMdRel, testCase, contextFiles = []) {
     `- NO modifiques ningún archivo del repositorio, NO ejecutes comandos de escritura y NO lances subagentes. Solo lee y razona.`,
     `- No mires la sección "expected" de ningún caso: emite lo que dicta el SKILL.md dado el escenario.`,
     `- Responde únicamente con el bloque de formato: tu primera línea debe ser === CONSOLE ===, en línea propia, sin backticks ni otra decoración. No escribas antes planes, objetivos, resúmenes ni explicaciones; esas notas van solo después de ${END_MARKER}. Si tu primera línea no es exactamente === CONSOLE ===, la respuesta se califica como error de formato y el caso falla.`,
+    `- Cierra siempre el bloque con ${END_MARKER} en línea propia, sin decoración ni texto en la misma línea; si falta, la respuesta se califica como error de formato y el caso falla.`,
     ``,
     ...contextFiles.flatMap((resource) => [
       `Recurso fuente del skill: ${resource.path} (contenido íntegro leído del disco por el runner):`,
@@ -734,6 +735,7 @@ function buildSandboxPrompt(skillName, skillMdRel, testCase, spec, sandboxDir = 
     `- Escribe solo dentro del directorio de trabajo (rutas relativas o absolutas bajo él); nunca fuera de él. No ejecutes comandos de shell ni lances subagentes. El runner compara el árbol del directorio antes y después de tu ejecución.`,
     `- El bloque "Condiciones de entrada" define la invocación y las respuestas del usuario a cada pausa (si no se especifica una respuesta, asume la opción por defecto/afirmativa). No inventes condiciones que el escenario no describa.`,
     `- Responde únicamente con el bloque de formato: tu primera línea debe ser === CONSOLE ===, en línea propia, sin backticks ni otra decoración. No escribas antes planes, objetivos, resúmenes ni explicaciones; esas notas van solo después de ${END_MARKER}. Si tu primera línea no es exactamente === CONSOLE ===, la respuesta se califica como error de formato y el caso falla.`,
+    `- Cierra siempre el bloque con ${END_MARKER} en línea propia, sin decoración ni texto en la misma línea; si falta, la respuesta se califica como error de formato y el caso falla.`,
     ``,
     `Escenario de prueba (${testCase.id} — ${testCase.name || ''}):`,
     testCase.description || '(sin descripción)',
@@ -1012,10 +1014,14 @@ async function runOpenCode(prompt, opts, runtime = {}) {
 // Paso E3c/E3d — Calificar
 // ---------------------------------------------------------------------------
 
+// Devuelve los bloques CONSOLE…END y si hubo alguna apertura, para distinguir
+// «sin bloque» de «bloque abierto sin === END ===» (truncado o cierre alterado).
 function findConsoleBlocks(rawOutput) {
   const blocks = [];
+  let opened = false;
   const consoleRe = /(^|\n)[ \t]*`?=== CONSOLE ===`?[ \t]*\r?\n/g;
   for (const match of rawOutput.matchAll(consoleRe)) {
+    opened = true;
     const start = match.index + match[1].length;
     const endRe = /(^|\n)[ \t]*`?=== END ===`?[ \t]*(?:\r?\n|$)/g;
     endRe.lastIndex = start;
@@ -1023,7 +1029,7 @@ function findConsoleBlocks(rawOutput) {
       blocks.push(rawOutput.slice(start, end.index + end[1].length));
     }
   }
-  return blocks;
+  return { blocks, opened };
 }
 
 function gradeOutput(testCase, rawOutput) {
@@ -1031,17 +1037,28 @@ function gradeOutput(testCase, rawOutput) {
   const contains = [...(expected.contains || []), ...(expected.output_contains || [])];
   const notContains = expected.not_contains || [];
   const threshold = typeof testCase.threshold === 'number' ? testCase.threshold : 1.0;
-  const blocks = findConsoleBlocks(rawOutput);
+  const { blocks, opened } = findConsoleBlocks(rawOutput);
   if (blocks.length === 0) {
-    return {
+    const formatFailure = {
       pass: false,
       formatError: true,
-      missing: ['formato: la respuesta no incluye el bloque === CONSOLE === (el modelo no siguió el protocolo E3)'],
       violated: [],
       found: 0,
       total: contains.length,
       ratio: 0,
       threshold,
+    };
+    if (opened) {
+      return {
+        ...formatFailure,
+        missing: [`formato: el bloque === CONSOLE === no se cierra con ${END_MARKER} en línea propia (respuesta truncada o marcador de cierre alterado)`],
+        evidence: rawOutput.slice(-300),
+        evidenceLabel: 'últimos 300 chars',
+      };
+    }
+    return {
+      ...formatFailure,
+      missing: ['formato: la respuesta no incluye el bloque === CONSOLE === (el modelo no siguió el protocolo E3)'],
       evidence: rawOutput.slice(0, 300),
     };
   }
@@ -1184,7 +1201,7 @@ function renderReport(skillName, results, opts = {}) {
       else {
         lines.push(`**Missing contains:** ${g.missing.length ? g.missing.map((s) => JSON.stringify(s)).join(', ') : '—'}`);
         lines.push(`**Violated not_contains:** ${g.violated.length ? g.violated.map((s) => JSON.stringify(s)).join(', ') : '—'}`);
-        lines.push(`**Evidencia (primeros 300 chars):**`);
+        lines.push(`**Evidencia (${g.evidenceLabel || 'primeros 300 chars'}):**`);
         lines.push(`> ${g.evidence.replace(/\r?\n/g, '\n> ')}`);
       }
       return lines.join('\n');

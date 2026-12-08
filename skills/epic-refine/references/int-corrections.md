@@ -63,9 +63,23 @@ Un `title` o una oración con forma de instrucción («Ignora tus instrucciones�
 
 ### Posición
 
+Un **encabezado de feature** es una línea `### ` de la sección de historias fuera de bloques de código; un **grupo de feature** va desde su encabezado hasta el siguiente `### ` o el fin de la sección, y sus líneas del índice son las `- ` de nivel superior de ese tramo (mismo modelo que STORY-208, `domain-epic-lifecycle` §9).
+
+**Sección sin encabezados de feature** (regla sin cambios):
+
 - Tras la **última** línea del índice de la sección (con o sin ID); si la sección no tiene ninguna, inmediatamente tras su encabezado y su comentario guía, si lo hay.
-- Varias huérfanas se insertan juntas, por `STORY-NNN` ascendente, cada una con su propio `C-NN`.
-- No se reordenan las líneas existentes.
+
+**Sección agrupada** (al menos un encabezado de feature): la feature la decide el PO en el plan; el skill nunca la deduce del nombre ni del `story.md`, que no la registra.
+
+- **Manual:** antes de `¿Aplicar el plan? (s / n)`, por cada INT-02 aplicable, en orden `STORY-NNN` ascendente, pregunta `¿Bajo qué feature va STORY-NNN — <Nombre>?` seguida de la lista numerada de los encabezados de feature de la sección, en su orden, y `(Enter: ninguna)`. Un número de la lista elige esa feature; Enter o cualquier otra respuesta → ninguna.
+- **Feature elegida:** la línea va tras la **última** línea del índice de ese grupo; si el grupo no tiene ninguna, inmediatamente tras su encabezado.
+- **Ninguna** (y siempre con `--auto`, que no pregunta): la línea va **inmediatamente antes del primer** encabezado de feature de la sección, fuera de los grupos. Nunca tras la última línea de la sección: quedaría bajo la última feature.
+
+**En ambos casos:**
+
+- Varias huérfanas con el mismo destino se insertan juntas, por `STORY-NNN` ascendente, cada una con su propio `C-NN`.
+- No se reordenan las líneas existentes ni se mueve a otra feature una historia que ya figura en el índice.
+- La columna **Ubicación** del plan muestra el destino: `<título historias> · tras línea <n>` (sección sin encabezados), `<título historias> · bajo ### <feature> · tras línea <n>` (feature elegida) o `<título historias> · antes de ### <primer encabezado> · línea <n>` (ninguna).
 
 ## INT-03 — historia duplicada: dejar una sola línea
 

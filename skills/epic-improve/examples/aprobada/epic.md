@@ -19,7 +19,7 @@ Avisar al cliente por correo cuando su pedido cambia de estado, para que no teng
 ## Alcance
 Envío de un correo por cada cambio de estado del pedido y registro de cada envío en `notificaciones.log`.
 
-## Historias
+## Features/Historias
 - [ ] **STORY-920** — Correo de cambio de estado: envía un correo al cliente al cambiar el estado del pedido
 - Registro de envíos: anota cada correo enviado en `notificaciones.log`
 

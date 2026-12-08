@@ -19,8 +19,9 @@ Escanea todos los **directorios** de épica en `changes/`, lee `epic.md` de cada
 **Qué hace este skill:**
 - Descubre automáticamente todas las épicas en `changes/`
 - Detecta conflictos anticipadamente y consulta al usuario antes de comenzar el procesamiento
-- Revisa el desglose de las líneas F1 de cada épica antes de asignar IDs (Paso 2a de `epic-generate-stories`, ADR-0024) y propone fusiones que solo se aplican con confirmación
+- Revisa el desglose de las líneas F1 de cada épica antes de asignar IDs (Paso 2a de `epic-generate-stories`, ADR-0024) y propone, dentro de una misma feature, fusiones que solo se aplican con confirmación
 - Genera un `story.md` por cada feature de cada épica, respetando el template canónico en tiempo de ejecución, con la línea `Archivos de cambio` de su superficie inferida y `kind: docs` si toda cae dentro del límite de `docs`
+- Copia en cada historia que escribe las exclusiones de su épica que la nombran (Paso 4e de `epic-generate-stories`, por referencia)
 - Produce un resumen consolidado con el estado de cada historia generada, saltada o fallida, y la revisión del desglose de cada épica
 
 **Qué NO hace este skill:**
@@ -170,9 +171,9 @@ Iterar sobre cada archivo de épica en el orden alfabético establecido en el Pa
 
 Aplicar a la épica, **por referencia** (composición inline, sin duplicar sus reglas), los pasos de `epic-generate-stories`:
 
-- **Paso 1b** — título de la sección con `clave: historias` leído del template (resuelto una vez para todo el batch).
-- **Paso 2** — extraer las líneas de nivel superior de esa sección con los formatos F1/F2/F3 del dominio; capturar **ID**, **Nombre**, **Descripción** y **Estado**.
-- **Paso 2a** — revisar el desglose de las líneas F1 de esa épica (superficie inferida, complejidad, C-1, C-3, C-4, umbral de tamaño y C-5 de ADR-0024) antes de su Paso 2b. En modo manual, la pregunta de cada propuesta nombra la épica: `¿Aplicar la fusión <n> de <EPIC-NNN-slug>? (s / n)` (solo `s` confirma); en modo automático no se fusiona.
+- **Paso 1b** — títulos de las secciones con `clave: historias` y, si existe, `clave: fuera-de-alcance` leídos del template (resueltos una vez para todo el batch, con los mismos casos y avisos).
+- **Paso 2** — extraer las líneas de nivel superior de esa sección con los formatos F1/F2/F3 del dominio; capturar **ID**, **Nombre**, **Descripción**, **Estado** y **feature** (encabezado `### ` que precede a la línea). Registrar además las exclusiones de la épica (viñetas de su sección de clave `fuera-de-alcance`); las de una épica nunca pasan a historias de otra.
+- **Paso 2a** — revisar el desglose de las líneas F1 de esa épica (superficie inferida, complejidad, C-1, C-3, C-4, umbral de tamaño y C-5 de ADR-0024) antes de su Paso 2b, solo dentro de una misma feature; las parejas de features distintas quedan como no propuestas. En modo manual, la pregunta de cada propuesta nombra la épica: `¿Aplicar la fusión <n> de <EPIC-NNN-slug>? (s / n)` (solo `s` confirma); en modo automático no se fusiona.
 - **Paso 2b** — asignar `STORY-NNN` a cada F1 de la lista que deja el Paso 2a (una línea fusionada cuenta como una) y reescribirla como F2 `- [ ] **STORY-NNN** — <Nombre>: <desc>` en esa épica (resto del archivo intacto salvo `updated:`), con una diferencia: `MAX_ID` se calcula **una sola vez** al inicio del batch y el contador es **global**: cada ID asignado se suma al contador antes de pasar a la siguiente historia o épica, de modo que ningún `STORY-NNN` se repite entre épicas. Con fusiones confirmadas, el contador asigna menos IDs.
 
 **Si la épica no tiene la sección de clave `historias` o no contiene historias reconocibles:**
@@ -233,7 +234,9 @@ Al completar el frontmatter del archivo generado, usar:
 
 Las notas adicionales llevan la línea `Archivos de cambio` (solo con superficie inferida) y, en una historia fusionada, la nota `Origen`, con las reglas del Paso 4e de `epic-generate-stories`; nunca la línea `Tamaño (ADR-0024)`.
 
-Si no se puede leer el template, generar el archivo con la siguiente estructura de fallback (`kind` y notas con las mismas reglas):
+La sección «🚫 Fuera de alcance» recibe las exclusiones de su épica que nombran la historia, con la regla «Fuera de alcance heredado» del Paso 4e de `epic-generate-stories`.
+
+Si no se puede leer el template, generar el archivo con la siguiente estructura de fallback (`kind`, notas y exclusiones heredadas con las mismas reglas; el bloque `🚫 Fuera de alcance` solo se incluye si la historia hereda al menos una exclusión):
 
 ```markdown
 ---
@@ -278,6 +281,9 @@ Entonces [mensaje de error o comportamiento alternativo]
 ## ⚙️ Criterios no funcionales específicos *(si aplica)*
 
 [Por completar]
+
+## 🚫 Fuera de alcance (Non-Goals) *(si aplica)*
+- <exclusión heredada de la épica, copiada literal>
 
 ## 🔗 Notas adicionales (Dependencias, supuestos y notas) *(si aplica)*
 
@@ -324,7 +330,9 @@ Al finalizar el procesamiento de todas las épicas, mostrar el resumen:
 **Siguiente paso:** Ejecuta `/story-evaluation` para verificar la calidad de las historias generadas, o `/story-specify` para especificarlas de forma interactiva.
 ```
 
-Hay un bloque `Revisión del desglose` por cada épica con líneas F1 o con algún `story.md` generado sin superficie, con las formas fijas del Paso 5 de `epic-generate-stories` (propuesta con su estado, umbral, C-3 sin hermana, C-5, superficie vacía, template sin notas o `- Sin propuestas de fusión ni avisos`).
+Hay un bloque `Revisión del desglose` por cada épica con líneas F1 o con algún `story.md` generado sin superficie, con las formas fijas del Paso 5 de `epic-generate-stories` (propuesta con su estado, umbral, features distintas, C-3 sin hermana, C-5, superficie vacía, template sin notas o `- Sin propuestas de fusión ni avisos`).
+
+Las exclusiones heredadas siguen las formas fijas del Paso 5 de `epic-generate-stories`: la línea de una historia con exclusiones heredadas en «Directorios creados» termina en ` — exclusiones heredadas de la épica: <n>` (p. ej. `- changes/STORY-101-exportar-pedidos/story.md — exclusiones heredadas de la épica: 1  (EPIC-47)`), y los avisos de template de historia sin sección «Fuera de alcance» y de clave `fuera-de-alcance` duplicada se muestran una sola vez para el lote.
 
 ---
 

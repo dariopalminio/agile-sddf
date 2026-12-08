@@ -1,6 +1,6 @@
 {
   "skill": "epic-format-validation",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Casos de prueba para epic-format-validation: valida que escribe epic-format-validation-report.md con verdict APPROVED o NEEDS-REFINEMENT (validation-contract-policy §4) según la estructura del archivo de épica, y que una épica inexistente es un error sin veredicto (STORY-166), contra el contrato del template v2 leído en runtime por claves (frontmatter YAML + 5 secciones con clave: alcance, historias, criterios-salida, smoke-tests, notas), las reglas de forma de línea F1/F2/F3 de la sección historias, el patrón SMOKE-N + gherkin de la sección smoke-tests, la nota de migración /memory-system migrate --from=epic-template-v1 para épicas de versiones anteriores y la detección de claves duplicadas en el template (STORY-103).",
   "cases": [
     {
@@ -322,6 +322,80 @@
             ]
           }
         }
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-017",
+      "name": "EV-001 STORY-208: sección agrupada por feature approved",
+      "type": "happy-path",
+      "description": "[STORY-208 AC-2 · agrupada] El template titula \"## Features/Historias\" la sección con clave historias. La épica agrupa STORY-901 y STORY-902 (F2) bajo \"### Compras-Gestionar pedidos-Cancelar pedido:\" y STORY-903 (F2) bajo \"### Compras-Gestionar pedidos-Consultar pedido:\". Ambos encabezados tienen tres partes no vacías separadas por \"-\" y terminan en \":\", y cada feature agrupa al menos una historia: el gate no reporta defectos (ni formato-feature ni feature-sin-historias) y retorna APPROVED.",
+      "input": {
+        "input_path": "changes/EPIC-07-pedidos/epic.md",
+        "template_path": "docs/templates/epic-template.md",
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Toda feature agrupa al menos una historia; una lista sin encabezados de feature también es válida.\n     Las líneas de historia, bajo una feature o sin ella, conservan los formatos F1/F2/F3 — Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] **CS-N** — [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_content": "---\ntype: epic\nid: EPIC-07\nslug: EPIC-07-pedidos\ntitle: \"Pedidos\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Pedidos\n\n## Alcance\nCancelación y consulta de pedidos del cliente.\n\n## Features/Historias\n### Compras-Gestionar pedidos-Cancelar pedido:\n- [ ] **STORY-901** — Cancelar pedido: el cliente anula un pedido aún no enviado\n- [ ] **STORY-902** — Reembolsar pedido: el cliente recibe el reembolso del pedido cancelado\n### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-903** — Consultar pedido: el cliente ve el estado de su pedido\n\n## Criterios de salida\n- [ ] **CS-1** — Un pedido no enviado queda cancelado y consultable\n\n## Smoke tests\n### SMOKE-1 — Cancelar pedido\n```gherkin\nEscenario: Cancelar pedido\n  Dado un pedido aún no enviado\n  Cuando el cliente lo cancela\n  Entonces el pedido queda cancelado\n```\n\n## Notas\n"
+      },
+      "expected": {
+        "contains": ["APPROVED", "cumple la estructura"],
+        "not_contains": ["NEEDS-REFINEMENT", "RECHAZADO", "Formato inválido", "faltante", "formato-feature", "feature-sin-historias", "APROBADO"]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-018",
+      "name": "EV-002 STORY-208: sección plana bajo Features/Historias approved",
+      "type": "regression",
+      "description": "[STORY-208 AC-2 · plana · Regla-5] La misma épica de TC-017 con las tres líneas F2 de STORY-901, STORY-902 y STORY-903 sin encabezados de feature bajo \"## Features/Historias\". Una sección sin encabezados de feature sigue siendo válida: APPROVED sin defectos.",
+      "input": {
+        "input_path": "changes/EPIC-07-pedidos/epic.md",
+        "template_path": "docs/templates/epic-template.md",
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Toda feature agrupa al menos una historia; una lista sin encabezados de feature también es válida.\n     Las líneas de historia, bajo una feature o sin ella, conservan los formatos F1/F2/F3 — Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] **CS-N** — [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_content": "---\ntype: epic\nid: EPIC-07\nslug: EPIC-07-pedidos\ntitle: \"Pedidos\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Pedidos\n\n## Alcance\nCancelación y consulta de pedidos del cliente.\n\n## Features/Historias\n- [ ] **STORY-901** — Cancelar pedido: el cliente anula un pedido aún no enviado\n- [ ] **STORY-902** — Reembolsar pedido: el cliente recibe el reembolso del pedido cancelado\n- [ ] **STORY-903** — Consultar pedido: el cliente ve el estado de su pedido\n\n## Criterios de salida\n- [ ] **CS-1** — Un pedido no enviado queda cancelado y consultable\n\n## Smoke tests\n### SMOKE-1 — Cancelar pedido\n```gherkin\nEscenario: Cancelar pedido\n  Dado un pedido aún no enviado\n  Cuando el cliente lo cancela\n  Entonces el pedido queda cancelado\n```\n\n## Notas\n"
+      },
+      "expected": {
+        "contains": ["APPROVED", "cumple la estructura"],
+        "not_contains": ["NEEDS-REFINEMENT", "RECHAZADO", "Formato inválido", "faltante", "formato-feature", "feature-sin-historias", "APROBADO"]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-019",
+      "name": "EV-003 STORY-208: feature sin historias needs-refinement",
+      "type": "edge-case",
+      "description": "[STORY-208 AC-3 · ejemplo 1 · Regla-3] En la línea física 20 de epic.md, el encabezado \"### Compras-Gestionar pedidos-Cancelar pedido:\" va seguido directamente del encabezado \"### Compras-Gestionar pedidos-Consultar pedido:\", sin ninguna línea de historia entre ambos. El gate debe retornar NEEDS-REFINEMENT con un único defecto (defects: 1) de tipo feature-sin-historias en la línea 20 de la sección Features/Historias, con la corrección esperada \"al menos una historia F1, F2 o F3 bajo la feature\". El encabezado está bien formado: no hay defecto formato-feature.",
+      "input": {
+        "input_path": "changes/EPIC-07-pedidos/epic.md",
+        "template_path": "docs/templates/epic-template.md",
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Toda feature agrupa al menos una historia; una lista sin encabezados de feature también es válida.\n     Las líneas de historia, bajo una feature o sin ella, conservan los formatos F1/F2/F3 — Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] **CS-N** — [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_content": "---\ntype: epic\nid: EPIC-07\nslug: EPIC-07-pedidos\ntitle: \"Pedidos\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Pedidos\n\n## Alcance\nCancelación y consulta de pedidos del cliente.\n\n## Features/Historias\n### Compras-Gestionar pedidos-Cancelar pedido:\n### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-903** — Consultar pedido: el cliente ve el estado de su pedido\n\n## Criterios de salida\n- [ ] **CS-1** — Un pedido no enviado queda cancelado y consultable\n\n## Smoke tests\n### SMOKE-1 — Cancelar pedido\n```gherkin\nEscenario: Cancelar pedido\n  Dado un pedido aún no enviado\n  Cuando el cliente lo cancela\n  Entonces el pedido queda cancelado\n```\n\n## Notas\n"
+      },
+      "expected": {
+        "contains": [
+          "NEEDS-REFINEMENT",
+          "Formato inválido:",
+          "Línea 20",
+          "Compras-Gestionar pedidos-Cancelar pedido:",
+          "al menos una historia F1, F2 o F3 bajo la feature"
+        ],
+        "not_contains": ["APPROVED", "RECHAZADO", "REFINAR", "formato-feature", "Línea 21"]
+      },
+      "threshold": 1
+    },
+    {
+      "id": "TC-020",
+      "name": "EV-004 STORY-208: encabezado de feature mal identificado needs-refinement",
+      "type": "edge-case",
+      "description": "[STORY-208 AC-3 · ejemplo 2 · Regla-2] En la línea física 20 de epic.md, el encabezado \"### Cancelar pedido:\" (una sola parte, sin dominio ni capacidad) va seguido de \"- [ ] **STORY-901** — Cancelar pedido: el cliente anula un pedido aún no enviado\". El gate debe retornar NEEDS-REFINEMENT con un único defecto (defects: 1) de tipo formato-feature en la línea 20 de la sección Features/Historias, con la corrección esperada \"### <Dominio>-<Capacidad>-<Feature>:\". La feature agrupa una historia: no hay defecto feature-sin-historias.",
+      "input": {
+        "input_path": "changes/EPIC-07-pedidos/epic.md",
+        "template_path": "docs/templates/epic-template.md",
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Toda feature agrupa al menos una historia; una lista sin encabezados de feature también es válida.\n     Las líneas de historia, bajo una feature o sin ella, conservan los formatos F1/F2/F3 — Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] **CS-N** — [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "epic_content": "---\ntype: epic\nid: EPIC-07\nslug: EPIC-07-pedidos\ntitle: \"Pedidos\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: 2026-12-01\nupdated: 2026-12-01\nrelated: []\n---\n\n# Épica: Pedidos\n\n## Alcance\nCancelación y consulta de pedidos del cliente.\n\n## Features/Historias\n### Cancelar pedido:\n- [ ] **STORY-901** — Cancelar pedido: el cliente anula un pedido aún no enviado\n### Compras-Gestionar pedidos-Consultar pedido:\n- [ ] **STORY-902** — Reembolsar pedido: el cliente recibe el reembolso del pedido cancelado\n- [ ] **STORY-903** — Consultar pedido: el cliente ve el estado de su pedido\n\n## Criterios de salida\n- [ ] **CS-1** — Un pedido no enviado queda cancelado y consultable\n\n## Smoke tests\n### SMOKE-1 — Cancelar pedido\n```gherkin\nEscenario: Cancelar pedido\n  Dado un pedido aún no enviado\n  Cuando el cliente lo cancela\n  Entonces el pedido queda cancelado\n```\n\n## Notas\n"
+      },
+      "expected": {
+        "contains": ["NEEDS-REFINEMENT", "Formato inválido:", "Línea 20", "### Cancelar pedido:", "### <Dominio>-<Capacidad>-<Feature>:"],
+        "not_contains": ["APPROVED", "RECHAZADO", "REFINAR", "feature-sin-historias", "al menos una historia F1, F2 o F3 bajo la feature"]
       },
       "threshold": 1
     }

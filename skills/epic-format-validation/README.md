@@ -8,7 +8,7 @@
 
 ## What it does
 
-Valida que una especificación de épica cumple el contrato estructural del template `epic-template.md`, incluidos el frontmatter, las secciones obligatorias y la forma de las dos secciones que leen otros skills: las historias (formatos F1/F2/F3) y los smoke tests (`### SMOKE-N — nombre` + bloque `gherkin`). Las secciones se localizan por su `clave:` en el template, así que renombrar o reordenar secciones no exige tocar el skill. Es el gate de `DEFINE`: declara el veredicto `APPROVED` o `NEEDS-REFINEMENT` según la [política de contrato de validación](../../docs/policies/validation-contract-policy.md).
+Valida que una especificación de épica cumple el contrato estructural del template `epic-template.md`, incluidos el frontmatter, las secciones obligatorias y la forma de las dos secciones que leen otros skills: las historias (formatos F1/F2/F3 y encabezados de feature `### <Dominio>-<Capacidad>-<Feature>:`, con al menos una historia bajo cada feature; la lista plana sin encabezados sigue siendo válida) y los smoke tests (`### SMOKE-N — nombre` + bloque `gherkin`). Las secciones se localizan por su `clave:` en el template, así que renombrar o reordenar secciones no exige tocar el skill. Es el gate de `DEFINE`: declara el veredicto `APPROVED` o `NEEDS-REFINEMENT` según la [política de contrato de validación](../../docs/policies/validation-contract-policy.md).
 
 **Produces:**
 

@@ -141,6 +141,8 @@ La sección abarca desde su encabezado hasta el siguiente `## ` fuera de bloques
 
 Las líneas no reconocidas no afectan el veredicto porque su detección pertenece al Gate de formato (`DEFINE → PLAN`); contarlas aquí haría que un mismo defecto cuente dos veces en dos reportes.
 
+Los encabezados `### <Dominio>-<Capacidad>-<Feature>:` agrupan entradas: no son entradas, no son líneas no reconocidas y no cierran la sección; su forma la valida `/epic-format-validation`. Una sección agrupada por feature y la misma sección en plano producen las mismas entradas.
+
 ### Paso 4 — Vía B: inventario de historias
 
 1. Inventario = Glob `changes/STORY-*/story.md` ∪ Glob `changes/archive/*-STORY-*/story.md` (historias activas y archivadas; las archivadas cuentan como hijas). Si `changes/` no existe, el inventario es vacío; si solo falta `changes/archive/`, ese origen se omite sin nota.

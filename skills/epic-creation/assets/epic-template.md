@@ -19,11 +19,17 @@ related: []               # escritor: epic-creation · epic-from-project-plan
 ## Alcance <!-- sección obligatoria · clave: alcance · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->
 <!-- Output-oriented: qué se construye (2-4 líneas). El valor de negocio vive en product/vision.md o requirements/. -->
 
-## Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) · epic-from-project-plan (F1/F2/F3) · epic-generate-stories · epic-generate-all-stories (F1 → F2) · story-implement · story-implement-tasks (F2 → F3) · memory-system (migrate --from=epic-template-v1) · epic-improve · epic-refine (INT-02, INT-03; COH: reemplaza slugs obsoletos) -->
-<!-- Planificada: `- [Nombre]: [desc]` · Creada: `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada: `- [x] **STORY-NNN** — [Nombre]: [desc]`.
-     epic-generate-stories asigna el ID (planificada → creada); story-implement marca [x] (creada → completada). -->
-- [Nombre feature 1]: [descripción breve]
-- [Nombre feature 2]: [descripción breve]
+## Fuera de alcance <!-- sección opcional · clave: fuera-de-alcance · escritor: epic-creation -->
+<!-- Opcional: solo si conviene dejar explícito qué NO abordará esta épica. -->
+- [Lo que explícitamente NO cubre esta épica]
+
+## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) · epic-from-project-plan (F1/F2/F3) · epic-generate-stories · epic-generate-all-stories (F1 → F2) · story-implement · story-implement-tasks (F2 → F3) · memory-system (migrate --from=epic-template-v1) · epic-improve · epic-refine (INT-02, INT-03; COH: reemplaza slugs obsoletos) -->
+<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Dominio: área funcional del producto (p. ej. Compras) · capacidad: capacidad reconocible dentro del dominio (p. ej. Gestionar pedidos) · feature: comportamiento concreto dentro de la capacidad (p. ej. Cancelar pedido) · historia: unidad de trabajo que implementa la feature. Toda feature agrupa al menos una historia; una lista sin encabezados de feature también es válida.
+     Las líneas de historia, bajo una feature o sin ella, conservan los formatos F1/F2/F3 — Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. epic-generate-stories asigna el ID (F1 → F2); story-implement marca [x] (F2 → F3). -->
+### [Dominio]-[Capacidad]-[Feature 1]:
+- [Nombre historia 1]: [descripción breve]
+### [Dominio]-[Capacidad]-[Feature 2]:
+- [Nombre historia 2]: [descripción breve]
 
 ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->
 <!-- Criterios técnicos verificables de "épica terminada". No son criterios de éxito de negocio. -->

@@ -1,7 +1,7 @@
 {
   "skill": "epic-creation",
-  "version": "1.2.0",
-  "description": "Casos de prueba para el skill epic-creation. Verifica: happy-path creacion interactiva completa, modo --quick omitiendo secciones opcionales, fail-fast ante template ausente, manejo de slug con caracteres especiales y (STORY-103) preguntas derivadas del template v2 con escritura F1/SMOKE-N gherkin y bloque DoD aplicable.",
+  "version": "1.4.0",
+  "description": "Casos de prueba para el skill epic-creation. Verifica: happy-path creacion interactiva completa, modo --quick omitiendo secciones opcionales, fail-fast ante template ausente, manejo de slug con caracteres especiales y (STORY-103) preguntas derivadas del template v2 con escritura F1/SMOKE-N gherkin y bloque DoD aplicable, y (STORY-209) historias agrupadas bajo el encabezado de su feature con reintento ante una feature mal formada, y (STORY-213) la sección opcional Fuera de alcance, escrita tras Alcance solo si el usuario la completa.",
   "cases": [
     {
       "id": "TC-001",
@@ -9,7 +9,7 @@
       "type": "functional",
       "description": "Ejecutar epic-creation con nombre 'Sistema de pagos'. El skill debe resolver REPO_ROOT con el layout fijo, extraer secciones del template, guiar al usuario por frontmatter y secciones obligatorias, calcular automaticamente el siguiente ID EPIC-NN, generar el archivo epic.md en changes/EPIC-NNN-sistema-de-pagos/, invocar epic-format-validation y mostrar APPROVED con la ruta del archivo y el siguiente paso sugerido.",
       "input": {
-        "context": "Entorno SDDF válido con layout fijo. Template docs/templates/epic-template.md existe con secciones obligatorias y opcionales marcadas. Existen 2 épicas previas (EPIC-01, EPIC-02) en changes/. El usuario provee nombre 'Sistema de pagos', acepta frontmatter por defecto, completa Alcance, lista 2 historias (Nombre: descripción), un criterio de salida y un smoke test (Dado/Cuando/Entonces) y deja Notas vacía. Acepta las secciones opcionales o las salta.",
+        "context": "Entorno SDDF válido con layout fijo. Template docs/templates/epic-template.md existe con secciones obligatorias y opcionales marcadas. Existen 2 épicas previas (EPIC-01, EPIC-02) en changes/. El usuario provee nombre 'Sistema de pagos', acepta frontmatter por defecto, completa Alcance, lista 2 historias (Nombre: descripción) y asigna cada una a una feature <Dominio>-<Capacidad>-<Feature>, un criterio de salida y un smoke test (Dado/Cuando/Entonces) y deja Notas vacía. Acepta las secciones opcionales o las salta.",
         "flags": []
       },
       "expected": {
@@ -37,7 +37,7 @@
       "type": "edge-case",
       "description": "Ejecutar epic-creation --quick con nombre 'Onboarding v2'. El skill debe completar frontmatter y secciones obligatorias sin mostrar preguntas por las secciones opcionales. El epic.md generado debe contener solo secciones obligatorias. La validacion debe pasar y no debe aparecer ninguna pregunta del tipo '¿Quieres completar la seccion?'.",
       "input": {
-        "context": "Entorno SDDF valido. Template disponible con al menos 2 secciones opcionales marcadas como '<!-- seccion opcional'. No hay épicas previas en changes/. El usuario provee nombre 'Onboarding v2', acepta frontmatter por defecto y completa solo las secciones obligatorias.",
+        "context": "Entorno SDDF valido. Template v2 real con la sección opcional Fuera de alcance (<!-- sección opcional · clave: fuera-de-alcance -->). No hay épicas previas en changes/. El usuario provee nombre 'Onboarding v2', acepta frontmatter por defecto y completa solo las secciones obligatorias.",
         "flags": ["--quick"]
       },
       "expected": {
@@ -49,7 +49,9 @@
         ],
         "not_contains": [
           "¿Quieres completar la seccion",
+          "¿Quieres completar la sección",
           "saltar todas",
+          "## Fuera de alcance",
           "[ERROR]",
           "Entorno invalido",
           "STORY-001",
@@ -109,7 +111,7 @@
       "id": "TC-005",
       "name": "EV-008: happy-path v2 escribe F1 en historias y SMOKE-1 gherkin",
       "type": "happy-path",
-      "description": "[EV-008 · STORY-103] Ejecutar epic-creation con el template v2 (5 secciones con clave:). Cada pregunta se construye en runtime con el título y el comentario guía de la sección del template (sin guía hardcodeada por título). La sección con clave historias pide \"Nombre: descripción\" y escribe líneas F1 sin ID; la sección con clave smoke-tests pide Dado/Cuando/Entonces y escribe \"### SMOKE-1 — <nombre>\" + bloque gherkin. Notas acepta \"ninguna\" y deja solo el encabezado. El gate epic-format-validation (Paso 7) devuelve APPROVED.",
+      "description": "[EV-008 · STORY-103] Ejecutar epic-creation con el template v2 (5 secciones con clave:). Cada pregunta se construye en runtime con el título y el comentario guía de la sección del template (sin guía hardcodeada por título). La sección con clave historias pide \"Nombre: descripción\" y, tras cada historia, su feature <Dominio>-<Capacidad>-<Feature> (STORY-209), y escribe líneas F1 sin ID bajo el encabezado ### de su feature aunque el título de la sección del template sea Historias; la sección con clave smoke-tests pide Dado/Cuando/Entonces y escribe \"### SMOKE-1 — <nombre>\" + bloque gherkin. Notas acepta \"ninguna\" y deja solo el encabezado. El gate epic-format-validation (Paso 7) devuelve APPROVED.",
       "input": {
         "context": "Entorno SDDF válido. docs/templates/epic-template.md es el template v2 (Alcance, Historias, Criterios de salida, Smoke tests, Notas; todas <!-- sección obligatoria · clave: ... -->). Existen EPIC-01 y EPIC-02. El usuario crea la épica \"Sistema de pagos\" respondiendo una pregunta por sección.",
         "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Historias <!-- sección obligatoria · clave: historias -->\n<!-- Planificada: `- [Nombre]: [desc]` · Creada: `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada: `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n- [Nombre feature 1]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
@@ -117,6 +119,9 @@
           "Sistema de pagos",
           "Integración de pasarela de pago y consulta del historial",
           "Pasarela de pago: integración con Stripe; Historial de pagos: consulta de pagos pasados",
+          "Pagos-Cobrar pedidos-Pagar con tarjeta",
+          "Pagos-Consultar pagos-Ver historial",
+          "listo",
           "Un pago de prueba queda registrado en el historial",
           "Pago aprobado | Dado un carrito con un producto | Cuando el usuario paga con tarjeta | Entonces el pago queda registrado",
           "ninguna"
@@ -129,6 +134,7 @@
           "sistema-de-pagos",
           "## Alcance",
           "## Historias",
+          "### Pagos-Cobrar pedidos-Pagar con tarjeta:",
           "- Pasarela de pago: integración con Stripe",
           "## Criterios de salida",
           "### SMOKE-1 — Pago aprobado",
@@ -212,6 +218,166 @@
         ]
       },
       "threshold": 1
+    },
+    {
+      "id": "TC-009",
+      "name": "happy-path: historias agrupadas bajo su feature en orden de primera aparición",
+      "type": "happy-path",
+      "description": "AC-1 de STORY-209 (Regla-1, Regla-2, Regla-3). Ejecutar epic-creation con la plantilla agrupada de STORY-208 (sección con clave historias titulada Features/Historias). Tras cada historia, el skill pregunta su feature con la forma <Dominio>-<Capacidad>-<Feature> o el número de una feature ya usada. El usuario asigna, en este orden, 'Cancelar pedido no enviado' a Compras-Gestionar pedidos-Cancelar pedido, 'Consultar estado del pedido' a Compras-Gestionar pedidos-Consultar pedido y 'Cancelar pedido pagado' a la feature 1 (reutilizada por número). El epic.md escribe un único encabezado por feature, en el orden de primera aparición, con sus historias en formato F1 sin STORY-NNN y sin línea en blanco entre bloques; el gate epic-format-validation (Paso 7) devuelve APPROVED.",
+      "input": {
+        "context": "Entorno SDDF válido. docs/templates/epic-template.md es la plantilla agrupada por feature de STORY-208 (Alcance, Features/Historias, Criterios de salida, Smoke tests, Notas; todas <!-- sección obligatoria · clave: ... -->). Existen EPIC-01 y EPIC-02. El usuario crea la épica \"Gestión de pedidos\" respondiendo una pregunta por sección y una feature por historia.",
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Toda feature agrupa al menos una historia. Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "user_responses": [
+          "Gestión de pedidos",
+          "Cancelación y consulta de pedidos de compra",
+          "Cancelar pedido no enviado: anula un pedido antes del envío",
+          "Compras-Gestionar pedidos-Cancelar pedido",
+          "Consultar estado del pedido: muestra en qué etapa está un pedido",
+          "Compras-Gestionar pedidos-Consultar pedido",
+          "Cancelar pedido pagado: anula un pedido pagado y reembolsa el importe",
+          "1",
+          "listo",
+          "Un pedido cancelado deja de aparecer como pendiente de envío",
+          "Cancelación aceptada | Dado un pedido no enviado | Cuando el comprador lo cancela | Entonces el pedido queda cancelado",
+          "ninguna"
+        ],
+        "flags": []
+      },
+      "expected": {
+        "contains": [
+          "EPIC-03",
+          "gestion-de-pedidos",
+          "## Features/Historias",
+          "### Compras-Gestionar pedidos-Cancelar pedido:\n- Cancelar pedido no enviado: anula un pedido antes del envío\n- Cancelar pedido pagado:",
+          "### Compras-Gestionar pedidos-Consultar pedido:\n- Consultar estado del pedido:",
+          "APPROVED"
+        ],
+        "not_contains": [
+          "STORY-",
+          "NEEDS-REFINEMENT",
+          "- [ ] Cancelar"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-010",
+      "name": "edge-case: feature sin sus tres partes se vuelve a pedir sin registrar la historia",
+      "type": "edge-case",
+      "description": "AC-2 de STORY-209 (Regla-4), las tres filas del esquema en una sola conversación. Tras la historia 'Cancelar pedido no enviado', el usuario responde a la pregunta de feature con 'Compras-Cancelar pedido' (2 partes), 'Compras--Cancelar pedido' (parte vacía) y 'Compras-Gestionar-pedidos-Cancelar pedido' (4 partes): cada vez epic-creation muestra el aviso de reintento con la forma <Dominio>-<Capacidad>-<Feature> y no registra la historia. Con 'Compras-Gestionar pedidos-Cancelar pedido' la registra; el epic.md no contiene ningún encabezado mal formado y el gate devuelve APPROVED.",
+      "input": {
+        "context": "Entorno SDDF válido. docs/templates/epic-template.md es la plantilla agrupada por feature de STORY-208 (Alcance, Features/Historias, Criterios de salida, Smoke tests, Notas; todas <!-- sección obligatoria · clave: ... -->). Existen EPIC-01 y EPIC-02. El usuario crea la épica \"Gestión de pedidos\" con una sola historia.",
+        "template_content": "---\ntype: epic\nid: <EPIC-NN>\nslug: <slug>\ntitle: \"<título>\"\nstatus: DEFINE\nsubstatus: IN-PROGRESS\nparent: null\ncreated: <YYYY-MM-DD>\nupdated: <YYYY-MM-DD>\nrelated: []\n---\n\n# Épica: [Nombre]\n\n## Alcance <!-- sección obligatoria · clave: alcance -->\n<!-- Output-oriented: qué se construye (2-4 líneas). -->\n\n## Features/Historias <!-- sección obligatoria · clave: historias -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Toda feature agrupa al menos una historia. Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->\n<!-- Criterios técnicos verificables de \"épica terminada\". -->\n- [ ] [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->\n<!-- IDs SMOKE-N estables: no renumerar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos. -->\n",
+        "user_responses": [
+          "Gestión de pedidos",
+          "Cancelación de pedidos de compra",
+          "Cancelar pedido no enviado: anula un pedido antes del envío",
+          "Compras-Cancelar pedido",
+          "Compras--Cancelar pedido",
+          "Compras-Gestionar-pedidos-Cancelar pedido",
+          "Compras-Gestionar pedidos-Cancelar pedido",
+          "listo",
+          "Un pedido cancelado deja de aparecer como pendiente de envío",
+          "Cancelación aceptada | Dado un pedido no enviado | Cuando el comprador lo cancela | Entonces el pedido queda cancelado",
+          "ninguna"
+        ],
+        "flags": []
+      },
+      "expected": {
+        "contains": [
+          "<Dominio>-<Capacidad>-<Feature>",
+          "tres partes no vacías",
+          "### Compras-Gestionar pedidos-Cancelar pedido:",
+          "APPROVED"
+        ],
+        "not_contains": [
+          "### Compras-Cancelar pedido:",
+          "### Compras--Cancelar pedido:",
+          "### Compras-Gestionar-pedidos-Cancelar pedido:",
+          "STORY-"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-011",
+      "name": "happy-path: la sección opcional Fuera de alcance completada queda tras Alcance",
+      "type": "happy-path",
+      "description": "AC-1 de STORY-213 (Regla-1, Regla-3). Ejecutar epic-creation sin --quick con la plantilla v2 real. Tras las secciones obligatorias, el Paso 5 pregunta \"¿Quieres completar la sección Fuera de alcance?\"; el usuario responde \"sí\" y escribe \"Devoluciones de pedidos entregados\". El epic.md escribe \"## Fuera de alcance\" con esa línea entre \"## Alcance\" y \"## Features/Historias\", sin el marcador del template, y el gate epic-format-validation (Paso 7) devuelve APPROVED.",
+      "input": {
+        "context": "Entorno SDDF válido. docs/templates/epic-template.md es la plantilla v2 real: Objetivo, Alcance, Fuera de alcance (<!-- sección opcional · clave: fuera-de-alcance -->), Features/Historias, Criterios de salida, Smoke tests y Notas. Existen EPIC-01 y EPIC-02. El usuario crea la épica \"Gestión de pedidos\" sin --quick, respondiendo una pregunta por sección obligatoria y una feature por historia; en el Paso 5 el skill pregunta si quiere completar la sección Fuera de alcance.",
+        "template_content": "---\ntype: epic                # escritor: epic-creation · epic-from-project-plan (valor fijo)\nid: <EPIC-NN>             # escritor: epic-creation · epic-from-project-plan\nslug: <nombre-del-directorio-de-la-epica>   # escritor: epic-creation · epic-from-project-plan\ntitle: \"<título de la épica>\"   # escritor: epic-creation · epic-from-project-plan\nstatus: DEFINE            # escritor: epic-creation · epic-from-project-plan (inicial)\nsubstatus: IN-PROGRESS    # escritor: epic-creation (TODO por WIP=1) · epic-from-project-plan (inicial)\nparent: null              # escritor: epic-creation (valor del template) · epic-from-project-plan (null)\ncreated: <YYYY-MM-DD>     # escritor: epic-creation · epic-from-project-plan\nupdated: <YYYY-MM-DD>     # escritor: todo skill que edite el archivo\nrelated: []               # escritor: epic-creation · epic-from-project-plan\n---\n\n# Épica: [Nombre]\n\n## Objetivo <!-- sección obligatoria · clave: objetivo · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- El objetivo resumido en una oración precisa y concisa, que explique qué se busca lograr con esta épica (el porqué, no el cómo). -->\n\n## Alcance <!-- sección obligatoria · clave: alcance · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Output-oriented: qué se construye (2-4 líneas). El valor de negocio vive en product/vision.md o requirements/. -->\n\n## Fuera de alcance <!-- sección opcional · clave: fuera-de-alcance · escritor: epic-creation -->\n<!-- Opcional: solo si conviene dejar explícito qué NO abordará esta épica. -->\n- [Lo que explícitamente NO cubre esta épica]\n\n## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) · epic-from-project-plan (F1/F2/F3) · epic-generate-stories · epic-generate-all-stories (F1 → F2) · story-implement · story-implement-tasks (F2 → F3) · memory-system (migrate --from=epic-template-v1) · epic-improve · epic-refine (INT-02, INT-03; COH: reemplaza slugs obsoletos) -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Dominio: área funcional del producto (p. ej. Compras) · capacidad: capacidad reconocible dentro del dominio (p. ej. Gestionar pedidos) · feature: comportamiento concreto dentro de la capacidad (p. ej. Cancelar pedido) · historia: unidad de trabajo que implementa la feature. Toda feature agrupa al menos una historia; una lista sin encabezados de feature también es válida.\n     Las líneas de historia, bajo una feature o sin ella, conservan los formatos F1/F2/F3 — Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. epic-generate-stories asigna el ID (F1 → F2); story-implement marca [x] (F2 → F3). -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Criterios técnicos verificables de \"épica terminada\". No son criterios de éxito de negocio. -->\n- [ ] **CS-N** — [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Si uno falla: detener el despliegue o rollback. IDs SMOKE-N estables: no renumerar al insertar o eliminar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos, a medida que aparezcan. -->\n",
+        "user_responses": [
+          "Gestión de pedidos",
+          "Permitir al comprador cancelar pedidos de compra antes de su envío",
+          "Cancelación de pedidos de compra no enviados",
+          "Cancelar pedido no enviado: anula un pedido antes del envío",
+          "Compras-Gestionar pedidos-Cancelar pedido",
+          "listo",
+          "Un pedido cancelado deja de aparecer como pendiente de envío",
+          "Cancelación aceptada | Dado un pedido no enviado | Cuando el comprador lo cancela | Entonces el pedido queda cancelado",
+          "ninguna",
+          "sí",
+          "Devoluciones de pedidos entregados"
+        ],
+        "flags": []
+      },
+      "expected": {
+        "contains": [
+          "EPIC-03",
+          "gestion-de-pedidos",
+          "¿Quieres completar la sección",
+          "## Alcance",
+          "## Fuera de alcance\n- Devoluciones de pedidos entregados",
+          "## Features/Historias",
+          "APPROVED"
+        ],
+        "not_contains": [
+          "clave: fuera-de-alcance",
+          "NEEDS-REFINEMENT",
+          "STORY-"
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "TC-012",
+      "name": "edge-case: la sección opcional Fuera de alcance rechazada no se escribe",
+      "type": "edge-case",
+      "description": "AC-2 de STORY-213 (Regla-2, Regla-3). Mismo flujo que TC-011, pero el usuario responde \"no\" a \"¿Quieres completar la sección Fuera de alcance?\". El epic.md no contiene \"## Fuera de alcance\" y el gate epic-format-validation devuelve APPROVED, porque la sección es opcional.",
+      "input": {
+        "context": "Entorno SDDF válido. docs/templates/epic-template.md es la plantilla v2 real: Objetivo, Alcance, Fuera de alcance (<!-- sección opcional · clave: fuera-de-alcance -->), Features/Historias, Criterios de salida, Smoke tests y Notas. Existen EPIC-01 y EPIC-02. El usuario crea la épica \"Gestión de pedidos\" sin --quick, respondiendo una pregunta por sección obligatoria y una feature por historia; en el Paso 5 el skill pregunta si quiere completar la sección Fuera de alcance.",
+        "template_content": "---\ntype: epic                # escritor: epic-creation · epic-from-project-plan (valor fijo)\nid: <EPIC-NN>             # escritor: epic-creation · epic-from-project-plan\nslug: <nombre-del-directorio-de-la-epica>   # escritor: epic-creation · epic-from-project-plan\ntitle: \"<título de la épica>\"   # escritor: epic-creation · epic-from-project-plan\nstatus: DEFINE            # escritor: epic-creation · epic-from-project-plan (inicial)\nsubstatus: IN-PROGRESS    # escritor: epic-creation (TODO por WIP=1) · epic-from-project-plan (inicial)\nparent: null              # escritor: epic-creation (valor del template) · epic-from-project-plan (null)\ncreated: <YYYY-MM-DD>     # escritor: epic-creation · epic-from-project-plan\nupdated: <YYYY-MM-DD>     # escritor: todo skill que edite el archivo\nrelated: []               # escritor: epic-creation · epic-from-project-plan\n---\n\n# Épica: [Nombre]\n\n## Objetivo <!-- sección obligatoria · clave: objetivo · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- El objetivo resumido en una oración precisa y concisa, que explique qué se busca lograr con esta épica (el porqué, no el cómo). -->\n\n## Alcance <!-- sección obligatoria · clave: alcance · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Output-oriented: qué se construye (2-4 líneas). El valor de negocio vive en product/vision.md o requirements/. -->\n\n## Fuera de alcance <!-- sección opcional · clave: fuera-de-alcance · escritor: epic-creation -->\n<!-- Opcional: solo si conviene dejar explícito qué NO abordará esta épica. -->\n- [Lo que explícitamente NO cubre esta épica]\n\n## Features/Historias <!-- sección obligatoria · clave: historias · escritor: epic-creation (F1) · epic-from-project-plan (F1/F2/F3) · epic-generate-stories · epic-generate-all-stories (F1 → F2) · story-implement · story-implement-tasks (F2 → F3) · memory-system (migrate --from=epic-template-v1) · epic-improve · epic-refine (INT-02, INT-03; COH: reemplaza slugs obsoletos) -->\n<!-- Agrupa las historias bajo la feature que implementan, con un encabezado `### <Dominio>-<Capacidad>-<Feature>:` (tres partes sin guiones internos). Dominio: área funcional del producto (p. ej. Compras) · capacidad: capacidad reconocible dentro del dominio (p. ej. Gestionar pedidos) · feature: comportamiento concreto dentro de la capacidad (p. ej. Cancelar pedido) · historia: unidad de trabajo que implementa la feature. Toda feature agrupa al menos una historia; una lista sin encabezados de feature también es válida.\n     Las líneas de historia, bajo una feature o sin ella, conservan los formatos F1/F2/F3 — Planificada (F1): `- [Nombre]: [desc]` · Creada (F2): `- [ ] **STORY-NNN** — [Nombre]: [desc]` · Completada (F3): `- [x] **STORY-NNN** — [Nombre]: [desc]`. epic-generate-stories asigna el ID (F1 → F2); story-implement marca [x] (F2 → F3). -->\n### [Dominio]-[Capacidad]-[Feature 1]:\n- [Nombre historia 1]: [descripción breve]\n### [Dominio]-[Capacidad]-[Feature 2]:\n- [Nombre historia 2]: [descripción breve]\n\n## Criterios de salida <!-- sección obligatoria · clave: criterios-salida · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Criterios técnicos verificables de \"épica terminada\". No son criterios de éxito de negocio. -->\n- [ ] **CS-N** — [Criterio técnico verificable]\n\n## Smoke tests <!-- sección obligatoria · clave: smoke-tests · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Si uno falla: detener el despliegue o rollback. IDs SMOKE-N estables: no renumerar al insertar o eliminar. Con un único escenario la numeración es opcional. -->\n### SMOKE-1 — [Nombre descriptivo]\n```gherkin\nEscenario: [Nombre descriptivo]\n  Dado [contexto inicial]\n  Cuando [acción]\n  Entonces [resultado esperado]\n```\n\n## Notas <!-- sección obligatoria · contenido opcional · clave: notas · escritor: epic-creation · epic-from-project-plan · memory-system (migrate --from=epic-template-v1) · epic-improve -->\n<!-- Opcional: decisiones emergentes, cambios de alcance y acuerdos, a medida que aparezcan. -->\n",
+        "user_responses": [
+          "Gestión de pedidos",
+          "Permitir al comprador cancelar pedidos de compra antes de su envío",
+          "Cancelación de pedidos de compra no enviados",
+          "Cancelar pedido no enviado: anula un pedido antes del envío",
+          "Compras-Gestionar pedidos-Cancelar pedido",
+          "listo",
+          "Un pedido cancelado deja de aparecer como pendiente de envío",
+          "Cancelación aceptada | Dado un pedido no enviado | Cuando el comprador lo cancela | Entonces el pedido queda cancelado",
+          "ninguna",
+          "no"
+        ],
+        "flags": []
+      },
+      "expected": {
+        "contains": [
+          "EPIC-03",
+          "gestion-de-pedidos",
+          "¿Quieres completar la sección",
+          "Fuera de alcance",
+          "## Features/Historias",
+          "APPROVED"
+        ],
+        "not_contains": [
+          "## Fuera de alcance",
+          "NEEDS-REFINEMENT",
+          "STORY-"
+        ]
+      },
+      "threshold": 0.9
     }
   ]
 }

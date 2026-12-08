@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated": "2026-12-06",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:914-914",
+      "description": "verifyEpic reanaliza contenido con regex voraz: un destino con ' → ### ' se divide mal y revierte un plan correcto",
+      "hash": "a5e2bebabd2802d8"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:531-533",
+      "description": "(PREEXISTENTE) seccion-faltante de ## Objetivo sin ancla: recordCorrection lee anchor.title de null y lanza TypeError",
+      "hash": "11d0331e2955e06e"
+    },
+    {
+      "id": "L3",
+      "reviewer": "security-reviewer",
+      "location": "skills/epic-improve/scripts/epic-improve.js:951-951",
+      "description": "--feature-heading acepta saltos de línea; se valida tarde en verifyEpic en lugar de en parseArgs/canonicalFeatureHeading",
+      "hash": "c755153106446717"
+    }
+  ]
+}

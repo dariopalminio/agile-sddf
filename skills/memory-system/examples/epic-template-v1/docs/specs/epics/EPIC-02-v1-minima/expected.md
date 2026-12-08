@@ -19,7 +19,7 @@ updated: 2026-01-02
 
 Catálogo navegable de productos.
 
-## Historias
+## Features/Historias
 
 - [x] **STORY-001** — Listado: muestra productos paginados
 - [x] **STORY-002** — Búsqueda: busca por nombre

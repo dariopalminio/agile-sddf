@@ -9,7 +9,7 @@ status: DELIVER
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-08
 related:
   - EPIC-032-agrupar-historias-por-feature
   - STORY-208-agrupar-historias-de-epica-por-feature
@@ -62,3 +62,4 @@ Entonces sigue listando solo Epic (L2) y Story (L1)
 ## 🔗 Notas adicionales (Dependencias, supuestos y notas) *(si aplica)*
 - **Independencia:** no depende de STORY-208. Describe el modelo del glosario, ya vigente, y no el índice agrupado de `epic.md`, así que puede entregarse antes o después de STORY-208 sin describir algo que no existe (C-2 de ADR-0024). Ninguna de las dos historias cambia los archivos de la otra.
 - **Archivos de cambio:** `docs/domains/domain-story-vs-feature.md`, `docs/domains/domain-work-item-hierarchy.md`, `README.md`
+- Cubre **CS-8** de la épica EPIC-032.

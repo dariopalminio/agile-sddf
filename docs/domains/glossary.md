@@ -3,21 +3,21 @@
 
 **Bug** (Error): Representa un problema que hay que solucionar (Atlassian).
 
-**Capability** (Capacidad): Una **capability** es una capacidad reconocible dentro de ese dominio, como gestionar pedidos. 
+**Capability** (Capacidad): Una **capability** es una capacidad reconocible dentro de un dominio o un sobdominio, como gestionar pedidos. Los dominios extensos suelen dividirse en partes más pequeñas. Por ejemplo en ecommerce “pedidos” puede tener subdominios o capacidades (capabilitys) como la gestión de pedidos, gestión de carrito.
 
 **Change**: Para OpenSpec  “Una unidad de trabajo, empaquetada como una carpeta [...] Un cambio contiene todo lo relacionado con ese trabajo: su propuesta, diseño, tareas y las modificaciones de especificaciones que introduce. Un cambio, una característica o corrección”.
 
-**Domain** (Dominio): Un **dominio** es un área funcional del producto, como compras. OpenSpec plantea un dominio como “una agrupación lógica para especificaciones, como auth/ y payments/. Usted elige dominios que coincidan con su forma de pensar sobre su sistema”.
+**Domain** (Dominio):  Un dominio es un “bounded context”, agrupador conceptual de dominio, un límite dentro del cual un modelo está definido y es coherente, es un área funcional del producto, por ejemplo en un ecommerce: catálogo, pedidos, pagos, entregas. En seguros, el dominio comprende la administración de pólizas, la tramitación de siniestros, la gestión de clientes y la facturación. OpenSpec plantea un dominio como “una agrupación lógica para especificaciones, como auth/ y payments/. Usted elige dominios que coincidan con su forma de pensar sobre su sistema”.
 
 **Epic** (Épica): Los epics representan objetivos amplios o grandes conjuntos de trabajo que se pueden dividir en historias, tareas y errores. (Attlassian)
 
-**Feature** (Funcionalidad): Una **feature** describe un comportamiento dentro de una capacidad, como cancelar un pedido. En Gherkin, Feature es la palabra clave de nivel superior que describe una funcionalidad o característica del sistema y agrupa los escenarios (Scenario) que explican cómo debe comportarse.
+**Feature** (Funcionalidad): Una **feature** describe un comportamiento dentro de una capacidad, como cancelar un pedido. En Gherkin, Feature es la palabra clave de nivel superior que describe una funcionalidad o característica del sistema y agrupa los escenarios (Scenario) que explican cómo debe comportarse. Es una unidad funcional independiente. Las Features definen el «qué», no el «cómo» y agrupa escenarios relacionados.
 
 **Living Spec** (Especificación dinámica): Una especificación dinámica mantiene actualizados los requisitos del producto y el historial de decisiones tanto para las personas como para los agentes de codificación de IA.
 
 **Palabras clave de RFC 2119**: Los términos MUST, SHALL, SHOULD y MAY tienen un significado estandarizado sobre el grado de rigurosidad de un requisito. MUST y SHALL son absolutos. SHOULD es recomendable, aunque puede haber excepciones. MAY es opcional. El nombre proviene del documento de estándares de internet que los definió.
 
-**Requirement** (Requisito): Un único comportamiento o regla que el sistema debe tener o cumplir, generalmente escrito con una palabra clave RFC 2119: "El sistema DEBE expirar las sesiones después de 30 minutos". Los requisitos indican el qué , no el cómo.
+**Requirement** (Requisito): Un único comportamiento o regla que el sistema debe tener o cumplir, generalmente escrito con una palabra clave RFC 2119: "El sistema DEBE expirar las sesiones después de 30 minutos". Los requisitos indican el «qué», no el «cómo».
 
 **Rule** (Regla): En Gherkin, la palabra clave **Rule** tiene como objetivo representar una regla de negocio que debe implementarse. Proporciona información adicional para una funcionalidad. **Rule** se utiliza para agrupar varios escenarios que pertenecen a esta regla de negocio. **Rule** debe contener uno o más escenarios que ilustren la regla en particular.
 
