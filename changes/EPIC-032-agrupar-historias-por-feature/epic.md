@@ -3,8 +3,8 @@ type: epic
 id: EPIC-032
 slug: EPIC-032-agrupar-historias-por-feature
 title: "Agrupar las historias de la épica por feature"
-status: DEVELOP
-substatus: DONE
+status: SHIP
+substatus: IN-PROGRESS
 parent: null
 created: 2026-12-05
 updated: 2026-12-08

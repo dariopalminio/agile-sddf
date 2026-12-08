@@ -12,6 +12,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - `story-code-review --sequential`: lanza los cuatro revisores uno tras otro (Tech-Lead → Product-Owner → Integration → Security), con una sola delegación por mensaje y sin reintentar al que falle, para runtimes con contexto limitado o LLM locales (p. ej. llama-server con 131K, donde cuatro subagentes a la vez agotan el contexto). El modo paralelo sigue siendo el predeterminado; informes, árbitro y veredicto no cambian.
 
+<!-- epic-ship:EPIC-032:start -->
+### EPIC-032 — Agrupar las historias de la épica por feature
+
+Mejorar épicas logrando que el índice de historias de cada épica muestre qué features entrega, identificadas por su dominio y su capacidad, y qué historias implementan cada una, y que el pipeline de épicas escriba, valide y corrija ese agrupamiento; además de incluir la sección opcional «Fuera de alcance» para dejar explícito qué no aborda la épica.
+
+- **Added** — Agrupar las historias de la épica por feature (STORY-208)
+- **Added** — Épica agrupada por feature desde su creación (STORY-209)
+- **Added** — Corrección de épicas agrupadas (STORY-210)
+- **Added** — Fusión de historias dentro de una misma feature (STORY-211)
+- **Added** — Sección opcional «Fuera de alcance» en la épica (STORY-213)
+- **Added** — Aviso de historia que aborda lo que la épica deja fuera de alcance (STORY-214)
+- **Added** — Historias generadas con las exclusiones de la épica que las nombran (STORY-215)
+- **Added** — Lanzamiento secuencial de revisores con `story-code-review --sequential` (STORY-216)
+- **Changed** — Modelo dominio-capacidad-feature en la documentación del dominio (STORY-212)
+<!-- epic-ship:EPIC-032:end -->
+
 ## [6.1.0] — 2026-12-05
 
 ### Changed

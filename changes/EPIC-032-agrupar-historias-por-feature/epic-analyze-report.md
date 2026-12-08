@@ -104,4 +104,4 @@ Informativo: este análisis no cambia el estado de la épica.
 
 ## Notas del análisis
 
-Sin notas.
+Aprobado con warnings.
