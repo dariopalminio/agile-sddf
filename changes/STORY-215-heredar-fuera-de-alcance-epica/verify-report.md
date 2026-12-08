@@ -115,4 +115,9 @@ Cobertura de código: no aplica (los cambios son `SKILL.md` y `evals.json`).
 
 ## Historial de Ejecuciones Anteriores
 
-(sin ejecuciones anteriores)
+### Eval Report: epic-generate-stories (TC-016…TC-018) 
+
+npm run test:eval -- epic-generate-stories --only TC-016 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-017 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-generate-stories --only TC-018 --eval-runner opencode --timeout 3600 --report
+

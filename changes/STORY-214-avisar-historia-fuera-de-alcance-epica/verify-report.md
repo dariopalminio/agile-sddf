@@ -55,6 +55,7 @@ Evidencia adicional del DoD (no sumada al total):
 - [ ] E2E tests
 - [ ] Performance tests
 - [ ] Security tests
+- [ ] Evals
 
 ## Comandos de verificación
 
