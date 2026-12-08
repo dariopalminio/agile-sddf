@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "generated": "2026-12-08",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-verify/evals/evals.json:28-28",
+      "description": "La nueva expectativa de AC-3 exige /story-delivery STORY-050, pero TC-001 permite aprobar con threshold: 0.85. Tiene 11 cadenas positivas: si solo falta esa sugerencia, obtiene 10/11 (0.909) y aprueba. El escenario tiene cobertura, pero su resultado específico puede desaparecer sin que el eval falle.",
+      "hash": "0ae93d31eb9c3d3c"
+    }
+  ]
+}
