@@ -190,7 +190,7 @@ Una línea sin archivos tiene **superficie vacía**.
 
 | Criterio | Condición sobre dos líneas F1 | Etiqueta |
 |---|---|---|
-| C-1 — superficie de cambio | Comparten un archivo de cambio que no es índice y ninguna de las dos es `mecánica` | `C-1 (<archivos compartidos entre backticks, separados por ", ">)` |
+| C-1 — superficie de cambio | Comparten un archivo de cambio que no es índice y ninguna de las dos es `mecánica` | `` `C-1 (`<ruta>`[`, `<ruta>`…])` `` — cada archivo compartido entre backticks, separados por ", ", en el orden de la superficie (p. ej. `` `C-1 (`src/a.js`)` `` o `` `C-1 (`src/a.js`, `src/b.js`)` ``) |
 | C-3 — micro-historia | Una es `mecánica` y comparte un archivo que no es índice con la otra; se une solo con la primera hermana **de su misma feature** que cumple esa condición, en orden de aparición | `C-3` |
 | C-4 — documentación que se valida en conjunto | Un criterio de salida (sección de clave `criterios-salida`) cita entre backticks un comando que nombra, por su ruta o por su directorio padre, un archivo `*.md` de la superficie de cada línea | `C-4 (CS-<n>)` |
 
@@ -212,6 +212,16 @@ Una línea sin archivos tiene **superficie vacía**.
     → <línea fusionada>
   ¿Aplicar la fusión <n>? (s / n)
   ```
+
+  Ejemplo:
+
+  ```
+  Fusión 1 · C-1 (`src/auditoria.js`) · «Auditar pago» + «Revertir pago»
+    → - Auditar pago + Revertir pago: audita el pago, en `src/auditoria.js`; revierte el pago y lo registra, en `src/auditoria.js`
+  ¿Aplicar la fusión 1? (s / n)
+  ```
+
+  En la etiqueta C-1 cada archivo compartido va entre backticks, incluso si es uno solo.
 
   Solo `s` confirma; cualquier otra respuesta deja la propuesta como `no confirmada`.
 - **Modo automático:** no pregunta ni fusiona; cada propuesta queda como `no confirmada (modo automático)` en el resumen.

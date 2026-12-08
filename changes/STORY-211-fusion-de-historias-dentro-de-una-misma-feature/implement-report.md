@@ -5,7 +5,7 @@ slug: STORY-211-implement-report
 title: "Implement Report: Fusión de historias dentro de una misma feature"
 story: STORY-211
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Reporte de Implementación: Fusión de historias dentro de una misma feature
@@ -82,14 +82,54 @@ npm run test:eval -- epic-generate-all-stories --only TC-006   # y TC-007, TC-00
 
 ---
 
+## Rework Ronda 1 (CR-003) — 2026-12-07
+
+**Origen:** `verify-report.md` → `NEEDS-CHANGES`. El eval TC-014 (AC-2 fila 1) falló en la re-ejecución aislada del
+2026-12-07 20:35: el skill emitió `C-1 (src/pedidos.js)` sin backticks (missing `C-1 (`src/pedidos.js`)`, ratio 0.75 < 0.9).
+Causa raíz: la fila C-1 de `SKILL.md` definía la etiqueta como meta-placeholder y el Paso 2a no tenía ejemplo
+renderizado; el formato era no-determinista con un solo archivo compartido (detalle en `design.md` CR-003 y en
+`fix-directives.md` round 1).
+
+**Corrección aplicada:**
+
+| Archivo | Cambio |
+|---|---|
+| `skills/epic-generate-stories/SKILL.md` (backup `SKILL.md.bak`) | Fila C-1 de la tabla de criterios: formato fijo `` `C-1 (`<ruta>`[`, `<ruta>`…])` `` con ejemplos de 1 y N archivos. Paso 2a modo manual: ejemplo renderizado (`Fusión 1 · C-1 (`src/auditoria.js`) · …`) y línea explícita «cada archivo compartido va entre backticks, incluso si es uno solo» |
+| `skills/epic-generate-stories/evals/evals.json` | Sin cambios (TC-014 se mantiene estricto, por D-7/F-2) |
+| `skills/epic-generate-all-stories/SKILL.md` | Sin cambios (hereda las formas fijas del Paso 5 por referencia) |
+
+**Gates deterministas (2026-12-07):**
+
+| Comando | Resultado |
+|---|---|
+| `npm run verify:repository` | ✓ código 0 («Verificación determinista del repositorio aprobada») |
+| `npm test` | ✓ 615/615, código 0 (S097-UT-011 pasó en esta ejecución) |
+
+**Evals LLM (runner `opencode`, a criterio humano, 2026-12-07):**
+
+| Caso | Resultado |
+|---|---|
+| TC-014 (re-ejecución 1) | ✅ PASS |
+| TC-014 (re-ejecución 2) | ✅ PASS |
+| Regresión: TC-009 (individual) | ✅ PASS |
+| Regresión: TC-013 (individual) | ❌ ERROR `500 Context size has been exceeded` (proveedor) → ✅ PASS en re-ejecución |
+| Regresión: TC-015 (individual) | ❌ ERROR `500 Context size has been exceeded` (proveedor) → ✅ PASS en re-ejecución |
+| Regresión: TC-009 (lote, `epic-generate-all-stories`) | ✅ PASS |
+
+Los dos ERROR fueron de infraestructura del runner (`opencode exit 1: sin salida`; el servidor del modelo devolvió
+`500 Context size has been exceeded` a mitad de sesión, sin salida producida) y no de aserciones: ambos casos pasaron
+al reejecutarlos, conforme a la regla de flaky del criterio 3 del DoD.
+
+---
+
 ## Cumplimiento DoD — Fase IMPLEMENT
 
 | # | Criterio | Estado | Evidencia / Justificación |
 |---|---|---|---|
-| 1 | Todos los escenarios Gherkin de `story.md` pasan | ⚠️ | AC-1 y AC-2 tienen eval (TC-013…TC-015, TC-009 del lote) pendiente de ejecución LLM a criterio humano; la parte de AC-1 sobre el gate de formato se comprobó por script (`APPROVED`) |
+| 1 | Todos los escenarios Gherkin de `story.md` pasan | ✓ | AC-1 y AC-2 cubiertos por eval (TC-013, TC-014, TC-015, TC-009 del lote), ejecutados a criterio humano y en verde (ver «Rework Ronda 1»); la parte de AC-1 sobre el gate de formato se comprobó por script (`APPROVED`) |
 | 2 | Criterios no funcionales verificados | ✓ | La historia declara «No aplica» |
 | 3 | El comportamiento coincide con `design.md` | ✓ | D-1…D-8 implementados; desviaciones menores documentadas en CR-002 |
-| 4 | Sin regresiones | ⚠️ | `npm test` 603/603 y `verify:repository` en verde; los evals de lista plana (regresión del Non-Goal) quedan a criterio humano |
+| 4 | Sin regresiones | ✓ | `npm test` 615/615 y `verify:repository` en verde (2026-12-07); regresión de la lista plana ejecutada: TC-009, TC-013, TC-015 y TC-009 del lote en verde (ver «Rework Ronda 1») |
 | 5 | Convenciones de `constitution.md` | ✓ | Texto en español, solo Markdown y JSON, sin script nuevo |
 | 6 | Sin código comentado ni `TODO` | ✓ | No se añadió código |
 | 7 | Sin variables, imports ni funciones sin usar | ✓ | No se añadió código |
@@ -111,7 +151,7 @@ npm run test:eval -- epic-generate-all-stories --only TC-006   # y TC-007, TC-00
 | 23 | Variables de entorno documentadas | ✓ | No se añaden |
 | 24 | Despliegue reversible | ✓ | Cambios solo de texto; se revierten con git |
 
-**Resumen:** 22/24 criterios ✓ · 2 ⚠️ · 0 ❌
+**Resumen:** 24/24 criterios ✓
 
 ---
 

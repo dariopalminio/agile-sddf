@@ -373,3 +373,20 @@ Ninguna.
   real de la edición.
 - **Documento afectado**: design.md (D-7, D-8)
 - **Acción requerida**: ninguna.
+
+### CR-003
+- **Tipo**: corrección de contrato (rework round 1, ADR-0022)
+- **Descripción**: el 2026-12-07 20:35, la re-ejecución aislada de TC-014 falló (missing `C-1 (`src/pedidos.js`)`,
+  ratio 0.75 < 0.9): el skill emitió `C-1 (src/pedidos.js)` sin backticks en el prompt, el resumen y la línea
+  `Origen`. Causa raíz: la fila C-1 de la tabla de criterios de `SKILL.md` (`:193`) define la etiqueta como
+  meta-placeholder (`` `C-1 (<archivos compartidos entre backticks, separados por ", ">)` ``) y el bloque del prompt
+  del Paso 2a (`:208-216`) usa `<criterios>` sin ejemplo renderizado; el único ejemplo con backticks está en el Paso 5
+  (`:425`). El formato resultó no-determinista en el caso de un solo archivo compartido (TC-014 lo tiró; TC-009, con
+  dos archivos, lo conservó). No es del runner (match literal correcto; en la misma salida los backticks de contenido
+  se conservan) ni del eval (D-7/F-2 fijan la cadena con backticks). Corrección: formato fijo de la etiqueta C-1 en
+  `SKILL.md:193` con doble backtick (convención de `SKILL.md:339`) y ejemplo renderizado en el Paso 2a con ruta neutra;
+  TC-014 se mantiene estricto; `epic-generate-all-stories` hereda por referencia y no se toca; ADR-0024 y FR-028 solo
+  fijan semántica y no se editan.
+- **Documento afectado**: `skills/epic-generate-stories/SKILL.md` (`:193`, `:208-216`)
+- **Acción requerida**: aplicar el fix (round 1 de `fix-directives.md`), re-ejecutar TC-014 (×2) y la regresión
+  TC-009/TC-013/TC-015 + lote TC-009, y actualizar `implement-report.md` y `verify-report.md` con la evidencia.
