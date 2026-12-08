@@ -69,6 +69,23 @@ Entonces el skill avisa que el origen del rework es desconocido y continúa el r
   Y no muestra /story-acceptance como gate de origen
 ```
 
+### AC-6 - Cierre del contrato de salida – CS-4 de EPIC-033
+```gherkin
+Dado que las historias de "EPIC-033" están implementadas
+Cuando se verifica el criterio de salida "CS-4" de "EPIC-033"
+Entonces /skill-preflight emite un [WARNING] por cada story.md activa de changes/ con status ACCEPTANCE, con destino VERIFY/DONE, sin modificar archivos
+  Y /skill-preflight ya no avisa de READY-FOR-*
+  Y /story-implement y /story-implement-tasks rechazan READY-FOR-IMPLEMENT/DONE
+  Y /epic-analyze deja de tratar READY-FOR-IMPLEMENT como valor legado
+```
+
+### AC-7 - Cierre del contrato de salida – SMOKE-2 de EPIC-033
+```gherkin
+Dado un proyecto actualizado a 7.0.0 con una historia STORY-NNN en ACCEPTANCE/DONE en changes/
+Cuando el usuario ejecuta /skill-preflight y después /story-delivery STORY-NNN
+Entonces skill-preflight emite un [WARNING] con destino VERIFY/DONE sin escribir ningún archivo y story-delivery rechaza la historia sin cambiar story.md
+```
+
 ## Reglas (reglas de negocio) *(si aplica)*
 - **Regla-1:** `/skill-preflight` MUST NOT modificar ningún archivo al avisar de `ACCEPTANCE/*`. → cubierta por [AC-1]
 - **Regla-2:** El aviso solo aplica a las `story.md` activas de `changes/`, nunca a `changes/archive/`. → cubierta por [AC-2]
@@ -95,3 +112,5 @@ Feature origen: STORY-221 — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANC
 - **Dependencia:** STORY-219 retira a `story-acceptance` como escritor de `fix-directives.md`; esta historia retira su origen `acceptance-report.md` en `story-implement` y `story-implement-tasks`. Las dos se entregan en la misma versión (7.0.0).
 - **Archivos de cambio:** `skills/skill-preflight/SKILL.md`, `skills/skill-preflight/README.md`, `skills/skill-preflight/evals/evals.json`, `skills/story-implement/SKILL.md`, `skills/story-implement/README.md`, `skills/story-implement/evals/evals.json`, `skills/story-implement-tasks/SKILL.md`, `skills/story-implement-tasks/README.md`, `skills/story-implement-tasks/evals/evals.json`, `skills/epic-analyze/SKILL.md`, `skills/epic-analyze/evals/evals.json`, `skills/story-plan/SKILL.md`, `skills/story-plan/README.md`, `skills/story-plan/evals/evals.json`, `skills/epic-refine/references/int-corrections.md`, `skills/epic-refine/references/sal-corrections.md`, `skills/story-analyze/evals/evals.json`
 - **Hallazgo colateral de la épica:** `skills/story-plan/README.md` y `skills/story-implement-tasks/README.md` muestran `READY-FOR-PLAN/DONE`, un estado que nunca existió.
+- Cubre el criterio de salida CS-4 de EPIC-033: Los avisos y alias de valores legados cambian:
+- Cubre SMOKE-2 de EPIC-033: Historia legada en ACCEPTANCE

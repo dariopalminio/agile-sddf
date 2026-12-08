@@ -56,6 +56,16 @@ Entonces esos registros no cambian
   Pero el grep de cierre los admite como registros permitidos
 ```
 
+### AC-4 - Cierre del contrato de salida – CS-7 de EPIC-033
+```gherkin
+Dado que las historias de "EPIC-033" están implementadas
+Cuando se verifica el criterio de salida "CS-7" de "EPIC-033"
+Entonces los evals.json de los skills modificados usan los estados nuevos
+  Y los evals de story-delivery incluyen el camino feliz desde VERIFY/DONE y el rechazo de ACCEPTANCE/DONE
+  Y los evals de skill-preflight incluyen el caso legado de ACCEPTANCE
+  Y npm test y npm run verify:repository pasan sin errores
+```
+
 ## Reglas (reglas de negocio) *(si aplica)*
 - **Regla-1:** Los registros históricos (ADR aceptados, CHANGELOG publicado, historias archivadas con sus `acceptance-report.md`) MUST NOT reescribirse. → cubierta por [AC-3]
 - **Regla-2:** `npm run verify:repository` MUST pasar tras actualizar la documentación (enlaces e índice). → cubierta por [AC-1]
@@ -76,3 +86,4 @@ Feature origen: STORY-222 — Guías, README y diagramas sin ACCEPTANCE
 - **Supuesto:** la entrada `[[dod-story-acceptance]]` de `docs/index.md` desaparece al regenerar el índice (`/memory-system index`) cuando STORY-220 borre `docs/guardrails/dod-story-acceptance.md`; esta historia no la edita a mano.
 - **Supuesto:** `docs/templates/story-template.md` y su semilla `skills/story-creation/assets/story-template.md` se mantienen idénticos; las plantillas de historia y `docs/templates/README.md` no tienen otra historia de EPIC-033 que las cubra.
 - **Instalaciones locales:** `.github/skills/` y `.claude/skills/` son instalaciones ignoradas por git; se reinstalan al cerrar la épica.
+- Cubre el criterio de salida CS-7 de EPIC-033: Los evals y los gates están al día:

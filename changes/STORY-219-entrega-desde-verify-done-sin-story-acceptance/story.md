@@ -78,6 +78,20 @@ Entonces story-delivery muestra esa advertencia antes de pedir la confirmación 
   Pero ninguna advertencia remite a /story-acceptance
 ```
 
+### AC-7 - Cierre del contrato de salida – CS-2 de EPIC-033
+```gherkin
+Dado que las historias de "EPIC-033" están implementadas
+Cuando se verifica el criterio de salida "CS-2" de "EPIC-033"
+Entonces se cumple: `/story-delivery` acepta `VERIFY/DONE` como única precondición, que `--force` omite, y rechaza `ACCEPTANCE/DONE` sin cambiar `story.md`. `/story-verify` con `APPROVED` sugiere `/story-delivery` como siguiente paso.
+```
+
+### AC-8 - Cierre del contrato de salida – SMOKE-1 de EPIC-033
+```gherkin
+Dado una historia STORY-NNN en VERIFY/DONE con verify-report.md APPROVED y delivery-model batch
+Cuando el usuario ejecuta /story-delivery STORY-NNN, el DoD de entrega se cumple, confirma la entrega y después ejecuta /story-complete STORY-NNN
+Entonces la historia queda en COMPLETED/DONE y archivada en changes/archive/
+```
+
 ## Reglas (reglas de negocio) *(si aplica)*
 - **Regla-1:** `/story-delivery` MUST aceptar `VERIFY/DONE` como única precondición, que `--force` omite. → cubierta por [AC-1, AC-2]
 - **Regla-2:** `/story-delivery` MUST NOT aceptar `ACCEPTANCE/DONE` como alias. → cubierta por [AC-2]
@@ -87,7 +101,7 @@ Entonces story-delivery muestra esa advertencia antes de pedir la confirmación 
 ## ⚙️ Criterios no funcionales específicos *(si aplica)*
 - **CNF-1 — Copias idénticas:** `docs/templates/fix-directives-template.md` y las copias de `story-code-review` y `story-verify` son idénticas byte a byte; lo comprueba `test/fix-directives-template.test.js`.
 - **CNF-2 — Gates en verde:** `npm test` y `npm run verify:repository` terminan sin errores tras la historia.
-- **CNF-3 — Sin restos del skill:** `git grep -nE "story-acceptance|acceptance-report" -- skills scripts test` solo devuelve los casos de rechazo de los evals; las menciones que siguen en el DoD, la documentación y `skill-preflight` las cubren STORY-220, STORY-218, STORY-222 y STORY-221.
+- **CNF-3 — Sin restos del skill:** `git grep -nE "story-acceptance|acceptance-report" -- skills scripts test` solo devuelve los casos de rechazo de los evals; las menciones que siguen en el DoD, el README de `story-delivery`, la documentación y `skill-preflight` las cubren STORY-220, STORY-218, STORY-222 y STORY-221.
 
 ## 🚫 Fuera de alcance (Non-Goals) *(si aplica)*
 - Un mecanismo nuevo de aceptación: ni skill, ni estado, ni substatus, ni reporte.
@@ -101,5 +115,8 @@ Feature origen: STORY-219 — Entrega desde VERIFY/DONE sin story-acceptance
 - **Dependencia:** STORY-217 (ADR-0025), en particular la ubicación de la mitigación de ADR-0021 y las filas de §5 de `validation-contract-policy.md`. Esta historia se planifica cuando STORY-217 esté en `COMPLETED`.
 - **Entrega conjunta:** se libera en la misma versión que STORY-220. Retirar el skill sin retirar la etapa `acceptance` del DoD deja a `sddf.config.yaml` y al guardrail apuntando a un skill borrado.
 - **Archivos acoplados por pruebas (notas de la épica):** `verify-validation-contract.js`, §4 de la política, `test/verify-validation-contract.test.js` y la excepción L-4 de STORY-143; `test/fix-directives-template.test.js`, que exige copias idénticas.
-- **Archivos de cambio:** `skills/story-acceptance/SKILL.md`, `skills/story-delivery/SKILL.md`, `skills/story-delivery/README.md`, `skills/story-delivery/evals/evals.json`, `skills/story-verify/SKILL.md`, `skills/story-verify/assets/fix-directives-template.md`, `skills/story-code-review/SKILL.md`, `skills/story-code-review/assets/fix-directives-template.md`, `skills/story-complete/SKILL.md`, `skills/story-complete/evals/evals.json`, `skills/story-testcases/SKILL.md`, `skills/epic-validate/SKILL.md`, `skills/epic-validate/references/story-sources.md`, `skills/epic-validate/evals/evals.json`, `docs/templates/fix-directives-template.md`, `docs/policies/validation-contract-policy.md`, `scripts/verify-validation-contract.js`, `test/verify-validation-contract.test.js`, `test/fix-directives-template.test.js`
+- **Archivos de cambio:** `skills/story-acceptance/SKILL.md`, `skills/story-delivery/SKILL.md`, `skills/story-delivery/evals/evals.json`, `skills/story-verify/SKILL.md`, `skills/story-verify/assets/fix-directives-template.md`, `skills/story-code-review/SKILL.md`, `skills/story-code-review/assets/fix-directives-template.md`, `skills/story-complete/SKILL.md`, `skills/story-complete/evals/evals.json`, `skills/story-testcases/SKILL.md`, `skills/epic-validate/SKILL.md`, `skills/epic-validate/references/story-sources.md`, `skills/epic-validate/evals/evals.json`, `docs/templates/fix-directives-template.md`, `docs/policies/validation-contract-policy.md`, `scripts/verify-validation-contract.js`, `test/verify-validation-contract.test.js`, `test/fix-directives-template.test.js`
 - **Tamaño:** toca 7 `SKILL.md` (con el borrado de `story-acceptance`), por encima del umbral de 5 de ADR-0024. El PO decidió no dividirla (sesión `/story-specify` del 2026-12-08); la línea `Tamaño (ADR-0024)` la escribe el PO.
+- **Archivo compartido con STORY-220:** `skills/story-delivery/README.md` lo actualiza STORY-220, no esta historia (precondición `VERIFY/DONE`, `--force` y nota de aceptación del PO).
+- Cubre SMOKE-1 de EPIC-033: Entrega directa desde VERIFY
+- Cubre el criterio de salida CS-2 de EPIC-033: `/story-delivery` acepta `VERIFY/DONE` como única precondición, que `--force` omite, y rechaza `ACCEPTANCE/DONE` sin cambiar `story.md`. `/story-verify` con `APPROVED` sugiere `/story-delivery` como siguiente paso.
