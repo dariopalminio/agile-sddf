@@ -49,7 +49,7 @@ Informativo: este análisis no cambia el estado de la épica.
 
 | Elemento | Texto o nombre | Línea en epic.md | Cubierto por | Evidencia | Estado |
 |---|---|---|---|---|---|
-| CS-1 | `` ADR-0025 está registrado en `docs/decisions/README.md` y reemplaza a ADR-0022, que pasa a `status: SUPERSEDED` con `superseded-by` apuntando al ADR nuevo. ADR-0025 fija: `` | 72 | STORY-217 | AC-1 · story.md:35 `Entonces ADR-0025 aparece en docs/decisions/README.md` | ✓ |
+| CS-1 | `` ADR-0025 está registrado en `docs/decisions/README.md` y reemplaza a ADR-0022, que pasa a `status: SUPERSEDED` con `superseded-by` apuntando al ADR nuevo. ADR-0025 fija: `` | 72 | STORY-217 | AC-1 · story.md:35 `Entonces ADR-0025 aparece en docs/decisions/README.md` · story.md:36 `Y ADR-0022 queda con status SUPERSEDED y superseded-by apuntando a ADR-0025` | ✓ |
 | CS-2 | `` `/story-delivery` acepta `VERIFY/DONE` como única precondición, que `--force` omite, y rechaza `ACCEPTANCE/DONE` sin cambiar `story.md`. `/story-verify` con `APPROVED` sugiere `/story-delivery` como siguiente paso. `` | 79 | STORY-219 | mención · story.md:81 `### AC-7 - Cierre del contrato de salida – CS-2 de EPIC-033` | ✓ |
 | CS-3 | `El skill y la etapa de DoD de aceptación están retirados:` | 80 | STORY-220 | mención · story.md:83 `` - Cubre **CS-3** de la épica: STORY-220 cierra el retiro de la etapa de DoD de aceptación, y STORY-219 (borrado de `skills/story-acceptance/`) se entrega en la misma versión. `` | ✓ |
 | CS-4 | `Los avisos y alias de valores legados cambian:` | 86 | STORY-221 | mención · story.md:72 `### AC-6 - Cierre del contrato de salida – CS-4 de EPIC-033` | ✓ |

@@ -180,7 +180,7 @@ Las pruebas no escriben el literal `dod-story-acceptance` (NFR-1): usan el sufij
   - (b) Incluirla en la semilla: ADR-0025 la declara opcional.
   - (c) Un archivo nuevo `docs/guides/…`: ADR-0025 fija los dos README como ubicación.
 
-### D-05 — Verificar AC-2 por trazabilidad, sin eval nuevo // satisface: AC-2
+### D-05 — Verificar AC-2 por trazabilidad, sin eval nuevo // satisface: AC-2, AC-4
 
 - **Elegida:** AC-2 no cambia código. La evidencia es la traza del criterio literal por la tabla 4a de `skills/story-delivery/SKILL.md` (fila 4, `confirmación`; «n» → ❌; `enforcement: error` → bloqueo sin escribir), registrada en `implement-report.md`. La ejecución de punta a punta es SMOKE-3 de la épica, tras STORY-219.
 - **Rechazadas:**
@@ -223,7 +223,7 @@ Las pruebas no escriben el literal `dod-story-acceptance` (NFR-1): usan el sufij
 | V-6 | Los dos README muestran el criterio literal | `grep -c "El Product Owner aceptó la historia contra sus criterios de aceptación" docs/guardrails/README.md skills/story-delivery/README.md` → ≥ 1 en cada uno | AC-3 |
 | V-7 | El DoD de entrega no contiene la nota | `git diff --quiet -- docs/guardrails/dod-story-deliver.md` y `grep -ci "product owner" docs/guardrails/dod-story-deliver.md` → 0 | AC-3, Regla-1 |
 | V-8 | El README de `story-delivery` no nombra `ACCEPTANCE/DONE` ni `story-acceptance` | `grep -nE "ACCEPTANCE/DONE\|story-acceptance" skills/story-delivery/README.md` → código 1 | AC-2 |
-| V-9 | El criterio del PO bloquea la entrega con «n» | traza por la tabla 4a de `skills/story-delivery/SKILL.md` en `implement-report.md`; SMOKE-3 en `epic-validate` | AC-2 |
+| V-9 | El criterio del PO bloquea la entrega con «n» | traza por la tabla 4a de `skills/story-delivery/SKILL.md` en `implement-report.md`; SMOKE-3 en `epic-validate` | AC-2, AC-4 |
 | V-10 | Gates en verde | `npm test` y `npm run verify:repository` → código 0 | NFR-2 |
 
 ## Risks / Trade-offs

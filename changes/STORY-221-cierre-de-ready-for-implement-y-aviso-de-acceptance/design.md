@@ -240,7 +240,7 @@ La guardia del Paso 5 restaura `PLAN/IN-PROGRESS` solo cuando `story.md` quedó 
 | V-6 | `git grep -nE "READY-FOR-(IMPLEMENT\|DEV\|PLAN)" -- skills` solo devuelve líneas de casos de rechazo de los evals (`story-implement` TC-047, TC-053; `story-implement-tasks` TC-013; `skill-preflight` TC-009; `epic-analyze` TC-035, TC-036, TC-037) | Comando | NFR-1 |
 | V-7 | `git grep -nE "ACCEPTANCE\|story-acceptance\|acceptance-report" -- skills/story-implement skills/story-implement-tasks skills/story-plan skills/epic-refine` solo devuelve TC-049 y TC-010 (aviso de origen desconocido) | Comando | NFR-2 |
 | V-8 | `npm test` y `npm run verify:repository` pasan | Comandos | NFR-3 |
-| V-9 | SMOKE-2 completo (preflight + rechazo de `/story-delivery`) | V-1 + evals de `story-delivery` de STORY-219, tras entregar ambas | AC-7 |
+| V-9 | SMOKE-2 completo (preflight + rechazo de `/story-delivery`) | V-1 + evals de `story-delivery` de STORY-219, con STORY-219 al menos en `VERIFY/DONE` antes de `/story-verify` de esta historia | AC-7 |
 
 Nota sobre V-6: TC-035 (`READY-FOR-DEV` en `not_contains`) y TC-037 (`READY-FOR-VERIFY`, que no casa la expresión) no cambian; TC-035 es un `not_contains` que protege que la épica no se lea como buffer, y se acepta como caso de rechazo. Si el revisor no lo admite, se quita esa entrada sin pérdida (la épica ya exige `PLAN/DONE`).
 

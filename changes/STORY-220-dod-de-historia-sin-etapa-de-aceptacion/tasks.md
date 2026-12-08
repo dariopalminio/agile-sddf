@@ -133,12 +133,12 @@ Historia `kind: feat`, planificada con `--only-tasks` (sin `testcases.md`). La e
 
 ## 7. Verificación final (V-1 a V-10)
 
-- [ ] T021 Trazar AC-2 (D-05, V-9) en `implement-report.md`:
+- [ ] T021 Trazar AC-2 y AC-4 (D-05, V-9) en `implement-report.md`:
   - El criterio literal no cita publicación ni despliegue, ni un comando entre backticks, ni un archivo. Por eso cae en la fila 4 (`confirmación`) de la tabla 4a de `skills/story-delivery/SKILL.md`.
   - «n» → ❌; con `enforcement: error`, el Paso 5 bloquea sin escribir `story.md`.
-  - La ejecución de punta a punta es SMOKE-3 de la épica.
+  - La ejecución de punta a punta es SMOKE-3 de la épica (AC-4), y `/story-verify` la registra con STORY-219 al menos en `VERIFY/DONE`.
 
-  (AC-2). Verificación: `grep -c "El Product Owner aceptó la historia contra sus criterios de aceptación" changes/STORY-220-dod-de-historia-sin-etapa-de-aceptacion/implement-report.md` → ≥ 1
+  (AC-2, AC-4). Verificación: `grep -c "El Product Owner aceptó la historia contra sus criterios de aceptación" changes/STORY-220-dod-de-historia-sin-etapa-de-aceptacion/implement-report.md` → ≥ 1
 - [ ] T022 Ejecutar el grep de NFR-1 (V-5). Depende de T003 a T017 (NFR-1). Verificación: `git grep -n "dod-story-acceptance" -- skills scripts test docs/guardrails sddf.config.yaml` → código 1
 - [ ] T023 Comprobar la codificación de los archivos cambiados: ninguno empieza con BOM ni contiene U+FEFF (lectura por bytes con Node) (NFR-2). Verificación: `node -e "const fs = require('fs'); const files = require('child_process').execSync('git diff --name-only --diff-filter=AM HEAD', { encoding: 'utf8' }).split('\n').filter(Boolean); process.exit(files.some((f) => fs.readFileSync(f).includes(Buffer.from([0xef, 0xbb, 0xbf]))) ? 1 : 0)"` → código 0
 - [ ] T024 Ejecutar la suite completa (NFR-2). Verificación: `npm test` → código 0

@@ -148,5 +148,6 @@ Escenario: Aceptación del PO en el DoD de entrega
 - **Hallazgos colaterales:**
   - `skills/story-plan/README.md` y `skills/story-implement-tasks/README.md` muestran `READY-FOR-PLAN/DONE`, un estado que nunca existió.
   - `docs/domains/domain.md:204` nombra `dod-story-release.md`, pero el archivo es `dod-story-deliver.md`.
+- **Orden de verificación de los smoke tests:** SMOKE-2 (dueña STORY-221) y SMOKE-3 (dueña STORY-220) necesitan además el cambio de `/story-delivery` de STORY-219. Por eso `/story-verify` de STORY-220 y de STORY-221 se ejecuta con STORY-219 al menos en `VERIFY/DONE`: así su `verify-report.md` prueba el smoke completo y sirve de evidencia a `/epic-validate --mode manual`.
 - **Restricción:** la nota de aceptación del PO no puede ir como una línea `- [ ]` comentada dentro de `dod-story-deliver.md`, porque `story-delivery` lee todas las líneas `- [ ]` como criterios.
 - **Instalaciones locales:** `.github/skills/` y `.claude/skills/` son instalaciones locales ignoradas por git. Hay que reinstalarlas al cerrar la épica.
