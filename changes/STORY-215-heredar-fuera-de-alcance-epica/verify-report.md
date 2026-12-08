@@ -55,7 +55,7 @@ Evidencia adicional del DoD (no sumada al total):
 - [ ] E2E tests
 - [ ] Performance tests
 - [ ] Security tests
-- [ ] Evals
+- [x] Evals
 
 ## Comandos de verificación
 
@@ -115,7 +115,7 @@ Cobertura de código: no aplica (los cambios son `SKILL.md` y `evals.json`).
 
 ## Historial de Ejecuciones Anteriores
 
-### Eval Report: epic-generate-stories (TC-016…TC-018) 
+### Eval Report: epic-generate-stories (TC-017, TC-018) 
 
 npm run test:eval -- epic-generate-stories --only TC-017 --eval-runner opencode --timeout 3600 --report
 npm run test:eval -- epic-generate-stories --only TC-018 --eval-runner opencode --timeout 3600 --report
@@ -130,6 +130,18 @@ npm run test:eval -- epic-generate-stories --only TC-018 --eval-runner opencode 
 
 ✅ Todos los 2 casos pasaron. El skill está listo.
 
-Faltan ejecutar:
+### Eval Report: epic-generate-stories (TC-016) 
+
 npm run test:eval -- epic-generate-stories --only TC-016 --eval-runner opencode --timeout 3600 --report
 
+**Fecha:** 2026-12-08 | **Total:** 1 | ✅ Passed: 1 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-016 | AC-1 fila 1: la historia recibe las exclusiones de la épica que la nombran | happy-path | 0.9 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+
+
+---
