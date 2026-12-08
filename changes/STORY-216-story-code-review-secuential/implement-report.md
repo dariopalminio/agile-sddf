@@ -40,8 +40,35 @@ Ya está hecho. Ahora `story-code-review` acepta `--sequential`: lanza los cuatr
 
 **Para probarlo con opencode:** tu copia instalada en `.opencode/` todavía no tiene el cambio. Reinstala con `npx agile-sddf install --target opencode --force` y luego corre `/story-code-review STORY-211 --sequential`.
 
+npm run test:eval -- story-code-review --only TC-049 --eval-runner opencode --timeout 3600 --report
+
+> agile-sddf@6.1.0 test:eval
+> node scripts/run-evals.js story-code-review --only TC-049 --eval-runner opencode --timeout 3600 --report
+
+[INFO] Skills a evaluar: story-code-review
+[INFO] Plan de selección: 1 caso(s) en 1 skill(s)
+[INFO]   story-code-review: 1 caso(s)
+[INFO] Ejecutor de eval: opencode · modelo: predeterminado del runner · concurrencia: 4 · timeout: 3600s
+
+[INFO] 1 caso(s) encontrados en story-code-review/evals/evals.json
+[TC-049] ejecutando…
+[TC-049] ✅ PASS (1478s)
+
+# Eval Report: story-code-review
+
+**Fecha:** 2026-12-08 | **Total:** 1 | ✅ Passed: 1 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-049 | lanzamiento-secuencial-aprobado | happy-path | 1 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+
+
 **Otras cosas que vi:**
 - Apareció una carpeta sin versionar, `changes/STORY-216-story-code-review-secuential/`, con una copia de este plan (`plan.md`). No la creé yo y no la toqué.
 - FR-043 ya decía antes «tres agentes» e «invocar `security-audit`», cuando hoy son cuatro revisores, uno de ellos de seguridad. No lo corregí.
 - `reverse-engineering` también lanza 4 agentes en paralelo, así que con tu LLM local puede fallar igual.
 - Si arrancas llama-server con `--parallel 1`, atiende una sola petición a la vez con los 131K completos. Combinado con `--sequential`, la ventana tiene más margen.
+
