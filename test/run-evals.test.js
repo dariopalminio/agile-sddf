@@ -440,6 +440,7 @@ test('el prompt de simulación separa los artefactos declarados del filesystem r
   assert.match(prompt, /Si el escenario declara un archivo ausente, permanece ausente/);
   assert.match(prompt, /NO modifiques ningún archivo/);
   assert.match(prompt, /Responde únicamente con el bloque de formato: tu primera línea debe ser === CONSOLE ===, en línea propia, sin backticks ni otra decoración/);
+  assert.match(prompt, /Cierra siempre el bloque con === END === en línea propia, sin decoración ni texto en la misma línea; si falta, la respuesta se califica como error de formato y el caso falla/);
   assert.ok(!prompt.includes('EXPECTATIVA_PRIVADA'));
 });
 
@@ -455,6 +456,7 @@ test('el prompt sandbox exige la consola canónica y veta el preámbulo anterior
   assert.ok(prompt.includes('Eres un ejecutor de evals (protocolo E3'));
   assert.match(prompt, /Responde únicamente con el bloque de formato: tu primera línea debe ser === CONSOLE ===, en línea propia, sin backticks ni otra decoración/);
   assert.match(prompt, /Si tu primera línea no es exactamente === CONSOLE ===, la respuesta se califica como error de formato y el caso falla/);
+  assert.match(prompt, /Cierra siempre el bloque con === END === en línea propia, sin decoración ni texto en la misma línea; si falta, la respuesta se califica como error de formato y el caso falla/);
 });
 
 test('gradeOutput califica solo el bloque CONSOLE…END aunque un preámbulo cite los marcadores', () => {
@@ -501,6 +503,32 @@ test('gradeOutput falla con diagnóstico de formato cuando la respuesta omite ==
 
   const quotedOnly = gradeOutput(testCase, 'Se esperaba `=== CONSOLE ===` antes de `=== END ===` pero no se emitió.\n');
   assert.equal(quotedOnly.pass, false);
+});
+
+test('gradeOutput diagnostica un bloque === CONSOLE === abierto sin === END === y muestra el final de la respuesta', () => {
+  const testCase = {
+    ...makeCase('TC-016'),
+    expected: { contains: ['exclusiones heredadas de la épica: 2', 'status: SPECIFY'], not_contains: ['status: COMPLETED'] },
+  };
+  const filler = 'línea de consola de relleno\n'.repeat(30);
+  const unterminated = `=== CONSOLE ===\n${filler}=== FILE: changes/STORY-091-x/story.md ===\nstatus: SPECIFY\ncontenido final`;
+  const grade = gradeOutput(testCase, unterminated);
+  assert.equal(grade.pass, false);
+  assert.equal(grade.formatError, true);
+  assert.match(grade.missing.join(' '), /no se cierra con === END ===/);
+  assert.doesNotMatch(grade.missing.join(' '), /no incluye el bloque/);
+  assert.equal(grade.evidence, unterminated.slice(-300));
+  assert.match(grade.evidence, /contenido final$/);
+  assert.equal(grade.evidenceLabel, 'últimos 300 chars');
+
+  const decoratedEnd = gradeOutput(testCase, '=== CONSOLE ===\nlínea\n**=== END ===**\nNotas');
+  assert.equal(decoratedEnd.pass, false);
+  assert.equal(decoratedEnd.formatError, true);
+  assert.match(decoratedEnd.missing.join(' '), /no se cierra con === END ===/);
+
+  const withoutConsole = gradeOutput(testCase, '## Objetivo\nRespuesta suelta.\n');
+  assert.equal(withoutConsole.evidenceLabel, undefined);
+  assert.match(withoutConsole.missing.join(' '), /no incluye el bloque === CONSOLE ===/);
 });
 
 test('gradeOutput tolera resúmenes de compaction posteriores que citan los marcadores entre comillas', () => {
@@ -806,6 +834,21 @@ test('un formatError de OpenCode sin compaction no añade el diagnóstico de aut
   assertExit(result, 1);
   assert.match(result.output, /la respuesta no incluye el bloque === CONSOLE ===/);
   assert.doesNotMatch(result.output, /auto-compaction del modelo detectada/);
+  assert.match(result.output, /Evidencia \(primeros 300 chars\)/);
+});
+
+test('el informe de OpenCode muestra el final de una respuesta que abre === CONSOLE === sin cerrarlo', async (t) => {
+  const fixture = createFixture(t);
+  writeSkill(fixture, 'alpha');
+  const stdout = '=== CONSOLE ===\nrespuesta\n=== FILE: x.md ===\nfinal sin marcador de cierre';
+  const result = await runRunner(fixture, ['alpha', '--eval-runner', 'opencode'], {
+    runOpenCode: async () => ({ ok: true, code: 0, stdout, events: JSON.stringify({ type: 'text', part: { text: stdout } }), stderr: '', durationMs: 0 }),
+  });
+  assertExit(result, 1);
+  assert.match(result.output, /el bloque === CONSOLE === no se cierra con === END === en línea propia/);
+  assert.doesNotMatch(result.output, /la respuesta no incluye el bloque === CONSOLE ===/);
+  assert.match(result.output, /Evidencia \(últimos 300 chars\):\*\*\n> === CONSOLE ===/);
+  assert.match(result.output, /> final sin marcador de cierre/);
 });
 
 test('OpenCode en Windows resuelve el binario nativo o el launcher npm sin shell', () => {

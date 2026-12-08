@@ -17,9 +17,9 @@ related:
 # 📖 Historia: `story-code-review --sequential` — lanzamiento secuencial de revisores para runtimes con contexto limitado
 
 ## Narrativa
-**Como** desarrollador que ejecuta `story-code-review` con un LLM local (llama-server, `--ctx-size 131072`, Qwen 27B) o en un runtime con ventana de contexto limitada  
+**Como** desarrollador que ejecuta `story-code-review` con un LLM local o en un runtime con ventana de contexto limitada  
 **Quiero** poder lanzar los cuatro revisores **uno tras otro** mediante el flag `--sequential`  
-**Para** evitar el error `{"message":"Context size has been exceeded.","type":"server_error","code":500}` —y los lanzamientos duplicados observados en el log— sin alterar los informes, el árbitro ni el veredicto del gate del DoD.
+**Para** evitar el error de ventana de contexto excedida y sin lanzamientos duplicados, sin alterar los informes, el árbitro ni el veredicto del gate del DoD.
 
 ## Contexto y valor
 Hoy el Paso 3b de `story-code-review` lanza los cuatro revisores en paralelo. `llama-server` reparte su caché KV (131K) entre los slots activos; la sesión principal más 4–6 subagentes concurrentes la agotan y el runtime responde con `Context size has been exceeded`. Además, el log muestra lanzamientos duplicados (Tech-Lead-Reviewer lanzado varias veces). El modo paralelo debe seguir siendo el predeterminado; `--sequential` es un modo opt-in que preserva el contrato de salida (informes, árbitro, veredicto) y solo serializa el lanzamiento.

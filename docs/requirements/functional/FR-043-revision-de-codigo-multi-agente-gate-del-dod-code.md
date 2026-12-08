@@ -14,8 +14,8 @@ related: []
 
 ## Descripción
 
-El sistema SHALL ejecutar en paralelo tres agentes revisores especializados
-(calidad técnica, cumplimiento de requisitos e integración arquitectónica) sobre la
+El sistema SHALL ejecutar en paralelo agentes revisores especializados
+(calidad técnica, cumplimiento de requisitos, integración arquitectónica y seguridad) sobre la
 implementación, verificando que cada escenario Gherkin tiene correspondencia en el código, que
 los componentes respetan `design.md` y que se cumplen los estándares de `constitution.md`.
 SHALL validar la existencia de los artefactos requeridos antes de revisar, y SHALL invocar
