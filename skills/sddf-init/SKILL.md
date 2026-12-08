@@ -228,7 +228,7 @@ Emitir el informe consolidado con todos los artefactos verificados:
 [CREADO]     sddf.config.yaml
 [CREADO]     .env.template
 [CREADO]     docs/constitution.md
-[CREADO]     docs/guardrails/dod-story-specify.md … dod-story-acceptance.md (6)
+[CREADO]     docs/guardrails/dod-story-specify.md … dod-story-verify.md (5)
 ─────────────────────────────────────────────────
 ```
 

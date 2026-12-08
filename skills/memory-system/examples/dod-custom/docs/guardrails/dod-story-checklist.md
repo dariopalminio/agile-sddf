@@ -15,8 +15,8 @@ El DoD comparte la forma (checklist + bloqueo) con el guardrail, pero protege al
 
 # Definition of Done (DoD)
 
-Aplica a las transiciones de estado de una historia (SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY →
-ACCEPTANCE): cada sección es la compuerta que un skill del pipeline verifica antes de avanzar el estado.
+Aplica a las transiciones de estado de una historia (SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY):
+cada sección es la compuerta que un skill del pipeline verifica antes de avanzar el estado.
 No aplica al contenido del repositorio — eso lo gobiernan los guardrails `gr-*-checklist.md` de esta carpeta.
 
 ## Story Definition of Done
@@ -91,35 +91,13 @@ No aplica al contenido del repositorio — eso lo gobiernan los guardrails `gr-*
 ---
 ### Definition of Done para el estado VERIFY
 
-<!-- Condiciones necesarias para verificar la historia antes de avanzar a ACCEPTANCE. -->
+<!-- Condiciones necesarias para verificar la historia antes de avanzar a DELIVER. -->
 
 - [ ] Todas las pruebas `required: true` de `sddf.config.yaml › verify` pasan (exit 0)
 - [ ] La suite completa `npm test` pasa sin fallos
 - [ ] Si la historia modifica un skill con `evals/evals.json`, `npm run test:eval -- <skill>` pasa; un fallo solo se acepta como flaky si pasa al reejecutarlo y queda registrado en `verify-report.md`
 - [ ] Ningún caso de `testcases.md` queda en `[!]` y cada `[ ]` restante cita en `verify-report.md` la evidencia que lo cubre
 - [ ] Sin defectos CRITICAL o HIGH abiertos en `verify-report.md`
-
----
-
-### Definition of Done para el estado ACCEPTANCE
-
-#### ✅ Criterios de Aceptación Funcional
-
-<!-- Criterios que el validador humano debe confirmar manualmente antes de avanzar a DELIVER. -->
-
-- [ ] Todos los escenarios Gherkin de `story.md` han sido ejecutados manualmente y verificados
-- [ ] Los criterios no funcionales de `story.md` (performance, UX, accesibilidad) han sido validados
-- [ ] El comportamiento observado coincide con el valor de negocio descrito en la historia
-- [ ] No se detectaron defectos bloqueantes durante la validación manual
-
-#### ✅ Criterios de Documentación y Trazabilidad
-
-<!-- Evidencia que debe quedar registrada antes de cerrar el acceptance. -->
-
-- [ ] `acceptance-report.md` generado con `verdict: APPROVED`
-- [ ] Todos los criterios del reporte tienen resultado registrado (APPROVED/REJECTED/BLOCKED) con observaciones
-- [ ] `story.md` actualizado con `status: ACCEPTANCE / substatus: DONE`
-- [ ] El validador humano ha confirmado explícitamente la aprobación de la historia
 
 ---
 

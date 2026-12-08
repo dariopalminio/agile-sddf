@@ -6,7 +6,7 @@ status: IN-PROGRESS
 substatus: DONE
 parent: null
 created: 2026-10-13
-updated: 2026-11-28
+updated: 2026-12-08
 ---
 
 # Catálogo de requisitos

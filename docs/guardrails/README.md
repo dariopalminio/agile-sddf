@@ -83,7 +83,7 @@ Los guardrails de skill y agente asumen una variable fijada una vez (`SKILL=skil
 mantenedor (ver [SECURITY.md](../../SECURITY.md#how-this-repository-is-validated)).
 
 El transition guardrail no se ejecuta a mano: cada skill del pipeline de historia (`story-analyze`,
-`story-implement`, `story-implement-tasks`, `story-code-review`, `story-verify`, `story-acceptance`) lee
+`story-implement`, `story-implement-tasks`, `story-code-review`, `story-verify`) lee
 la sección del estado que va a cerrar y bloquea la transición si no se cumple.
 
 ---
@@ -112,7 +112,6 @@ Los dos primeros son las mitades complementarias de la política de seguridad de
 | [dod-story-implement.md](dod-story-implement.md) | DoD IMPLEMENT (`IMPLEMENT/IN-PROGRESS` → `IMPLEMENT/DONE`) | `story-implement`, `story-implement-tasks` |
 | [dod-story-code-review.md](dod-story-code-review.md) | DoD CODE-REVIEW (`CODE-REVIEW/IN-PROGRESS` → `CODE-REVIEW/DONE`) | `story-code-review` |
 | [dod-story-verify.md](dod-story-verify.md) | DoD VERIFY (`VERIFY/IN-PROGRESS` → `VERIFY/DONE`) | `story-verify` |
-| [dod-story-acceptance.md](dod-story-acceptance.md) | DoD ACCEPTANCE (`ACCEPTANCE/IN-PROGRESS` → `ACCEPTANCE/DONE`) | `story-acceptance` |
 | [dod-epic-validate.md](dod-epic-validate.md) | DoD VALIDATE de épica (`VALIDATE/IN-PROGRESS` → `VALIDATE/DONE`) | `epic-validate` (`OPE-03`, en `--mode auto` y `--mode manual`) |
 
 Cada DoD es la condición para **cerrar** su etapa: protege la transición `<ETAPA>/IN-PROGRESS` → `<ETAPA>/DONE`.
@@ -124,10 +123,24 @@ referencias de los skills (familia `dod-guardrail`).
 [dod-story-checklist.md](dod-story-checklist.md) es el **índice deprecado** del antiguo DoD monolítico:
 se conserva durante la minor 3.3.x y se elimina en 4.0.0. Un proyecto con el DoD en un solo archivo lo
 divide con `/memory-system migrate --from=dod-monolithic`. `/sddf-constitution` genera las
-seis etapas desde sus plantillas.
+cinco etapas desde sus plantillas.
 
 ### Content guardrails del DoD
 
 | Archivo | Ámbito | Verificado por |
 |---------|--------|----------------|
 | [dod-story-deliver.md](dod-story-deliver.md) | Criterios de despliegue en producción (publicación en npm; `kind: content`, `applies-to: deliver`; lo aplica `story-delivery`) | `story-delivery` con confirmación humana antes de publicar; ver [runbook-deployment-to-npm.md](../runbooks/runbook-deployment-to-npm.md) |
+
+#### Aceptación del PO en el DoD de entrega
+
+La aceptación del Product Owner es opcional: la semilla del DoD de entrega (`dod-story-deliver.md`)
+no la incluye (ADR-0025, [[workflow-de-historia-sin-acceptance]]). Para exigirla, agrega al final de
+`dod-story-deliver.md` esta línea:
+
+```text
+- [ ] El Product Owner aceptó la historia contra sus criterios de aceptación
+```
+
+`/story-delivery` la pregunta como criterio de confirmación: un `n` bloquea la entrega y `story.md`
+no cambia. No la dejes comentada ni como ejemplo dentro del DoD: `story-delivery` lee toda línea
+`- [ ]` como criterio.

@@ -129,7 +129,6 @@ test('E2E-001: la fuente canónica adopta sddf-constitution y conserva sus artef
     'assets/dod-story/dod-story-implement.md',
     'assets/dod-story/dod-story-code-review.md',
     'assets/dod-story/dod-story-verify.md',
-    'assets/dod-story/dod-story-acceptance.md',
     'assets/REVIEW-template.md',
     'evals/evals.json',
     'examples/example-output-constitution.md',
@@ -152,6 +151,11 @@ test('E2E-001: la fuente canónica adopta sddf-constitution y conserva sus artef
   assert.match(skill, /Inserci.n conservadora/);
   assert.match(readme, /^# sddf-constitution\s*$/m);
   assert.doesNotMatch(readme, /project-policies-generation/);
+});
+
+test('UT-003: assets/dod-story contiene exactamente las cinco plantillas de etapa (AC-1)', () => {
+  const seedFiles = fs.readdirSync(path.join(REPO_ROOT, 'skills', RENAMED_SKILL, 'assets', 'dod-story')).sort();
+  assert.deepEqual(seedFiles, ['dod-story-code-review.md', 'dod-story-implement.md', 'dod-story-plan.md', 'dod-story-specify.md', 'dod-story-verify.md']);
 });
 
 test('E2E-002: las integraciones activas recomiendan solo sddf-constitution', () => {

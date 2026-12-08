@@ -40,7 +40,7 @@ agentes IA los lean automáticamente antes de cualquier acción:
 ## Entrada
 
 - `assets/project-constitution-template.md` — template fuente para constitution (solo lectura)
-- `assets/dod-story/dod-story-<etapa>.md` — seis plantillas fuente del DoD por etapa (solo lectura)
+- `assets/dod-story/dod-story-<etapa>.md` — cinco plantillas fuente del DoD por etapa (solo lectura)
 - `assets/REVIEW-template.md` — plantilla semilla de la guía de revisión `REVIEW.md` (solo lectura)
 - `CLAUDE.md` o `AGENTS.md` en la raíz del repositorio — archivo de entrada del agente donde se registran las referencias
 
@@ -52,7 +52,7 @@ agentes IA los lean automáticamente antes de cualquier acción:
 
 - La raíz de artefactos debe resolverse mediante el contrato local antes de continuar.
 - `assets/project-constitution-template.md` debe existir
-- Las seis plantillas de `assets/dod-story/` deben existir
+- Las cinco plantillas de `assets/dod-story/` deben existir
 
 ## Dependencias
 
@@ -250,7 +250,6 @@ skill del pipeline carga solo el suyo (sección `## DoD aplicable` de su `SKILL.
 | `assets/dod-story/dod-story-implement.md` | `docs/guardrails/dod-story-implement.md` | IMPLEMENT |
 | `assets/dod-story/dod-story-code-review.md` | `docs/guardrails/dod-story-code-review.md` | CODE-REVIEW |
 | `assets/dod-story/dod-story-verify.md` | `docs/guardrails/dod-story-verify.md` | VERIFY |
-| `assets/dod-story/dod-story-acceptance.md` | `docs/guardrails/dod-story-acceptance.md` | ACCEPTANCE |
 
 Si `sddf.config.yaml › guardrails.dod.story.<etapa>` declara otro slug para una etapa, el destino de esa
 etapa es `docs/guardrails/<slug>.md`. El checklist de despliegue (`deliver`) es propio de cada
@@ -277,11 +276,11 @@ Si **ninguno** de los archivos de la tabla existe, preguntar al usuario:
 ```
 El DoD de historia por etapa no existe en docs/guardrails/. ¿Cómo deseas crearlo?
   (a) Auto-completar — añadir al DoD IMPLEMENT criterios específicos del stack detectado (Recomendado)
-  (b) Plantillas en blanco — crear los seis archivos tal como están en assets/dod-story/
+  (b) Plantillas en blanco — crear los cinco archivos tal como están en assets/dod-story/
 ```
 
 Esperar respuesta antes de continuar:
-- `a` / `auto-completar`: crear los seis archivos (como en `b`) y ejecutar el **Paso 3c**
+- `a` / `auto-completar`: crear los cinco archivos (como en `b`) y ejecutar el **Paso 3c**
 - `b` / `blanco`: copiar cada plantilla a su destino completando `created` y `updated` (fecha actual).
   Informar una línea `✅ Creado: <ruta>` por archivo.
 
@@ -460,6 +459,6 @@ Luego ejecuta `/story-design` para comenzar a diseñar la implementación de una
 
 - `docs/constitution.md` — constitución del proyecto: documento supremo con los principios técnicos inamovibles.
 - `docs/policies/README.md` — índice de la capa de policies (creado si no existía).
-- `docs/guardrails/dod-story-{specify,plan,implement,code-review,verify,acceptance}.md` — transition guardrails con los criterios DoD de cada etapa de una historia.
+- `docs/guardrails/dod-story-{specify,plan,implement,code-review,verify}.md` — transition guardrails con los criterios DoD de cada etapa de una historia.
 - `REVIEW.md` en la raíz del repositorio — guía de revisión inicial para `/story-code-review`, copiada de `assets/REVIEW-template.md` solo si no existía (nunca se sobrescribe).
 - Actualizaciones en `CLAUDE.md` o `AGENTS.md` con referencias `@` a los archivos de políticas generados.

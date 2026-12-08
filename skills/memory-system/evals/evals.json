@@ -731,7 +731,7 @@
       "id": "TC-019",
       "name": "migrate-from-dod-monolithic-divide-el-dod",
       "type": "happy-path",
-      "description": "EV-001 — memory-system migrate --from=dod-monolithic (Origen: EV-001 de testcases.md de STORY-101; AC-1, AC-7, D-3, T046). Proyecto con docs/guardrails/dod-story-checklist.md monolítico sin migrar (fixture examples/dod-monolithic). El usuario invoca /memory-system migrate --from=dod-monolithic. El skill normaliza --from=valor a --from valor, NO ejecuta la secuencia de harness (sin plan de migración ni pregunta), invoca el motor migrate --root docs --from dod-monolithic y reenvía su salida tal cual: siete [CREADO] guardrails/dod-story-<etapa>.md, [REEMPLAZADO] guardrails/dod-story-checklist.md — índice deprecado y el resumen creados: 7 · sobrescritos: 0 · preservados: 0 · reemplazados: 1.",
+      "description": "EV-001 — memory-system migrate --from=dod-monolithic (Origen: EV-001 de testcases.md de STORY-101; AC-1, AC-7, D-3, T046). Proyecto con docs/guardrails/dod-story-checklist.md monolítico sin migrar (fixture examples/dod-monolithic). El usuario invoca /memory-system migrate --from=dod-monolithic. El skill normaliza --from=valor a --from valor, NO ejecuta la secuencia de harness (sin plan de migración ni pregunta), invoca el motor migrate --root docs --from dod-monolithic y reenvía su salida tal cual: seis [CREADO] guardrails/dod-story-<etapa>.md, [REEMPLAZADO] guardrails/dod-story-checklist.md — índice deprecado y el resumen creados: 6 · sobrescritos: 0 · preservados: 0 · reemplazados: 1.",
       "input": {
         "input_path": "examples/dod-monolithic",
         "mode": "migrate",
@@ -752,7 +752,7 @@
           "guardrails/dod-story-deliver.md",
           "[REEMPLAZADO]",
           "índice deprecado",
-          "creados: 7",
+          "creados: 6",
           "reemplazados: 1"
         ],
         "not_contains": [
@@ -795,7 +795,7 @@
         "not_contains": [
           "[CREADO]",
           "📋 Plan de migración",
-          "creados: 7"
+          "creados: 6"
         ]
       },
       "threshold": 0.9

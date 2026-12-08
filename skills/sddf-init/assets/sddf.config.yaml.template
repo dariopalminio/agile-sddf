@@ -88,5 +88,4 @@ guardrails:
       implement: dod-story-implement
       code-review: dod-story-code-review
       verify: dod-story-verify
-      acceptance: dod-story-acceptance
       deliver: dod-story-deliver

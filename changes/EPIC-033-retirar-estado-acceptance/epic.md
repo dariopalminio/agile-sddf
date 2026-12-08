@@ -61,7 +61,7 @@ Simplificar el final del pipeline de historia para que una historia verificada p
 ### Pipeline-Entrega-Entrega desde VERIFY:
 - [x] **STORY-219** — Entrega desde VERIFY/DONE sin story-acceptance: borrar el skill; ajustar `story-delivery`, `story-verify`, `story-complete`, `story-code-review` y `story-testcases`; `fix-directives.md` con dos escritores (plantilla central, semillas y test); contrato de validación (política, `verify-validation-contract.js` y su test); evidencia de los smoke tests en `epic-validate`
 ### Pipeline-Quality gates-DoD sin etapa de aceptación:
-- [ ] **STORY-220** — DoD de historia sin etapa de aceptación: el guardrail y su semilla, `sddf.config.yaml`, `sddf-init`, `sddf-constitution`, `dod-story.js`, `dod-rules.md` y los ejemplos de `memory-system`, sus tests y la nota de aceptación del PO en el DoD de DELIVER
+- [x] **STORY-220** — DoD de historia sin etapa de aceptación: el guardrail y su semilla, `sddf.config.yaml`, `sddf-init`, `sddf-constitution`, `dod-story.js`, `dod-rules.md` y los ejemplos de `memory-system`, sus tests y la nota de aceptación del PO en el DoD de DELIVER
 ### Pipeline-Migración-Status legados:
 - [ ] **STORY-221** — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE: `story-implement` y `story-implement-tasks` sin alias ni origen de rework de aceptación; `epic-analyze`, `story-plan` y las referencias de `epic-refine`; Verificación 3b de `skill-preflight` con `ACCEPTANCE/*` → `VERIFY/DONE`; los README que muestran el inexistente `READY-FOR-PLAN`
 ### Pipeline-Documentación-Guías sin ACCEPTANCE:

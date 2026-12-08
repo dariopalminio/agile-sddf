@@ -3,7 +3,7 @@ alwaysApply: false   # escritor: story-creation · epic-generate-stories · epic
 type: story   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories (valor fijo)
 id: <STORY-NNN>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories · story-split (historias hermanas)
 kind: <feat | fix | chore | hotfix>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories · story-split (hereda de la historia madre) — tipo de historia; determina el prefijo de rama
-slug: <nombre-del-directorio-de-historia>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories · story-split (renombra la core)
+slug: <nombre-del-directorio-de-historia>
 title: "<primer # heading del documento>"   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories
 status: <ESTADO_INICIAL>   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories (inicial) · story-evaluation (→ SPECIFY/DONE solo con veredicto APPROVED — señal de un vistazo; el score vive en finvest-evaluation-report.md) · story-plan, story-implement, story-implement-tasks, story-code-review, story-verify, story-acceptance (transiciones)
 substatus: IN-PROGRESS   # escritor: los mismos que status (story-evaluation lo lleva a DONE junto con status: SPECIFY)

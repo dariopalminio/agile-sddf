@@ -15,13 +15,12 @@ Un archivo `docs/guardrails/dod-story-<etapa>.md` por fila, en este orden canón
 | `implement` | `IMPLEMENT/IN-PROGRESS` | `IMPLEMENT/DONE` | `error` | `transition` | `story` | `story-implement`, `story-implement-tasks` |
 | `code-review` | `CODE-REVIEW/IN-PROGRESS` | `CODE-REVIEW/DONE` | `error` | `transition` | `story` | `story-code-review` |
 | `verify` | `VERIFY/IN-PROGRESS` | `VERIFY/DONE` | `error` | `transition` | `story` | `story-verify` |
-| `acceptance` | `ACCEPTANCE/IN-PROGRESS` | `ACCEPTANCE/DONE` | `error` | `transition` | `story` | `story-acceptance` |
 | `deliver` | — | — | `error` | `content` | `deliver` | ninguno (checklist de publicación; sin skill por ahora; opcional) |
 
 - Un DoD es la condición para **cerrar** su etapa: protege la transición `<ETAPA>/IN-PROGRESS` →
   `<ETAPA>/DONE`, que escribe el skill que lo evalúa. El orden entre etapas lo fija el orden de esta
   tabla (`CODE-REVIEW` antes de `VERIFY`), no el campo `from`.
-- `deliver` no es una transición de historia (tras `ACCEPTANCE` viene `DELIVER`, que escribe `story-delivery` con confirmación humana): es el checklist
+- `deliver` no es una transición de historia (tras `VERIFY` viene `DELIVER`, que escribe `story-delivery` con confirmación humana): es el checklist
   de publicación, un guardrail de contenido sin `from`/`to`.
 - `enforcement: error` bloquea la transición en el skill que lo evalúa; `warn` informa sin bloquear.
 
@@ -34,12 +33,16 @@ Un archivo `docs/guardrails/dod-story-<etapa>.md` por fila, en este orden canón
 `sddf.config.yaml` se busca en `REPO_ROOT`, directorio padre de `docs/`. Solo se lee la ruta
 `guardrails → dod → story`; el resto del archivo se ignora.
 
+**Nota de legado:** la clave `acceptance` en `guardrails.dod.story` se informa como «etapa desconocida».
+Una sección `ACCEPTANCE` de un monolítico queda `[NO MIGRADO]`. Las dos se borran a mano (decisión del
+PO, ADR-0025).
+
 ## 3. División del monolítico (`migrate --from=dod-monolithic`)
 
 Origen, por precedencia: `guardrails/dod-story-checklist.md` → `policies/dod-story.md` (heredado).
 
 **Reconocimiento de etapas.** Un encabezado de nivel 2 o 3 es de etapa si su primer token en
-mayúsculas es `SPECIFY`, `PLAN`, `IMPLEMENT`, `CODE-REVIEW`, `VERIFY` o `ACCEPTANCE`. Cubre los dos
+mayúsculas es `SPECIFY`, `PLAN`, `IMPLEMENT`, `CODE-REVIEW` o `VERIFY`. Cubre los dos
 formatos existentes: `### Definition of Done para el estado VERIFY` y `## ✅ VERIFY (Definición de
 Hecho …)`. El bloque `## … Criterios de Despliegue en Producción` es `deliver`. Un bloque de etapa
 incluye los subencabezados más profundos que el suyo hasta el siguiente de su nivel o superior.
@@ -70,7 +73,7 @@ vacías). Cualquier otro bloque tras la primera etapa es `[NO MIGRADO]`.
 
 **Índice deprecado.** Si no hubo `[NO MIGRADO]`, `guardrails/dod-story-checklist.md` se reemplaza
 (`[REEMPLAZADO]`) por un índice con `kind: index`, `status: deprecated`, `slug: dod-story-checklist`,
-`superseded-by` (los siete slugs), `removal: 4.0.0` y wikilinks a cada etapa. Un origen con
+`superseded-by` (los seis slugs), `removal: 4.0.0` y wikilinks a cada etapa. Un origen con
 `status: deprecated` ya es el índice: no se divide de nuevo. El heredado `policies/dod-story.md` nunca
 se elimina (ningún modo borra archivos); `check` lo sigue señalando hasta que la persona lo retire.
 
