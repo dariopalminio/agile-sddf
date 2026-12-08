@@ -4,7 +4,7 @@ id: EPIC-033
 slug: EPIC-033-retirar-estado-acceptance
 title: "Retirar el estado ACCEPTANCE y el skill story-acceptance"
 status: DEFINE
-substatus: TODO
+substatus: DONE
 parent: null
 created: 2026-12-08
 updated: 2026-12-08
@@ -56,16 +56,16 @@ Simplificar el final del pipeline de historia para que una historia verificada p
 ## Features/Historias
 
 ### Pipeline-Ciclo de vida-Workflow sin ACCEPTANCE:
-- ADR de workflow sin ACCEPTANCE: ADR-0025 reemplaza a ADR-0022 con el workflow, el rework y `fix-directives.md` de dos gates, la aceptación del PO en el DoD de DELIVER, la mitigación de ADR-0021, el aviso del valor legado `ACCEPTANCE` y el cierre de la ventana de `READY-FOR-IMPLEMENT` (docs)
-- Dominio, requisitos y máquina de estados sin ACCEPTANCE: `state-machine.md`, `domain-story-lifecycle`, `domain-state-management`, `domain-skills-map`, `domain`, `domain-knowledge-artifacts`, NFR-006/017/018, FR-004, la categoría de FR-040 a FR-046 y FR-045 `deprecated` (docs)
+- [ ] **STORY-217** — ADR de workflow sin ACCEPTANCE: ADR-0025 reemplaza a ADR-0022 con el workflow, el rework y `fix-directives.md` de dos gates, la aceptación del PO en el DoD de DELIVER, la mitigación de ADR-0021, el aviso del valor legado `ACCEPTANCE` y el cierre de la ventana de `READY-FOR-IMPLEMENT` (docs)
+- [ ] **STORY-218** — Dominio, requisitos y máquina de estados sin ACCEPTANCE: `state-machine.md`, `domain-story-lifecycle`, `domain-state-management`, `domain-skills-map`, `domain`, `domain-knowledge-artifacts`, NFR-006/017/018, FR-004, la categoría de FR-040 a FR-046 y FR-045 `deprecated` (docs)
 ### Pipeline-Entrega-Entrega desde VERIFY:
-- Entrega desde VERIFY/DONE sin story-acceptance: borrar el skill; ajustar `story-delivery`, `story-verify`, `story-complete`, `story-code-review` y `story-testcases`; `fix-directives.md` con dos escritores (plantilla central, semillas y test); contrato de validación (política, `verify-validation-contract.js` y su test); evidencia de los smoke tests en `epic-validate`
+- [ ] **STORY-219** — Entrega desde VERIFY/DONE sin story-acceptance: borrar el skill; ajustar `story-delivery`, `story-verify`, `story-complete`, `story-code-review` y `story-testcases`; `fix-directives.md` con dos escritores (plantilla central, semillas y test); contrato de validación (política, `verify-validation-contract.js` y su test); evidencia de los smoke tests en `epic-validate`
 ### Pipeline-Quality gates-DoD sin etapa de aceptación:
-- DoD de historia sin etapa de aceptación: el guardrail y su semilla, `sddf.config.yaml`, `sddf-init`, `sddf-constitution`, `dod-story.js`, `dod-rules.md` y los ejemplos de `memory-system`, sus tests y la nota de aceptación del PO en el DoD de DELIVER
+- [ ] **STORY-220** — DoD de historia sin etapa de aceptación: el guardrail y su semilla, `sddf.config.yaml`, `sddf-init`, `sddf-constitution`, `dod-story.js`, `dod-rules.md` y los ejemplos de `memory-system`, sus tests y la nota de aceptación del PO en el DoD de DELIVER
 ### Pipeline-Migración-Status legados:
-- Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE: `story-implement` y `story-implement-tasks` sin alias ni origen de rework de aceptación; `epic-analyze`, `story-plan` y las referencias de `epic-refine`; Verificación 3b de `skill-preflight` con `ACCEPTANCE/*` → `VERIFY/DONE`; los README que muestran el inexistente `READY-FOR-PLAN`
+- [ ] **STORY-221** — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE: `story-implement` y `story-implement-tasks` sin alias ni origen de rework de aceptación; `epic-analyze`, `story-plan` y las referencias de `epic-refine`; Verificación 3b de `skill-preflight` con `ACCEPTANCE/*` → `VERIFY/DONE`; los README que muestran el inexistente `READY-FOR-PLAN`
 ### Pipeline-Documentación-Guías sin ACCEPTANCE:
-- Guías, README y diagramas sin ACCEPTANCE: `process-for-story-implement`, `sddf-commands-pipeline`, `specs-and-workflows`, los dos diagramas mermaid, `sdcl-sddf`, `sddf-architecture`, `memory-system.md`, el README raíz, `stakeholders` y `objectives` (docs)
+- [ ] **STORY-222** — Guías, README y diagramas sin ACCEPTANCE: `process-for-story-implement`, `sddf-commands-pipeline`, `specs-and-workflows`, los dos diagramas mermaid, `sdcl-sddf`, `sddf-architecture`, `memory-system.md`, el README raíz, `stakeholders`, `objectives` y las plantillas de historia (`docs/templates/story-template.md`, su semilla de `story-creation` y `docs/templates/README.md`) (docs)
 
 ## Criterios de salida
 
@@ -93,7 +93,7 @@ Simplificar el final del pipeline de historia para que una historia verificada p
   - La documentación explica cómo agregar la aceptación del PO como criterio de `dod-story-deliver.md`.
 - [ ] **CS-6** — Los greps de cierre solo devuelven registros permitidos:
   - `git grep -nE "story-acceptance|ACCEPTANCE/|dod-story-acceptance|acceptance-report" -- skills scripts test docs README.md sddf.config.yaml` solo devuelve los ADR históricos, ADR-0025, las entradas de historias archivadas en `docs/index.md`, el aviso de `skill-preflight` y los casos de rechazo de los evals.
-  - `git grep -nE "READY-FOR-(IMPLEMENT|DEV|PLAN)" -- skills docs README.md` solo devuelve los ADR históricos, el roadmap fechado y ADR-0025.
+  - `git grep -nE "READY-FOR-(IMPLEMENT|DEV|PLAN)" -- skills docs README.md` solo devuelve los ADR históricos, el roadmap fechado, ADR-0025 y los casos de rechazo de los evals.
 - [ ] **CS-7** — Los evals y los gates están al día:
   - Los `evals.json` de los skills modificados usan los estados nuevos.
   - Los de `story-delivery` incluyen el camino feliz desde `VERIFY/DONE` y el rechazo de `ACCEPTANCE/DONE`.
