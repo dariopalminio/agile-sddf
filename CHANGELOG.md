@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.2.0] — 2026-12-08
+
 ### Added
 
 - `story-code-review --sequential`: lanza los cuatro revisores uno tras otro (Tech-Lead → Product-Owner → Integration → Security), con una sola delegación por mensaje y sin reintentar al que falle, para runtimes con contexto limitado o LLM locales (p. ej. llama-server con 131K, donde cuatro subagentes a la vez agotan el contexto). El modo paralelo sigue siendo el predeterminado; informes, árbitro y veredicto no cambian.
