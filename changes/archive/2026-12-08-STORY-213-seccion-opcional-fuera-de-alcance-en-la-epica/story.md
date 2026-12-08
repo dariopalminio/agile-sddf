@@ -5,7 +5,7 @@ id: STORY-213
 kind: feat
 slug: STORY-213-seccion-opcional-fuera-de-alcance-en-la-epica
 title: "Sección opcional «Fuera de alcance» en la épica"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-06

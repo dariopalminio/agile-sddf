@@ -5,11 +5,11 @@ id: STORY-214
 kind: feat
 slug: STORY-214-avisar-historia-fuera-de-alcance-epica
 title: "Aviso de historia que aborda lo que la épica deja fuera de alcance"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-08
 related:
   - EPIC-032-agrupar-historias-por-feature
   - STORY-213-seccion-opcional-fuera-de-alcance-en-la-epica

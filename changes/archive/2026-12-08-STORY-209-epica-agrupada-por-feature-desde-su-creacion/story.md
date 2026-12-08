@@ -5,11 +5,11 @@ id: STORY-209
 kind: feat
 slug: STORY-209-epica-agrupada-por-feature-desde-su-creacion
 title: "Épica agrupada por feature desde su creación"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-08
 related:
   - EPIC-032-agrupar-historias-por-feature
   - STORY-208-agrupar-historias-de-epica-por-feature

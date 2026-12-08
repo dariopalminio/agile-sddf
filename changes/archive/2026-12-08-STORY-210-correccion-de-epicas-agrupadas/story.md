@@ -5,7 +5,7 @@ id: STORY-210
 kind: feat
 slug: STORY-210-correccion-de-epicas-agrupadas
 title: "Corrección de épicas agrupadas"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-05
