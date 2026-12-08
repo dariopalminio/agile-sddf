@@ -5,7 +5,7 @@ id: STORY-218
 kind: docs
 slug: STORY-218-dominio-requisitos-y-maquina-de-estados-sin-acceptance
 title: "Dominio, requisitos y máquina de estados sin ACCEPTANCE"
-status: SPECIFY
+status: PLAN
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
