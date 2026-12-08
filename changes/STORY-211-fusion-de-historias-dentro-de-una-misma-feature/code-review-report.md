@@ -3,7 +3,7 @@ type: code-review-report
 story: STORY-211
 title: "Code Review Report: Fusión de historias dentro de una misma feature"
 verdict: APPROVED
-date: 2026-12-06
+date: 2026-12-07
 max-severity: LOW
 reviewers:
   - tech-lead-reviewer
@@ -18,7 +18,7 @@ reviewers:
 
 **Veredicto:** `APPROVED` — Sin hallazgos bloqueantes (severidad máxima: LOW).
 
-Los cuatro revisores entregaron informes válidos con veredicto `approved` y ningún hallazgo HIGH o MEDIUM; los 8 hallazgos son LOW de redacción o de solidez de los evals y no bloquean.
+Los cuatro revisores entregaron informes válidos con veredicto `approved` y ningún hallazgo HIGH o MEDIUM: el bloqueante de la ronda 1 (etiqueta C-1 sin backticks, TC-014) quedó resuelto por CR-003 y solo quedan LOW de consistencia de notación, de higiene del paquete y de fuerza de una aserción. 2 hallazgo(s) reportado(s) por más de un revisor se fusionaron.
 
 ## Resumen
 
@@ -30,8 +30,8 @@ Los cuatro revisores entregaron informes válidos con veredicto `approved` y nin
 | testcases.md | ⏭️ no encontrado — ejecuta /story-testcases para generar la especificación canónica |
 | Guía de revisión | ✓ REVIEW.md |
 | Hallazgos preexistentes | ✓ clasificación aplicada (base: origin/main@05976b9) — sin hallazgos PREEXISTENTE |
-| Control de LOW | tope 5 LOW por revisor (REVIEW.md) · sin ronda anterior registrada |
-| Fecha | 2026-12-06 |
+| Control de LOW | tope 5 LOW por revisor (REVIEW.md) · 0 LOW arrastrados de la ronda anterior omitidos (líneas sin cambios) |
+| Fecha | 2026-12-07 |
 
 ---
 
@@ -41,9 +41,8 @@ Los cuatro revisores entregaron informes válidos con veredicto `approved` y nin
 
 | Severidad | Archivo:Línea | Descripción | Recomendación |
 |-----------|---------------|-------------|---------------|
-| LOW | skills/epic-generate-all-stories/SKILL.md:175 | La viñeta «Paso 2a» del lote enumera «superficie inferida, complejidad, C-1, C-3, C-4, umbral de tamaño y C-5» y añade «solo dentro de una misma feature». Leída al pie de la letra, el alcance por feature alcanza también a C-5, y eso contradice la regla de origen «C-5 no mira las features» (`skills/epic-generate-stories/SKILL.md:193`) y el supuesto de `story.md:70`. La composición es por referencia y la regla de origen es explícita, así que no rompe el comportamiento, pero es ambigua. | Limitar la cláusula a las fusiones, por ejemplo: «…; propone fusiones solo dentro de una misma feature (C-5 se sigue evaluando sobre todas las líneas F1) y las parejas de features distintas quedan como no propuestas». |
-| LOW | skills/epic-generate-stories/SKILL.md:40 | La nota de terminología dice que en los Pasos 4 y 5 «feature» sigue designando la línea de historia. Sin embargo, el Paso 5 introduce la fila «Features distintas» (línea 414) y el párrafo de la línea 421, que usan «feature» en el sentido nuevo, el de encabezado de feature. La nota contradice el propio Paso 5. | Matizar la nota, por ejemplo: «…sigue designando la línea de historia que se genera, salvo en la forma fija `features distintas` del Paso 5». |
-| LOW | skills/epic-generate-all-stories/SKILL.md:174 | La viñeta «Paso 2» del lote describe la feature como el «encabezado `### ` que precede a la línea». El origen (`skills/epic-generate-stories/SKILL.md:143`) la define con más precisión: el último encabezado anterior, identificado por su número de línea y no por su texto. Coincide con D-5 del diseño y, al ser una referencia, prevalece el origen. Es una paráfrasis que puede divergir. | Usar «(Paso 2 de `epic-generate-stories`: último encabezado `### ` anterior, por número de línea)» o remitir sin parafrasear. |
+| LOW | skills/epic-generate-stories/SKILL.md:193 | La fila C-1 escribe la etiqueta como `` `C-1 (`<ruta>`…])` ``: dentro del code span de doble backtick hay un par extra de backticks simples, así que la etiqueta queda envuelta en backticks (`` `C-1 (`src/a.js`)` ``). El ejemplo del Paso 2a (`:219`), la forma fija del Paso 5 (`:435`), la del lote (`skills/epic-generate-all-stories/SKILL.md:327`) y TC-014 la escriben sin ellos, y tampoco coincide con la forma que pedía `fix-directives.md`. No rompe el eval (la aserción es una subcadena), pero deja dos formas para la misma etiqueta, la ambigüedad que motivó el rework. Reportado por: Tech-Lead-Reviewer (code-quality, LOW), Product-Owner-Reviewer (requirements-coverage, LOW), Integration-Reviewer (integration-architecture, LOW). | Quitar los backticks simples exteriores: ``` ``C-1 (`<ruta>`[`, `<ruta>`…])`` ``` (convención de `:349`), y lo mismo en los dos ejemplos «p. ej.» de la celda. |
+| LOW | skills/epic-generate-stories/SKILL.md.bak:1 | El backup del rework (commit adf81d23) se versiona dentro del directorio fuente del skill: es el único `.bak` en un skill real (los demás están en `examples/` o `changes/archive/`). `package.json` publica `skills/` y `copyDir` (`scripts/install.js:139-166`) copia el directorio entero, así que esta copia obsoleta de 491 líneas, con el meta-placeholder C-1 antiguo, llega al tarball npm y a cada runtime instalado. No tiene impacto funcional ni expone secretos (los runtimes solo cargan `SKILL.md`), pero deja instrucciones de agente obsoletas en la superficie distribuida. Reportado por: Tech-Lead-Reviewer (code-quality, LOW), Integration-Reviewer (integration-architecture, LOW), Security-Reviewer (security, LOW). | Confirmar con el autor y sacarlo del control de versiones (el original se conserva en git, blob `e8a7c2cf`), o excluir `*.bak` de `skills/` en el empaquetado y la instalación. No eliminarlo en silencio durante esta revisión. |
 
 ---
 
@@ -51,11 +50,9 @@ Los cuatro revisores entregaron informes válidos con veredicto `approved` y nin
 
 | Severidad | Archivo:Línea | Descripción | Recomendación |
 |-----------|---------------|-------------|---------------|
-| LOW | changes/STORY-211-fusion-de-historias-dentro-de-una-misma-feature/story.md:37 | El tercer `Entonces` de AC-1 («/epic-format-validation emite el veredicto APPROVED sobre la épica») no tiene prueba versionada ni repetible: según `implement-report.md:65` se comprobó con un script de un solo uso que no se versionó. TC-013 cubre los otros dos pasos (F2 bajo el mismo encabezado y encabezados idénticos). | Encadenar el gate de formato en el eval (por ejemplo, un caso de `epic-format-validation` con la épica que produce TC-013) o dejar documentado que este paso solo se comprueba a mano. |
-| LOW | skills/epic-generate-stories/evals/evals.json:337 | En TC-013, la aserción de `STORY-072` no incluye su encabezado de feature. Si la historia quedara debajo de STORY-073, bajo «Consultar pedido», las demás aserciones `contains` seguirían cumpliéndose. Así, la parte de la Regla-1 «cada historia bajo su encabezado» queda débil para la segunda historia del grupo. | Afirmar el bloque contiguo `STORY-071` + `STORY-072` bajo `### Compras-Gestionar pedidos-Cancelar pedido:`. |
-| LOW | skills/epic-generate-stories/evals/evals.json:324 | Los evals LLM nuevos (TC-013, TC-014 y TC-015 del skill individual y TC-009 de `skills/epic-generate-all-stories/evals/evals.json:223`) y los de regresión de la lista plana se han escrito, pero no se han ejecutado. Así lo permite la regla de ejecutar a criterio humano, y queda registrado como ⚠️ en el DoD de `implement-report.md:89`. La cobertura de AC-1 y AC-2 está especificada, pero ninguna ejecución la confirma todavía. | Ejecutar los comandos `npm run test:eval` que lista `implement-report.md:73-80` antes de ACCEPTANCE. |
+| LOW | skills/epic-generate-stories/evals/evals.json:366 | TC-014 busca `C-1 (`src/pedidos.js`)` en cualquier parte de la salida: basta con que aparezca una vez (prompt, resumen o línea `Origen`) para que la aserción pase. El fallo original afectaba a los tres sitios, así que la forma fija de la línea del resumen no se comprueba por separado. | Opcional: sustituir `C-1 (`src/pedidos.js`)` y `— aplicada` por la línea completa del resumen: `Fusión 1 · C-1 (`src/pedidos.js`) · «Cancelar pedido no enviado» + «Cancelar pedido pagado» — aplicada`. |
 
-AC-1 lo cubre TC-013, y las tres filas del Esquema de AC-2 las cubren TC-014 (fila 1), TC-015 (fila 2) y TC-009 del lote (fila 3), con la cadena exacta de la Regla-2 y la ubicación F2 bajo el encabezado que piden la Regla-1 y la Regla-3.
+Cobertura de escenarios: AC-1 / Regla-1 → TC-013; AC-2 fila 1 / Regla-3 → TC-014 (en verde ×2 tras CR-003); AC-2 fila 2 / Regla-2 → TC-015; AC-2 fila 3 / Regla-4 → TC-009 de `epic-generate-all-stories`. Los cuatro escenarios tienen eval versionado y en verde.
 
 ---
 
@@ -63,28 +60,27 @@ AC-1 lo cubre TC-013, y las tres filas del Esquema de AC-2 las cubren TC-014 (fi
 
 | Severidad | Archivo:Línea | Descripción | Recomendación |
 |-----------|---------------|-------------|---------------|
-| LOW | skills/epic-generate-stories/SKILL.md:38 | La viñeta nueva de «Qué no hace» («Mover una historia a otra feature ni validar la forma de los encabezados de feature → usar `/epic-format-validation`») no figura en D-6 y su remisión sugiere que `/epic-format-validation` mueve historias de feature, cuando ese gate solo valida la forma; mover una historia es manual (Risks/Trade-offs de design.md). Sin impacto funcional en la revisión del desglose. | Separar la remisión: «Mover una historia a otra feature (es manual) ni validar la forma de los encabezados de feature → usar `/epic-format-validation`», y registrar el añadido en CR-002 o en D-6. |
-| LOW | skills/epic-generate-all-stories/SKILL.md:176 | La viñeta **Paso 2b** del lote solo dice «resto del archivo intacto salvo `updated:`» y no nombra los encabezados de feature ni la posición bajo su encabezado, que sí fija el Paso 2b del skill individual (D-4). Queda cubierto por la composición por referencia (D-5 no exigía tocar esta viñeta), pero el resumen inline del lote es menos explícito que su fuente. | Opcional: añadir «(encabezados de feature y resto del archivo intactos salvo `updated:`)» para alinear el resumen con D-4. |
+| — | — | Sin hallazgos propios: 2 fusionado(s) en code-quality | — |
 
-D-1…D-8 están implementados en los componentes y ubicaciones que fija design.md; el lote hereda las reglas por referencia sin duplicarlas.
+El rework se ciñe a la lista blanca de `fix-directives.md` y CR-003 está documentado en `design.md`; `evals.json` y `epic-generate-all-stories` no cambian (el lote hereda el Paso 2a por referencia).
 
 ---
 
 ### Seguridad (Security-Reviewer)
 
-**Fuentes de checklist:** docs/guardrails/gr-code-security-checklist.md, docs/guardrails/gr-ai-security-checklist.md (26 reglas evaluadas)
+**Fuentes de checklist:** docs/guardrails/gr-ai-security-checklist.md, docs/guardrails/gr-code-security-checklist.md (49 reglas evaluadas)
 
 | Severidad | Archivo:Línea | Regla | Descripción | Recomendación |
 |-----------|---------------|-------|-------------|---------------|
-| — | — | — | Sin hallazgos de seguridad | — |
+| — | — | — | Sin hallazgos propios: 1 fusionado(s) en code-quality | — |
 
-`ai-no-hidden-characters` se comprobó por bytes sobre los 6 archivos del alcance: 0 coincidencias.
+Comprobación por bytes sobre los 7 archivos del alcance: sin caracteres invisibles, BOM, U+FEFF ni CR; UTF-8 válido. `epic.md` sigue tratado como dato no confiable y la fusión sigue condicionada a confirmación explícita.
 
 ---
 
 ### Nota de Tamaño de Cambio
 
-ℹ️ Nota informativa: tamaño de cambio aceptable (6 archivos modificados) — sin acción requerida.
+ℹ️ Nota informativa: tamaño de cambio aceptable (7 archivos modificados) — sin acción requerida.
 
 ---
 
@@ -96,7 +92,7 @@ D-1…D-8 están implementados en los componentes y ubicaciones que fija design.
 
 ## Siguiente acción
 
-Ejecuta `/story-verify STORY-211`. Antes de ACCEPTANCE, conviene ejecutar los evals LLM pendientes que lista `implement-report.md` (TC-013, TC-014, TC-015 y TC-009 del lote, más la regresión de la lista plana).
+Ejecutar `/story-verify STORY-211` para repetir el gate que originó la ronda 1 (`verify-report.md`). Los LOW no bloquean; el backup `skills/epic-generate-stories/SKILL.md.bak` queda a decisión del autor.
 
 ---
 
@@ -107,7 +103,7 @@ Ejecuta `/story-verify STORY-211`. Antes de ACCEPTANCE, conviene ejecutar los ev
 | 1 | Se cumplen los estándares del proyecto (`constitution.md`) | ✓ | — | Cubierto por Tech-Lead-Reviewer: sin hallazgos que cuenten |
 | 2 | Cada escenario Gherkin tiene correspondencia en el código | ✓ | — | Cubierto por Product-Owner-Reviewer: sin hallazgos que cuenten |
 | 3 | Los componentes respetan la arquitectura de `design.md` | ✓ | — | Cubierto por Integration-Reviewer: sin hallazgos que cuenten |
-| 4 | Sin tareas pendientes en `tasks.md` (si existe el archivo) | ✓ | — | tasks.md sin líneas `- [ ]` (19/19) |
-| 5 | Metadatos frontmatter de `story.md` están completos y correctos | ✓ | — | type, id, slug, title, status, substatus, parent, created y updated presentes; id y slug coinciden con el directorio |
+| 4 | Sin tareas pendientes en `tasks.md` (si existe el archivo) | ✓ | — | tasks.md sin líneas `- [ ]` |
+| 5 | Metadatos frontmatter de `story.md` están completos y correctos | ✓ | — | Campos requeridos presentes; `id` y `slug` coinciden con el directorio |
 
 **Resumen:** 5/5 criterios ✓

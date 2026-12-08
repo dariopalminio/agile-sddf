@@ -1,62 +1,27 @@
 {
   "version": 1,
-  "generated": "2026-12-06",
+  "generated": "2026-12-08",
   "entries": [
     {
       "id": "L1",
       "reviewer": "tech-lead-reviewer",
-      "location": "skills/epic-generate-all-stories/SKILL.md:175-175",
-      "description": "Paso 2a del lote: «solo dentro de una misma feature» parece alcanzar a C-5",
-      "hash": "082bff66b5a37a45"
+      "location": "skills/epic-generate-stories/SKILL.md:193-193",
+      "description": "Etiqueta C-1 de la tabla envuelta en backticks exteriores; dos formas para la misma etiqueta",
+      "hash": "7e3554637c04bcc2"
     },
     {
       "id": "L2",
       "reviewer": "tech-lead-reviewer",
-      "location": "skills/epic-generate-stories/SKILL.md:40-40",
-      "description": "Nota de terminología contradice el uso de «features distintas» en el Paso 5",
-      "hash": "e1b7b2c4580ad8f0"
+      "location": "skills/epic-generate-stories/SKILL.md.bak:1-1",
+      "description": "Backup SKILL.md.bak versionado en skills/: se publica en npm y se instala en los runtimes",
+      "hash": "cb3f91d54eee30e5"
     },
     {
       "id": "L3",
-      "reviewer": "tech-lead-reviewer",
-      "location": "skills/epic-generate-all-stories/SKILL.md:174-174",
-      "description": "Paso 2 del lote parafrasea la definición de feature sin «por número de línea»",
-      "hash": "2c6c9067dc06983d"
-    },
-    {
-      "id": "L4",
       "reviewer": "product-owner-reviewer",
-      "location": "changes/STORY-211-fusion-de-historias-dentro-de-una-misma-feature/story.md:37-37",
-      "description": "Tercer Entonces de AC-1 (gate de formato APPROVED) sin prueba versionada",
-      "hash": "ceeb6fb5eab1ec51"
-    },
-    {
-      "id": "L5",
-      "reviewer": "product-owner-reviewer",
-      "location": "skills/epic-generate-stories/evals/evals.json:337-337",
-      "description": "TC-013: aserción de STORY-072 sin su encabezado de feature",
-      "hash": "3f4fb3e606d752ac"
-    },
-    {
-      "id": "L6",
-      "reviewer": "product-owner-reviewer",
-      "location": "skills/epic-generate-stories/evals/evals.json:324-324",
-      "description": "Evals LLM nuevos y de regresión sin ejecutar",
-      "hash": "761da6e4cb2bb929"
-    },
-    {
-      "id": "L7",
-      "reviewer": "integration-reviewer",
-      "location": "skills/epic-generate-stories/SKILL.md:38-38",
-      "description": "Viñeta «Qué no hace» fuera de D-6; sugiere que epic-format-validation mueve historias",
-      "hash": "d4f9d10ed7b0d729"
-    },
-    {
-      "id": "L8",
-      "reviewer": "integration-reviewer",
-      "location": "skills/epic-generate-all-stories/SKILL.md:176-176",
-      "description": "Paso 2b del lote no nombra los encabezados de feature (D-4)",
-      "hash": "5a0cc14bc9e85279"
+      "location": "skills/epic-generate-stories/evals/evals.json:366-366",
+      "description": "TC-014 comprueba la etiqueta C-1 como subcadena, no la línea fija del resumen",
+      "hash": "8803c2bb81a91a91"
     }
   ]
 }
