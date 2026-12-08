@@ -525,6 +525,7 @@ _(sin artefactos)_
 - [[workflows-sin-estados-buffer]] — [ADR-0022-workflows-sin-estados-buffer.md](decisions/ADR-0022-workflows-sin-estados-buffer.md) — Workflows de Story y Epic sin estados buffer
 - [[separar-changes-de-specs]] — [ADR-0023-separar-changes-de-specs.md](decisions/ADR-0023-separar-changes-de-specs.md) — Separar los cambios en curso de la especificación viva
 - [[desglose-por-costo-total-y-tipo-docs]] — [ADR-0024-desglose-por-costo-total-y-tipo-docs.md](decisions/ADR-0024-desglose-por-costo-total-y-tipo-docs.md) — Desglose de épicas por costo total y tipo de historia docs
+- [[workflow-de-historia-sin-acceptance]] — [ADR-0025-workflow-de-historia-sin-acceptance.md](decisions/ADR-0025-workflow-de-historia-sin-acceptance.md) — Workflow de historia sin ACCEPTANCE
 - [[adr-index]] — [README.md](decisions/README.md) — Índice de Architecture Decision Records (ADRs)
 - [adr-template.md](decisions/adr-template.md) — <Título de la decisión> ⚠️ slug placeholder
 

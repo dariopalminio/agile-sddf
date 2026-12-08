@@ -3,10 +3,10 @@ type: adr
 id: ADR-0022
 slug: workflows-sin-estados-buffer
 title: "Workflows de Story y Epic sin estados buffer"
-status: ACCEPTED
+status: SUPERSEDED
 date: 2026-11-14
 supersedes: [ADR-0006, ADR-0008]
-superseded-by: null
+superseded-by: ADR-0025
 ---
 
 <!-- Referencias -->

@@ -5,7 +5,7 @@ id: STORY-217
 kind: docs
 slug: STORY-217-adr-de-workflow-sin-acceptance
 title: "ADR de workflow sin ACCEPTANCE"
-status: PLAN
+status: CODE-REVIEW
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08

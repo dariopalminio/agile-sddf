@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "generated": "2026-12-08",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "changes/STORY-217-adr-de-workflow-sin-acceptance/implement-report.md:1-1",
+      "description": "La línea 1 de implement-report.md está corrupta (residuo de tabla tras ---): el frontmatter no abre",
+      "hash": "a2eba240957a0b9f"
+    }
+  ]
+}
