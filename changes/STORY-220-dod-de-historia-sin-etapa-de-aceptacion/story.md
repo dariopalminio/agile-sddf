@@ -5,7 +5,7 @@ id: STORY-220
 kind: feat
 slug: STORY-220-dod-de-historia-sin-etapa-de-aceptacion
 title: "DoD de historia sin etapa de aceptación"
-status: SPECIFY
+status: PLAN
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
