@@ -57,7 +57,7 @@ Simplificar el final del pipeline de historia para que una historia verificada p
 
 ### Pipeline-Ciclo de vida-Workflow sin ACCEPTANCE:
 - [x] **STORY-217** — ADR de workflow sin ACCEPTANCE: ADR-0025 reemplaza a ADR-0022 con el workflow, el rework y `fix-directives.md` de dos gates, la aceptación del PO en el DoD de DELIVER, la mitigación de ADR-0021, el aviso del valor legado `ACCEPTANCE` y el cierre de la ventana de `READY-FOR-IMPLEMENT` (docs)
-- [ ] **STORY-218** — Dominio, requisitos y máquina de estados sin ACCEPTANCE: `state-machine.md`, `domain-story-lifecycle`, `domain-state-management`, `domain-skills-map`, `domain`, `domain-knowledge-artifacts`, NFR-006/017/018, FR-004, la categoría de FR-040 a FR-046 y FR-045 `deprecated` (docs)
+- [x] **STORY-218** — Dominio, requisitos y máquina de estados sin ACCEPTANCE: `state-machine.md`, `domain-story-lifecycle`, `domain-state-management`, `domain-skills-map`, `domain`, `domain-knowledge-artifacts`, NFR-006/017/018, FR-004, la categoría de FR-040 a FR-046 y FR-045 `deprecated` (docs)
 ### Pipeline-Entrega-Entrega desde VERIFY:
 - [ ] **STORY-219** — Entrega desde VERIFY/DONE sin story-acceptance: borrar el skill; ajustar `story-delivery`, `story-verify`, `story-complete`, `story-code-review` y `story-testcases`; `fix-directives.md` con dos escritores (plantilla central, semillas y test); contrato de validación (política, `verify-validation-contract.js` y su test); evidencia de los smoke tests en `epic-validate`
 ### Pipeline-Quality gates-DoD sin etapa de aceptación:

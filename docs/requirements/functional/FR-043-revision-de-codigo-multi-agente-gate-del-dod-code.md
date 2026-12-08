@@ -21,8 +21,8 @@ los componentes respetan `design.md` y que se cumplen los estándares de `consti
 SHALL validar la existencia de los artefactos requeridos antes de revisar, y SHALL invocar
 `security-audit` cuando el cambio lo amerite. Produce `code-review-report.md` si aprueba, o
 `fix-directives.md` con instrucciones accionables si hay hallazgos bloqueantes (severidad
-`HIGH` o `MEDIUM`), devolviendo entonces la historia a `IMPLEMENT/TODO` (ADR-0022,
-[[workflows-sin-estados-buffer]]). Dispone de
+`HIGH` o `MEDIUM`), devolviendo entonces la historia a `IMPLEMENT/TODO` (ADR-0025,
+[[workflow-de-historia-sin-acceptance]]). Dispone de
 un modo degradado `--single-agent` y de un modo `--sequential` que lanza los revisores uno tras
 otro para runtimes con contexto limitado.
 
@@ -31,4 +31,4 @@ otro para runtimes con contexto limitado.
 - **Prioridad**: Alta
 - **Usuario**: US-002, US-004
 - **Fuente**: `story-code-review` · STORY-064, STORY-065, STORY-066, STORY-070 · EPIC-12, EPIC-13
-- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → ACCEPTANCE)
+- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → DELIVER)

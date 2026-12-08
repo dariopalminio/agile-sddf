@@ -4,13 +4,15 @@ kind: functional
 id: FR-045
 slug: FR-045-aceptacion-humana-final-fase-acceptance
 title: "Aceptación humana final (fase ACCEPTANCE)"
-status: active
+status: deprecated
 created: 2026-10-10
-updated: 2026-11-14
+updated: 2026-12-08
 related: []
 ---
 
 # FR-045 — Aceptación humana final (fase ACCEPTANCE)
+
+> **Deprecado (7.0.0).** ADR-0025 ([[workflow-de-historia-sin-acceptance]]) retiró el estado `ACCEPTANCE` y el skill `story-acceptance` sin reemplazo: una historia en `VERIFY/DONE` pasa a `DELIVER` con `/story-delivery`, y el equipo que exige la aceptación del Product Owner la añade como criterio de `docs/guardrails/dod-story-deliver.md`. Se conserva como registro.
 
 ## Descripción
 
@@ -27,4 +29,4 @@ aprobación SHALL requerir confirmación explícita del validador humano.
 - **Prioridad**: Alta
 - **Usuario**: US-003
 - **Fuente**: `story-acceptance` · STORY-072 · EPIC-13
-- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → ACCEPTANCE)
+- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → DELIVER)

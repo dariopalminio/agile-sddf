@@ -6,7 +6,7 @@ project: agile-sddf
 version: "1.0"
 status: draft
 created: 2026-09-12
-updated: 2026-11-29
+updated: 2026-12-08
 ---
 # Agile SDDF — Contexto de dominio
 
@@ -38,7 +38,7 @@ work items como estado actual sin verificarlos en el filesystem.
 
 - Especificar, planificar y mantener work items de proyecto (L3), épica (L2) e historia (L1).
 - Orquestar skills, agentes y quality gates para el ciclo SDD, incluido TDD, revisión,
-  verificación y aceptación de historias.
+  verificación y entrega de historias.
 - Persistir specs, políticas, ADRs, templates y documentación como conocimiento versionado del
   repositorio.
 - Instalar la misma fuente de skills y agentes en runtimes compatibles.
@@ -104,10 +104,10 @@ work items como estado actual sin verificarlos en el filesystem.
 - **Proyecto (flujo documentado):** `INTENT → REQUIREMENT → PLAN`, materializado por
   `product/vision.md` → `product/stakeholders.md` + `requirements/` → `product/roadmap.md` y gates humanos.
 - **Épica (flujo documentado):** `DEFINE → PLAN → DEVELOP → VALIDATE → SHIP → COMPLETED`.
-- **Historia (flujo documentado):** `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DELIVER → COMPLETED`.
-- **Fuente de los dos workflows y sus transiciones:** ADR-0022, [[workflows-sin-estados-buffer]].
+- **Historia (flujo documentado):** `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED`.
+- **Fuente de los dos workflows y sus transiciones:** ADR-0025, [[workflow-de-historia-sin-acceptance]].
 - **Substatus documentados:** `TODO`, `IN-PROGRESS`, `DONE`, `BLOCKED`. `BLOCKED` mantiene la etapa
-  actual; los terminales requieren acción humana o CI/CD (`DELIVER` de story, mediante `story-delivery` con confirmación).
+  actual; los terminales requieren acción humana o CI/CD (`DELIVER` de story, mediante `story-delivery` desde `VERIFY/DONE` con confirmación).
 
 > **Cautela:** el repositorio contiene valores históricos y variaciones de `status`/`substatus`
 > (por ejemplo, `READY`). No normalizarlos ni asumir que todo documento cumple el modelo hasta
@@ -139,8 +139,8 @@ work items como estado actual sin verificarlos en el filesystem.
 1. `project-begin → project-discovery → project-planning` produce los documentos fundacionales.
 2. Las épicas se crean manualmente o desde el plan, se validan y generan historias trazables.
 3. La historia recorre su lifecycle, produciendo diseño, tareas, casos de prueba, reportes y evidencia
-   de aceptación según corresponda.
-4. Fallos de review, verify o acceptance devuelven una historia a `IMPLEMENT/TODO`; la señal de
+   de verificación según corresponda.
+4. Fallos de review o verify devuelven una historia a `IMPLEMENT/TODO`; la señal de
    rework es `fix-directives.md`, que escribe el gate que la rechazó.
 
 ### Distribución
@@ -201,7 +201,7 @@ registrar nombres, intereses y momentos de involucramiento cuando el equipo los 
 | `docs/domains/domain-story-lifecycle.md` | Pipeline, rework y gates del nivel L1. |
 | `docs/domains/domain-knowledge-artifacts.md` | Modelo de artefactos, trazabilidad, policies, guardrails, DoD y templates. |
 | `docs/constitution.md` | Principios técnicos y reglas vigentes (documento supremo de gobernanza). |
-| `docs/guardrails/dod-story-<etapa>.md` | Criterios de terminado de cada etapa de historia: un transition guardrail por etapa (`specify` … `acceptance`) más `dod-story-release.md` (despliegue). |
+| `docs/guardrails/dod-story-<etapa>.md` | Criterios de terminado de cada etapa de historia: un transition guardrail por etapa (`specify` … `verify`) más `dod-story-deliver.md` (entrega). |
 
 ## Open Questions
 
@@ -223,3 +223,4 @@ registrar nombres, intereses y momentos de involucramiento cuando el equipo los 
 | 2026-09-12 | Bootstrap desde fuentes versionadas; se registraron divergencias para revisión. | Project, Epic, Story, Artifact, Skill, Agent, Template, Policy/DoD/ADR, Configuración. | BR-001 a BR-010. |
 | 2026-10-11 | Modelo de dos niveles aplicado. | Documentación fundacional, Epic, Story. | ADR-0013. |
 | 2026-11-14 | Workflows sin estados buffer (ADR-0022): rework en IMPLEMENT/TODO, cola de listos como consulta. | — | BR-004 reescrita. |
+| 2026-12-08 | Workflow de historia sin ACCEPTANCE (ADR-0025): entrega desde VERIFY/DONE, rework de dos gates. | — | — |

@@ -6,7 +6,7 @@ slug: NFR-018-verificacion-demostrada-no-declarada
 title: "Verificación demostrada, no declarada"
 status: active
 created: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-08
 related: []
 ---
 
@@ -21,8 +21,8 @@ SHALL producir un artefacto de reporte auditable.
 ## Criterios de verificación
 
 Cada fase con gate deja su reporte en el directorio de la historia
-(`analyze.md`, `implement-report.md`, `code-review-report.md`, `verify-report.md`,
-`acceptance-report.md`).
+(`analyze.md`, `implement-report.md`, `code-review-report.md`,
+`verify-report.md`).
 
 ## Atributos
 
