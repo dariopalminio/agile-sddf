@@ -115,12 +115,13 @@ P3: se reutilizan `adr-template.md`, la estructura de ADR-0022 (secciones de `##
 
 - **Elegida:** la historia que rebaja su propio listón (edita `REVIEW.md` o el DoD) se mitiga con la advertencia del informe de `story-code-review` y con la confirmación humana final de `/story-delivery`. ADR-0021 no se edita: ADR-0025 declara que sus remisiones a `/story-acceptance` (líneas 104-105 y 207-208) se leen como `/story-delivery`.
 - **Motivo:** `/story-delivery` es el único gate sin modo automático y `--force` no omite su confirmación final, así que la decisión humana sigue siendo obligatoria en todas las historias.
-- **Rechazadas:** (a) en `story-verify`: tiene modos automáticos y no garantiza una decisión humana. (b) Que la advertencia de `story-code-review` bloquee: contradice la decisión de ADR-0021 de no cambiar `verdict` ni `max-severity`. (c) Reemplazar ADR-0021 con otro ADR: cambia una mitigación de `Consecuencias`, no su decisión.
+- **Alcance de la mitigación (verificado):** hoy `story-acceptance` no lee `code-review-report.md` ni muestra la advertencia; la mitigación es que la advertencia de `story-code-review` (SKILL.md:332, «revísalo en /story-acceptance») remite al humano a un gate con decisión humana. ADR-0025 mantiene ese mismo nivel: el texto de la advertencia pasa a remitir a `/story-delivery` (lo aplica STORY-219) y `/story-delivery` **no** lee `code-review-report.md`. Mostrar la advertencia dentro de `/story-delivery` sería un refuerzo nuevo, fuera del alcance de la épica.
+- **Rechazadas:** (a) en `story-verify`: tiene modos automáticos y no garantiza una decisión humana. (b) Que la advertencia de `story-code-review` bloquee: contradice la decisión de ADR-0021 de no cambiar `verdict` ni `max-severity`. (c) Reemplazar ADR-0021 con otro ADR: cambia una mitigación de `Consecuencias`, no su decisión. (d) Que `/story-delivery` lea `code-review-report.md` y repita la advertencia antes de la confirmación: añade un insumo y casos de eval a `story-delivery` que la mitigación actual nunca tuvo.
 
 ### D-06 — Valores legados y ventanas (decisión abierta 1) // satisface: AC-2, AC-3
 
 - **`ACCEPTANCE/*` → `VERIFY/DONE`:** una historia con `status: ACCEPTANCE`, con cualquier `substatus`, ya pasó VERIFY; se edita a mano a `VERIFY/DONE`. Ningún ejecutor la acepta: solo `skill-preflight` (Verificación 3b) emite por cada `changes/*/story.md` activa `[WARNING] Status legado: <ruta> tiene status ACCEPTANCE — edítalo a mano a VERIFY/DONE (ADR-0025, la ventana termina en 8.0.0)`, sin modificar archivos. `epic.md` no se consulta: ninguna épica tuvo ese valor. Sin `memory-system migrate`.
-- **Duración elegida: la ventana se abre en 7.0.0 y termina en 8.0.0**, que retira el aviso de `skill-preflight` y la nota de `epic-analyze` (D-10).
+- **Duración elegida: la ventana se abre en 7.0.0 y termina en 8.0.0**, que retira el aviso de `skill-preflight`. Es el único tratamiento del valor legado: ningún otro skill lo reconoce (D-10).
 - **Motivo:** un ciclo mayor completo, igual que la ventana de ADR-0022 (su argumento 5), con fecha de cierre escrita para que el aviso no quede permanente.
 - **Cierre de `READY-FOR-IMPLEMENT` en 7.0.0 (fijado por ADR-0022 y confirmado):** `story-implement` y `story-implement-tasks` rechazan `READY-FOR-IMPLEMENT/DONE`, `skill-preflight` deja de avisar de `READY-FOR-IMPLEMENT` y `READY-FOR-DEV`, y `epic-analyze` deja de tratarlo como legado (pasa a MAD-03 por estar fuera del orden).
 - **Rechazadas:** (a) aviso permanente: el valor quedaría de forma indefinida en el vocabulario. (b) Ventana hasta una menor (7.1.0): retiraría un aviso sin versión mayor. (c) Sin aviso: contradice la decisión del usuario del 2026-12-08. (d) Destino según `acceptance-report.md` (p. ej. `IMPLEMENT/TODO` si rechazó): un rechazo de aceptación ya movía la historia a `IMPLEMENT/TODO`, así que toda historia que sigue en `ACCEPTANCE` está verificada.
@@ -145,10 +146,9 @@ P3: se reutilizan `adr-template.md`, la estructura de ADR-0022 (secciones de `##
 
 ### D-10 — `epic-analyze` ante una hija en `ACCEPTANCE` (decisión abierta 5) // satisface: AC-3
 
-- **Elegida:** durante la ventana (7.x), `ACCEPTANCE` se clasifica como `lista` + nota de valor legado, que no cuenta para el veredicto, con el texto `` `<ruta del story.md>:<línea de status>`: STORY-NNN conserva el valor legado `ACCEPTANCE`, que se lee como verificación aprobada (`VERIFY/DONE`); no cuenta para el veredicto `` (ADR-0025). En 8.0.0 la fila se retira y el valor cae en MAD-03.
-- **Motivo:** la historia ya pasó VERIFY, así que es madura; MAD-03 la llamaría «no clasificable» y sumaría un WARNING al veredicto. Repite el tratamiento de `READY-FOR-IMPLEMENT` en 6.x y cierra a la vez que el aviso de `skill-preflight`.
-- **Restricción para STORY-221:** el texto de la nota no contiene `ACCEPTANCE/`, para no salir en el grep de cierre CS-6.
-- **Rechazada:** MAD-03 desde 7.0.0: es más simple (solo se quita `ACCEPTANCE` del orden), pero una historia verificada contaría como defecto de madurez y podría cambiar el veredicto de la épica.
+- **Elegida:** MAD-03 desde 7.0.0. `ACCEPTANCE` sale del orden de estados de `epic-analyze` (`SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED`) y cae en la fila «fuera de la lista» → `no-clasificable` → MAD-03 (WARNING), cuya acción («normalizar status/substatus al vocabulario de domain-story-lifecycle») es justo la edición manual a `VERIFY/DONE`. No se añade ninguna fila ni nota de valor legado.
+- **Motivo:** la decisión del usuario del 2026-12-08 fija para las historias legadas «solo un `[WARNING]` de `skill-preflight` y edición manual»; una nota legada en `epic-analyze` sería un segundo tratamiento. MAD-03 no exige cambiar la tabla más allá de quitar `ACCEPTANCE` del orden, no crea una obligación de retiro en 8.0.0 ni casos de eval nuevos, y es el mismo destino que tiene `READY-FOR-IMPLEMENT` desde 7.0.0. El coste es acotado: un WARNING por hija legada, y el veredicto solo cambia con más de tres WARNING; `epic-analyze` es un gate previo a la aprobación de la épica, donde una hija en `ACCEPTANCE` es rara.
+- **Rechazada:** `lista` + nota de valor legado hasta 8.0.0, como `READY-FOR-IMPLEMENT` en 6.x: no penaliza una historia ya verificada, pero contradice el «solo `skill-preflight`» de la decisión del usuario y añade una fila, su texto y su retiro en 8.0.0.
 
 ### D-11 — FR-045 (decisión abierta 4) // satisface: AC-3
 
@@ -184,7 +184,6 @@ Estructura de ADR-0025, en el orden de `adr-template.md` y sin comentarios `escr
 ## Decisiones de complejidad justificada
 
 - **Reescribir el contrato completo en ADR-0025 (D-03)** en vez de remitir a ADR-0022: un ADR reemplazado deja de ser vinculante; repetir dos filas y la regla de la ronda cuesta menos que dejar el contrato sin fuente vigente.
-- **Nota de valor legado en `epic-analyze` (D-10)** en vez de MAD-03 directo: una fila de tabla que se retira en 8.0.0, a cambio de no penalizar historias maduras.
 - **Línea en `docs/index.md` (C-4):** no la exige el AC, pero ADR-0021 a ADR-0024 la tienen y `check-doc-links` valida el enlace.
 
 ## Contratos de verificación
@@ -217,6 +216,8 @@ Estructura de ADR-0025, en el orden de `adr-template.md` y sin comentarios `escr
 ## Open Questions
 
 Ninguna. Las cinco decisiones abiertas de la épica se cierran en D-06 (1), D-07 (2), D-05 (3), D-11 (4) y D-10 (5).
+
+Revisión del 2026-12-08 tras el primer análisis: 1, 2 y 4 se confirman; 3 se precisa (la mitigación mantiene el nivel actual: `/story-delivery` no lee `code-review-report.md`); 5 se corrige de «nota de valor legado» a MAD-03, por la decisión del usuario de tratar los valores legados solo en `skill-preflight`.
 
 ## Autoevaluación (P9, P10)
 

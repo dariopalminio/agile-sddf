@@ -100,7 +100,7 @@ Reglas: Regla-1 → D-08, V-3; Regla-2 → D-02, D-03, V-8; Regla-3 → D-09, V-
 | T004 | 31 | `grep -cE` de las filas `story-code-review` / `story-verify` | `2` | ✓ |
 | T005 | 32 | `grep -qF` de la regla de la ronda y `based-on: acceptance-report.md` | `código 0` | ✓ |
 | T006 | 33 | `grep -qF` de las dos subsecciones y `dod-story-deliver.md` | `código 0` | ✓ |
-| T007 | 34 | `grep -qF` del aviso legado, `READY-FOR-IMPLEMENT` y `7.0.0` | `código 0` | ✓ |
+| T007 | 34 | `grep -qF` del aviso legado, `READY-FOR-IMPLEMENT`, `7.0.0` y `MAD-03` | `código 0` | ✓ |
 | T008 | 35 | `grep -cE "^\| [1-5] \| " <ADR-0025>` | `5` | ✓ |
 | T009 | 36 | `grep -c "descartada" <ADR-0025>` | `≥ 10` | ✓ |
 | T010 | 37 | `grep -oE` de los wikilinks STORY-218 a STORY-222, `sort -u`, `wc -l` | `5` | ✓ |
@@ -142,7 +142,8 @@ Sin acciones obligatorias. Observaciones para la implementación (no son hallazg
 
 1. **Rama `PROPOSED` (AC-3).** Las verificaciones de T012 y T013 están escritas para el camino esperado (`ACCEPTED`). Si T011 deja `PROPOSED`, T012 no se ejecuta y T013 se comprueba sin la celda de ADR-0022 y con `PROPOSED` en la fila; registrarlo en `implement-report.md` como indica T011.
 2. **T015 y sesiones concurrentes.** `git status --porcelain` también ve cambios de otras sesiones en el working tree; si sale distinto de `0`, revisar qué archivos son antes de tratarlo como fallo de la historia.
-3. **CR-001 de design.md.** Se aplica AC-1 y no se añade la nota visible de reemplazo bajo el título de ADR-0022, aunque la convención de `docs/decisions/README.md` la pida; es el mismo criterio que STORY-186.
+3. **Revisión de las decisiones (2026-12-08).** Tras este análisis, design.md confirma las opciones 1, 2 y 4, precisa la 3 y corrige la 5 a MAD-03 (D-05, D-10); tasks.md T006 y T007 se ajustaron. La cobertura, la trazabilidad y los comandos siguen válidos, así que el veredicto no cambia.
+4. **CR-001 de design.md.** Se aplica AC-1 y no se añade la nota visible de reemplazo bajo el título de ADR-0022, aunque la convención de `docs/decisions/README.md` la pida; es el mismo criterio que STORY-186.
 
 ---
 
