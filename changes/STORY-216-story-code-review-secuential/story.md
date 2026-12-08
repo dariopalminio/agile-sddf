@@ -5,7 +5,7 @@ id: STORY-216
 kind: feat
 slug: STORY-216-story-code-review-secuential
 title: "Lanzamiento secuencial de revisores con `story-code-review --sequential`"
-status: IMPLEMENTED
+status: DELIVER
 substatus: DONE
 parent: EPIC-032-agrupar-historias-por-feature
 created: 2026-12-06
