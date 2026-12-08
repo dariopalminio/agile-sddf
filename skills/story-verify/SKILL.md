@@ -2,7 +2,7 @@
 name: story-verify
 description: >-
   Genera verify-report.md ejecutando la fase VERIFY del pipeline SDD (detecta modo: unit/e2e/manual).
-  Usar después de story-code-review antes de ACCEPTANCE.
+  Usar después de story-code-review y antes de story-delivery.
   Invocar para "story-verify", "verificar historia", "ejecutar pruebas",
   "fase VERIFY" o "validar criterios de prueba".
 triggers:
@@ -34,6 +34,8 @@ story-verify    ← aquí
      │   Si estado incorrecto: → error, sin cambio
      ↓
 [story.md: VERIFY/DONE]
+     ↓
+/story-delivery   → entrega (DoD de entrega y confirmación humana)
 ```
 
 ## Entrada
@@ -590,11 +592,11 @@ Escribir `$STORY_DIR/verify-report.md` con el contenido construido.
 
 #### 6h. [NEEDS-CHANGES] Generar `fix-directives.md`
 
-**Condición:** solo si `$VERDICT = NEEDS-CHANGES`. Con `APPROVED` o `BLOCKED` no se escribe ni se modifica `fix-directives.md`. Este paso lee los datos que ya calcularon 6d y 6e: `verify-report.md` no cambia. Este skill nunca borra `fix-directives.md`: solo `story-code-review` lo elimina, al aprobar (ADR-0022).
+**Condición:** solo si `$VERDICT = NEEDS-CHANGES`. Con `APPROVED` o `BLOCKED` no se escribe ni se modifica `fix-directives.md`. Este paso lee los datos que ya calcularon 6d y 6e: `verify-report.md` no cambia. Este skill nunca borra `fix-directives.md`: solo `story-code-review` lo elimina, al aprobar (ADR-0025).
 
 **6h.1 — Calcular la ronda de corrección (antes de instanciar el template):**
 
-Regla de ronda (ADR-0022; el mismo texto en `story-code-review`, `story-verify` y `story-acceptance`):
+Regla de ronda (ADR-0025; el mismo texto en `story-code-review` y `story-verify`):
 
 1. `$PREV_ROUND` = el **máximo** entero ≥ 1 entre dos fuentes versionadas de `$STORY_DIR`:
    - (a) el campo `round` del frontmatter de `fix-directives.md`, si el archivo existe;
@@ -703,6 +705,7 @@ Solo con `$STORY_KIND = docs`, añadir tras `Tests:` la línea ` Comandos de ver
 
 📄 Reporte: {$STORY_DIR}/verify-report.md (verdict: {verdict})
 📋 Estado story.md: VERIFY/DONE ✓                         (si APPROVED)
+→ Siguiente paso: /story-delivery {story_id}  (si APPROVED)
 📋 Estado story.md: IMPLEMENT/TODO (NEEDS-CHANGES) ⚠️     (si NEEDS-CHANGES)
 📋 Fix directives: {$STORY_DIR}/fix-directives.md (ronda {N})   (si NEEDS-CHANGES y 6h lo escribió)
 → Reparación del plan requerida: autor del plan — <IDs>; corrige la cláusula Verificación: a mano o con /story-analyze {story_id} → /story-fix-plan {story_id} y revalida con /story-analyze {story_id} (APPROVED deja story.md en PLAN/DONE) antes de volver al ejecutor (si NEEDS-CHANGES y $PLAN_REPAIR_TASKS no está vacía)
@@ -720,7 +723,7 @@ Solo con `$STORY_KIND = docs`, añadir tras `Tests:` la línea ` Comandos de ver
 Con `kind: docs`, `verify-report.md` incluye «Comandos de verificación» con los comandos de `tasks.md`, esperados y resultados actuales, además de las suites requeridas y el DoD. Fuera de docs, su sección indica que no aplica. Un resultado fallido produce HIGH y `NEEDS-CHANGES → IMPLEMENT/TODO`; un bloqueo sin defectos produce `BLOCKED`.
 
 - `changes/<STORY-NNN>-<slug>/verify-report.md` — reporte de verificación con `verdict`, sección `## Veredicto`, summary, findings por severidad, criterios DoD evaluados e historial de ejecuciones.
-- `changes/<STORY-NNN>-<slug>/fix-directives.md` — solo si el veredicto es `NEEDS-CHANGES` (Paso 6h): plantilla común con `based-on: verify-report.md`, `round` continuo entre gates (ADR-0022) y una fila `verify-defect` por defecto `CRITICAL`/`HIGH` abierto y por criterio DoD VERIFY `❌`. Es la señal de rework que consumen `story-implement` y `story-implement-tasks`; solo `story-code-review` lo elimina, al aprobar.
+- `changes/<STORY-NNN>-<slug>/fix-directives.md` — solo si el veredicto es `NEEDS-CHANGES` (Paso 6h): plantilla común con `based-on: verify-report.md`, `round` continuo entre los dos gates que lo escriben, `story-code-review` y `story-verify` (ADR-0025) y una fila `verify-defect` por defecto `CRITICAL`/`HIGH` abierto y por criterio DoD VERIFY `❌`. Es la señal de rework que consumen `story-implement` y `story-implement-tasks`; solo `story-code-review` lo elimina, al aprobar.
 - `story.md` frontmatter actualizado:
   - `status: VERIFY / substatus: DONE` — si el veredicto es `APPROVED`
   - `status: IMPLEMENT / substatus: TODO` — si el veredicto es `NEEDS-CHANGES`

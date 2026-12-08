@@ -34,7 +34,7 @@ story-complete    ← aquí
      ↓
 [changes/archive/<YYYY-MM-DD>-STORY-NNN-<slug>/story.md: COMPLETED/DONE o CANCELED/DONE]
 ──────────────────────────────────────────────────────────────────────────────────────
-story-acceptance  → validación humana final
+story-verify      → verificación (VERIFY/DONE)
 story-delivery    → verifica el DoD de entrega y registra DELIVER
 story-complete    → registra COMPLETED y archiva la historia (o la cancelada, sin cambiar su status) ← aquí
 ```

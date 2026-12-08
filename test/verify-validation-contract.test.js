@@ -22,7 +22,6 @@ const REPORTS = {
   'story-analyze': ['analyze.md', 'analyze-report-template.md'],
   'story-code-review': ['code-review-report.md', 'code-review-report-template.md'],
   'story-verify': ['verify-report.md', 'verify-report-template.md'],
-  'story-acceptance': ['acceptance-report.md', 'acceptance-report-template.md'],
 };
 
 function write(root, relative, value) {

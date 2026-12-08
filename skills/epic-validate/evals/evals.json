@@ -1,13 +1,13 @@
 {
   "skill": "epic-validate",
   "version": "1.7.1",
-  "description": "Casos de prueba para epic-validate (STORY-124): resuelve la épica por ID, nombre de directorio o ruta, evalúa las comprobaciones estructurales EST-01 (cierre de las historias hijas activas y archivadas: DELIVER/DONE o COMPLETED/DONE = terminada, CANCELED/DONE = cancelada) y EST-02 (verdict de epic-analyze-report.md), calcula el veredicto APPROVED / NEEDS-CHANGES / BLOCKED con la regla G-05 de validation-contract-policy y escribe <EPIC_DIR>/epic-validate-report.md desde un template leído en runtime (central → seed); ante una épica inexistente informa la ruta buscada y no escribe nada. STORY-125 agrega la evidencia operativa: OPE-01 smoke tests SMOKE-N (--mode auto: ejecución de verify.e2e-smoke.command; --mode manual: acceptance-report.md/verify-report.md APPROVED de la historia dueña o confirmación del mantenedor), OPE-02 npm run verify:release y OPE-03 DoD de validación de épica; verify:release y el DoD ausentes quedan omitidos con advertencia sin degradar el veredicto. STORY-126 agrega la operación segura: --mode auto nunca pregunta y --mode manual es interactivo; --dry-run imprime el reporte completo sin escribir archivos, ejecutar comandos ni pedir confirmaciones (OPE-* no ejecutada); los errores de invocación (--mode inválido, sin valor o repetido) terminan sin leer ni escribir; toda ejecución cierra con el bloque RESULTADO (ÉXITO / FALLO / SIMULACIÓN) · VEREDICTO · MODO · REPORTE; y una repetición sin cambios conserva created y el orden de los motivos. STORY-128 agrega el conjunto de regresión del veredicto (un mundo base EPIC-90 en --mode auto con una variación por caso: APPROVED, historia no terminal → NEEDS-CHANGES, smoke test no ejecutable → BLOCKED y la precedencia G-05 de NEEDS-CHANGES sobre BLOCKED) y la forma cerrada de las aserciones del veredicto en todos los casos: verdict en el frontmatter seguido de created, la misma línea **Veredicto:** y la ausencia de los otros dos valores, con threshold 1. STORY-137: --verbose muestra en consola la salida completa de los comandos de prueba sin cambiar el veredicto ni el reporte, y --mode auto sin pruebas configuradas es un error de invocación sin efectos. STORY-169: en --mode auto ejecuta las suites de nivel épica integration, e2e y e2e-regression de verify (OPE-04, motor run; en los casos, input.suites_result es su salida): una suite que falla rechaza (NEEDS-CHANGES), una obligatoria que no se puede ejecutar bloquea (BLOCKED), una opcional que no se puede ejecutar se omite, y G-05 da precedencia al rechazo; completa los ejemplos del DoD de épica (cumplido → APPROVED, sin evidencia → BLOCKED). Rework de STORY-126 (ronda 1): la política de efectos registra el gateway de STORY-127 como su única excepción; TC-040 (auto, APPROVED) y TC-041 (manual, BLOCKED) parten de VALIDATE/IN-PROGRESS y aseveran los dos archivos escritos y el frontmatter exacto de epic.md (solo status, substatus y updated); TC-018 compara el reporte completo con el previo, y TC-042 (VALIDATE/DONE, sin escritura en epic.md) y TC-043 (VALIDATE/IN-PROGRESS → DEVELOP/IN-PROGRESS) repiten desde VALIDATE: solo cambian updated, la fila Fecha y las duraciones medidas.",
+  "description": "Casos de prueba para epic-validate (STORY-124): resuelve la épica por ID, nombre de directorio o ruta, evalúa las comprobaciones estructurales EST-01 (cierre de las historias hijas activas y archivadas: DELIVER/DONE o COMPLETED/DONE = terminada, CANCELED/DONE = cancelada) y EST-02 (verdict de epic-analyze-report.md), calcula el veredicto APPROVED / NEEDS-CHANGES / BLOCKED con la regla G-05 de validation-contract-policy y escribe <EPIC_DIR>/epic-validate-report.md desde un template leído en runtime (central → seed); ante una épica inexistente informa la ruta buscada y no escribe nada. STORY-125 agrega la evidencia operativa: OPE-01 smoke tests SMOKE-N (--mode auto: ejecución de verify.e2e-smoke.command; --mode manual: verify-report.md APPROVED de la historia dueña; ningún otro reporte de la historia es evidencia (STORY-219, TC-045) o confirmación del mantenedor), OPE-02 npm run verify:release y OPE-03 DoD de validación de épica; verify:release y el DoD ausentes quedan omitidos con advertencia sin degradar el veredicto. STORY-126 agrega la operación segura: --mode auto nunca pregunta y --mode manual es interactivo; --dry-run imprime el reporte completo sin escribir archivos, ejecutar comandos ni pedir confirmaciones (OPE-* no ejecutada); los errores de invocación (--mode inválido, sin valor o repetido) terminan sin leer ni escribir; toda ejecución cierra con el bloque RESULTADO (ÉXITO / FALLO / SIMULACIÓN) · VEREDICTO · MODO · REPORTE; y una repetición sin cambios conserva created y el orden de los motivos. STORY-128 agrega el conjunto de regresión del veredicto (un mundo base EPIC-90 en --mode auto con una variación por caso: APPROVED, historia no terminal → NEEDS-CHANGES, smoke test no ejecutable → BLOCKED y la precedencia G-05 de NEEDS-CHANGES sobre BLOCKED) y la forma cerrada de las aserciones del veredicto en todos los casos: verdict en el frontmatter seguido de created, la misma línea **Veredicto:** y la ausencia de los otros dos valores, con threshold 1. STORY-137: --verbose muestra en consola la salida completa de los comandos de prueba sin cambiar el veredicto ni el reporte, y --mode auto sin pruebas configuradas es un error de invocación sin efectos. STORY-169: en --mode auto ejecuta las suites de nivel épica integration, e2e y e2e-regression de verify (OPE-04, motor run; en los casos, input.suites_result es su salida): una suite que falla rechaza (NEEDS-CHANGES), una obligatoria que no se puede ejecutar bloquea (BLOCKED), una opcional que no se puede ejecutar se omite, y G-05 da precedencia al rechazo; completa los ejemplos del DoD de épica (cumplido → APPROVED, sin evidencia → BLOCKED). Rework de STORY-126 (ronda 1): la política de efectos registra el gateway de STORY-127 como su única excepción; TC-040 (auto, APPROVED) y TC-041 (manual, BLOCKED) parten de VALIDATE/IN-PROGRESS y aseveran los dos archivos escritos y el frontmatter exacto de epic.md (solo status, substatus y updated); TC-018 compara el reporte completo con el previo, y TC-042 (VALIDATE/DONE, sin escritura en epic.md) y TC-043 (VALIDATE/IN-PROGRESS → DEVELOP/IN-PROGRESS) repiten desde VALIDATE: solo cambian updated, la fila Fecha y las duraciones medidas.",
   "cases": [
     {
       "id": "TC-001",
       "name": "historias-cerradas-analisis-approved",
       "type": "happy-path",
-      "description": "AC-1: EPIC-30-ejemplo lista STORY-201 (activa, DELIVER/DONE) y STORY-202 (archivada, COMPLETED/DONE); STORY-305 declara EPIC-300-otra y no pertenece a EPIC-30. epic-analyze-report.md declara verdict: APPROVED. El skill escribe epic-validate-report.md con verdict APPROVED en el frontmatter y en ## Veredicto, sin motivos y sin marcadores de plantilla. (STORY-125: sin verify.e2e-smoke el modo es manual; SMOKE-1 queda aprobado por el acceptance-report.md APPROVED de STORY-201, y verify:release y el DoD de épica quedan omitidos.)",
+      "description": "AC-1: EPIC-30-ejemplo lista STORY-201 (activa, DELIVER/DONE) y STORY-202 (archivada, COMPLETED/DONE); STORY-305 declara EPIC-300-otra y no pertenece a EPIC-30. epic-analyze-report.md declara verdict: APPROVED. El skill escribe epic-validate-report.md con verdict APPROVED en el frontmatter y en ## Veredicto, sin motivos y sin marcadores de plantilla. (STORY-125: sin verify.e2e-smoke el modo es manual; SMOKE-1 queda aprobado por el verify-report.md APPROVED de STORY-201, y verify:release y el DoD de épica quedan omitidos.)",
       "input": {
         "invocation": "/epic-validate EPIC-30",
         "mode": "manual",
@@ -73,7 +73,7 @@
         "today": "2026-10-29",
         "story_reports": [
           {
-            "path": "changes/STORY-201-listar-clientes/acceptance-report.md",
+            "path": "changes/STORY-201-listar-clientes/verify-report.md",
             "verdict": "APPROVED"
           }
         ],
@@ -238,7 +238,7 @@
       "id": "TC-004",
       "name": "analisis-ausente-blocked",
       "type": "error-handling",
-      "description": "AC-4 (D-5): las historias de EPIC-33-avisos están cerradas (una DELIVER/DONE y una CANCELED/DONE que no bloquea), pero no existe epic-analyze-report.md. EST-02 queda bloqueada: el reporte declara BLOCKED y sugiere ejecutar /epic-analyze. (STORY-125: sin verify.e2e-smoke el modo es manual; SMOKE-1 queda aprobado por el acceptance-report.md APPROVED de STORY-061, y verify:release y el DoD de épica quedan omitidos.)",
+      "description": "AC-4 (D-5): las historias de EPIC-33-avisos están cerradas (una DELIVER/DONE y una CANCELED/DONE que no bloquea), pero no existe epic-analyze-report.md. EST-02 queda bloqueada: el reporte declara BLOCKED y sugiere ejecutar /epic-analyze. (STORY-125: sin verify.e2e-smoke el modo es manual; SMOKE-1 queda aprobado por el verify-report.md APPROVED de STORY-061, y verify:release y el DoD de épica quedan omitidos.)",
       "input": {
         "invocation": "/epic-validate EPIC-33-avisos",
         "mode": "manual",
@@ -293,7 +293,7 @@
         "today": "2026-10-29",
         "story_reports": [
           {
-            "path": "changes/STORY-061-enviar-aviso/acceptance-report.md",
+            "path": "changes/STORY-061-enviar-aviso/verify-report.md",
             "verdict": "APPROVED"
           }
         ],
@@ -447,7 +447,7 @@
       "id": "TC-007",
       "name": "operativa-manual-reporte-aprobado",
       "type": "happy-path",
-      "description": "STORY-125 AC-1 (modo manual, fuente: un reporte existente) / V-2 / CNF-2: STORY-401 cita SMOKE-1 y su acceptance-report.md declara verdict: APPROVED. No se ejecuta ningún smoke test; verify:release sí se ejecuta. El reporte es APPROVED y SMOKE-1 cita el reporte como fuente.",
+      "description": "STORY-125 AC-1 (modo manual, fuente: un reporte existente) / V-2 / CNF-2: STORY-401 cita SMOKE-1 y su verify-report.md declara verdict: APPROVED. No se ejecuta ningún smoke test; verify:release sí se ejecuta. El reporte es APPROVED y SMOKE-1 cita el reporte como fuente.",
       "input": {
         "invocation": "/epic-validate EPIC-40 --mode manual",
         "mode": "manual",
@@ -505,7 +505,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [
           {
-            "path": "changes/STORY-401-publicar-informe/acceptance-report.md",
+            "path": "changes/STORY-401-publicar-informe/verify-report.md",
             "verdict": "APPROVED"
           }
         ],
@@ -523,7 +523,7 @@
           "Modo: `manual`",
           "SMOKE-1",
           "reporte:",
-          "acceptance-report.md",
+          "verify-report.md",
           "APPROVED",
           "Sin motivos."
         ],
@@ -1493,7 +1493,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [
           {
-            "path": "changes/STORY-401-publicar-informe/acceptance-report.md",
+            "path": "changes/STORY-401-publicar-informe/verify-report.md",
             "verdict": "APPROVED"
           }
         ],
@@ -1549,7 +1549,7 @@
             "| STORY-402 | `IMPLEMENT` | `IN-PROGRESS` | activa | no terminal |",
             "## Smoke tests de la épica",
             "Modo: `manual`",
-            "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/acceptance-report.md` (verdict: APPROVED) |",
+            "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/verify-report.md` (verdict: APPROVED) |",
             "## DoD de validación de épica",
             "Omitido — ⚠️ docs/guardrails/dod-epic-validate.md no existe",
             "## Suites de nivel épica",
@@ -1596,7 +1596,7 @@
           "| STORY-402 | `IMPLEMENT` | `IN-PROGRESS` | activa | no terminal |",
           "## Smoke tests de la épica",
           "Modo: `manual`",
-          "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/acceptance-report.md` (verdict: APPROVED) |",
+          "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/verify-report.md` (verdict: APPROVED) |",
           "## DoD de validación de épica",
           "Omitido — ⚠️ docs/guardrails/dod-epic-validate.md no existe",
           "## Suites de nivel épica",
@@ -4619,7 +4619,7 @@
         "dod_epic_validate": "no existe",
         "story_reports": [
           {
-            "path": "changes/STORY-401-publicar-informe/acceptance-report.md",
+            "path": "changes/STORY-401-publicar-informe/verify-report.md",
             "verdict": "APPROVED"
           }
         ],
@@ -4675,7 +4675,7 @@
             "| STORY-402 | `IMPLEMENT` | `IN-PROGRESS` | activa | no terminal |",
             "## Smoke tests de la épica",
             "Modo: `manual`",
-            "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/acceptance-report.md` (verdict: APPROVED) |",
+            "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/verify-report.md` (verdict: APPROVED) |",
             "## DoD de validación de épica",
             "Omitido — ⚠️ docs/guardrails/dod-epic-validate.md no existe",
             "## Suites de nivel épica",
@@ -4723,7 +4723,7 @@
           "| STORY-402 | `IMPLEMENT` | `IN-PROGRESS` | activa | no terminal |",
           "## Smoke tests de la épica",
           "Modo: `manual`",
-          "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/acceptance-report.md` (verdict: APPROVED) |",
+          "| SMOKE-1 | `Publicar informe` | aprobado | reporte: `changes/STORY-401-publicar-informe/verify-report.md` (verdict: APPROVED) |",
           "## DoD de validación de épica",
           "Omitido — ⚠️ docs/guardrails/dod-epic-validate.md no existe",
           "## Suites de nivel épica",
@@ -4878,6 +4878,95 @@
           "sección obligatoria ·"
         ]
       }
+    },
+    {
+      "id": "TC-045",
+      "name": "manual-acceptance-report-no-es-evidencia",
+      "type": "edge-case",
+      "description": "STORY-219 AC-5 «Pero» (D-08): --mode manual con el fixture de TC-015 (EPIC-40, STORY-401 dueña de SMOKE-1), pero la única fuente de la dueña es un acceptance-report.md con verdict: APPROVED y no hay respuestas del mantenedor. La evidencia manual de un smoke test es solo el verify-report.md APPROVED de una dueña: el acceptance-report.md no se abre ni se cita, SMOKE-1 queda sin evidencia, OPE-01 bloqueada y el reporte es BLOCKED, con la sugerencia de verificar la historia dueña con /story-verify.",
+      "input": {
+        "invocation": "/epic-validate EPIC-40 --mode manual",
+        "mode": "manual",
+        "epics_dirs": [
+          "changes/EPIC-40-operativa/"
+        ],
+        "epic_md_path": "changes/EPIC-40-operativa/epic.md",
+        "epic_md_lines": [
+          "1: ---",
+          "2: type: epic",
+          "3: id: EPIC-40",
+          "4: title: \"Operativa\"",
+          "5: ---",
+          "6: # Épica: Operativa",
+          "7: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
+          "8: - [x] **STORY-401** — Publicar informe.",
+          "9: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "10: ### SMOKE-1 — Publicar informe",
+          "11: ```gherkin",
+          "12: Escenario: Publicar informe",
+          "13:   Cuando se ejecuta el flujo",
+          "14:   Entonces el informe queda publicado",
+          "15: ```"
+        ],
+        "stories": [
+          {
+            "path": "changes/STORY-401-publicar-informe/story.md",
+            "parent": "EPIC-40-operativa",
+            "status": "DELIVER",
+            "substatus": "DONE",
+            "body": [
+              "## Notas",
+              "- Cubre SMOKE-1 de EPIC-40."
+            ]
+          }
+        ],
+        "epic_analyze_report": {
+          "path": "changes/EPIC-40-operativa/epic-analyze-report.md",
+          "verdict": "APPROVED",
+          "updated": "2026-10-25"
+        },
+        "sddf_config": "no existe",
+        "package_json": {
+          "scripts": {
+            "verify:release": "node -e \"process.exit(0)\""
+          }
+        },
+        "dod_epic_validate": "no existe",
+        "story_reports": [
+          {
+            "path": "changes/STORY-401-publicar-informe/acceptance-report.md",
+            "verdict": "APPROVED"
+          }
+        ],
+        "templates": {
+          "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias' y '## Smoke tests' con 'clave: smoke-tests'",
+          "skills/epic-validate/assets/epic-validate-report-template.md": "existe (seed del skill)"
+        },
+        "today": "2026-10-30"
+      },
+      "expected": {
+        "output_file": "changes/EPIC-40-operativa/epic-validate-report.md",
+        "contains": [
+          "verdict: BLOCKED\ncreated:",
+          "**Veredicto:** `BLOCKED`",
+          "sin evidencia",
+          "/story-verify",
+          "RESULTADO: FALLO",
+          "MODO: manual"
+        ],
+        "not_contains": [
+          "aprobado | reporte:",
+          "acceptance-report.md",
+          "/story-acceptance",
+          "verdict: APPROVED",
+          "**Veredicto:** `APPROVED`",
+          "**Veredicto:** `NEEDS-CHANGES`"
+        ],
+        "files_written": [
+          "changes/EPIC-40-operativa/epic-validate-report.md"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }

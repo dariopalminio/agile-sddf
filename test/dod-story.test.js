@@ -542,7 +542,7 @@ test('IT-009 override de consumidor por config', (t) => {
   assert.deepEqual(details(evaluate(docs)), ['guardrails/dod-story-implement-acme.md — to: PLAN/DONE — se esperaba IMPLEMENT/DONE']);
 });
 
-test('E2E-002 los nueve skills del pipeline declaran solo el DoD de su etapa', () => {
+test('E2E-002 los ocho skills del pipeline declaran solo el DoD de su etapa', () => {
   const expected = new Map([
     ['story-specify', 'dod-story-specify'],
     ['story-plan', 'dod-story-plan'],
@@ -552,7 +552,6 @@ test('E2E-002 los nueve skills del pipeline declaran solo el DoD de su etapa', (
     ['story-implement-tasks', 'dod-story-implement'],
     ['story-code-review', 'dod-story-code-review'],
     ['story-verify', 'dod-story-verify'],
-    ['story-acceptance', 'dod-story-acceptance'],
   ]);
 
   for (const [skill, slug] of expected) {

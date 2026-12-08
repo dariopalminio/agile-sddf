@@ -5,7 +5,7 @@ id: STORY-219
 kind: feat
 slug: STORY-219-entrega-desde-verify-done-sin-story-acceptance
 title: "Entrega desde VERIFY/DONE sin story-acceptance"
-status: PLAN
+status: IMPLEMENT
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08

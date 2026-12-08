@@ -14,7 +14,6 @@ const REPORT_TEMPLATES = {
   'story-analyze': 'skills/story-analyze/assets/analyze-report-template.md',
   'story-code-review': 'skills/story-code-review/assets/code-review-report-template.md',
   'story-verify': 'skills/story-verify/assets/verify-report-template.md',
-  'story-acceptance': 'skills/story-acceptance/assets/acceptance-report-template.md',
 };
 const SCAN_ROOTS = ['skills', 'docs'];
 const SCAN_EXTENSIONS = new Set(['.md', '.json', '.yaml', '.yml', '.js', '.mermaid', '.puml', '.txt']);

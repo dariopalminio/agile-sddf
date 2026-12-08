@@ -264,3 +264,9 @@ Ninguna. La contradicción entre AC-6 y ADR-0025 la resolvió el usuario el 2026
 - **Descripción**: borrar `skills/story-acceptance/` rompe E2E-002 de `test/dod-story.test.js`, un archivo que la épica asigna a STORY-220 (verificado por simulación).
 - **Documento afectado**: design.md (alcance); STORY-220 (punto de partida)
 - **Acción requerida**: esta historia quita solo la fila de `story-acceptance` de E2E-002 y ajusta su título (C-15). STORY-220 debe asumir ese estado al planificarse.
+
+### CR-004
+- **Tipo**: inconsistencia interna (detectada en `/story-implement-tasks`, 2026-12-08)
+- **Descripción**: la interfaz «Política v2.0.0» y T006 piden una fila de «Historial de cambios» con el texto «Retiro de `story-acceptance` y del valor `PENDING`…», pero la verificación de T006 y V-5 exigen que la política no contenga `story-acceptance` ni `PENDING`. Las dos cosas no pueden cumplirse a la vez.
+- **Documento afectado**: `docs/policies/validation-contract-policy.md` (fila 2.0.0 del historial)
+- **Acción requerida**: aplicada. La fila dice «Retiro del skill de aceptación de historia y de su valor de sesión parcial: §2, G-04, G-05, §4 sin la columna «Valores sin rama», §5 y §7 (STORY-219, ADR-0025)». Conserva el alcance y la trazabilidad (STORY-219 y ADR-0025) y cumple V-5.
