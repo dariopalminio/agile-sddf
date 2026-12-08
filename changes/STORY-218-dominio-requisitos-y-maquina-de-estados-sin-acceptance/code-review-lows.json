@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "generated": "2026-12-08",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/architecture/state-machine.md:101-101",
+      "description": "Desfase temporal: story-delivery desde VERIFY/DONE en la doc mientras el skill exige ACCEPTANCE/DONE (STORY-219/220/221)",
+      "hash": "1db63009fc6706d0"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/requirements/non-functional/NFR-006-control-de-ciclo-de-vida-con-status-substatus.md:22-23",
+      "description": "Reflujo: story sola en l.22 y l.23 de 165 caracteres",
+      "hash": "549f53159b371274"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "docs/domains/domain-skills-map.md:21-21",
+      "description": "Desfase transitorio: epic-validate solo con verify-report.md mientras el skill lee acceptance-report.md hasta STORY-219",
+      "hash": "4f8e6d7abc4058c4"
+    },
+    {
+      "id": "L4",
+      "reviewer": "product-owner-reviewer",
+      "location": "docs/domains/domain-story-lifecycle.md:176-176",
+      "description": "Aceptacion del PO como criterio opcional de dod-story-deliver.md que aun no existe (STORY-220)",
+      "hash": "2553401755b9b715"
+    },
+    {
+      "id": "L5",
+      "reviewer": "integration-reviewer",
+      "location": "docs/requirements/non-functional/NFR-017-definition-of-done-como-gate-ejecutable.md:24-24",
+      "description": "Tension NFR-017/NFR-018: todo gate produce reporte pero la entrega normal no deja reporte",
+      "hash": "df6592ea81915fe9"
+    },
+    {
+      "id": "L6",
+      "reviewer": "integration-reviewer",
+      "location": "docs/domains/domain.md:183-183",
+      "description": "Mencion implicita de aceptacion como gate del PO (aprueba aceptacion)",
+      "hash": "1dab8ca682316433"
+    },
+    {
+      "id": "L7",
+      "reviewer": "integration-reviewer",
+      "location": "docs/requirements/non-functional/NFR-006-control-de-ciclo-de-vida-con-status-substatus.md:21-21",
+      "description": "Fuente vigente sin prefijo ADR-0025,",
+      "hash": "26d548abb47f5faf"
+    }
+  ]
+}
