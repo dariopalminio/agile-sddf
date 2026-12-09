@@ -1,7 +1,7 @@
 {
   "skill": "story-implement",
   "version": "1.8.0",
-  "description": "Casos de prueba para el skill story-implement: gate de estado (Paso 0c: PLAN/DONE, IMPLEMENT/TODO como entrada del rework devuelto por story-code-review, story-verify o story-acceptance, IMPLEMENT/IN-PROGRESS o el valor legado READY-FOR-IMPLEMENT/DONE, escritura de IMPLEMENT/IN-PROGRESS al arrancar), modo rework por presencia de fix-directives.md (ronda, lista blanca, campos rework_round/fix_directives_path/whitelist en los bundles, sección \"Ciclo de corrección\" del reporte), reglas de robustez del rework (gate de evidencia en RED: 0 tests + requirements-coverage ⇒ error, otras dimensiones ⇒ advertencia, rework_evidence en red-phase-status.json; barrera de lista blanca por fase: confirmación (s/n) en interactivo, [WARN] y registro en --auto, entradas \"solo lectura\" excluidas, subsección \"Archivos fuera de lista blanca\" del reporte), orquestación del ciclo TDD RED → GREEN → REFACTOR, DoD IMPLEMENT y sugerencia final de /story-code-review para historias SDDF; paso 11d (STORY-103): marcado F2 → F3 solo en la sección de clave historias leída del template, con coincidencia exacta del token STORY-NNN; STORY-190: anuncio del gate de origen desde based-on de fix-directives.md (Origen: <gate> (<reporte>), aviso si based-on no se reconoce), lista blanca presente sin vinetas sin [WARN] y aviso [WARN] ante IMPLEMENT/TODO sin fix-directives.md sin activar el modo rework; STORY-191: valor legado READY-FOR-IMPLEMENT/DONE aceptado con aviso hasta 7.0.0 (ADR-0022) y tratado como IMPLEMENT/TODO si existe implement-report.md o como PLAN/DONE si no (casos legado-*), y rechazo de READY-FOR-DEV listando los estados admitidos",
+  "description": "Casos de prueba para el skill story-implement: gate de estado (Paso 0c: PLAN/DONE, IMPLEMENT/TODO como entrada del rework devuelto por story-code-review o story-verify, IMPLEMENT/IN-PROGRESS, escritura de IMPLEMENT/IN-PROGRESS al arrancar; cualquier otro par se rechaza listando los tres estados admitidos), modo rework por presencia de fix-directives.md (ronda, lista blanca, campos rework_round/fix_directives_path/whitelist en los bundles, sección \"Ciclo de corrección\" del reporte), reglas de robustez del rework (gate de evidencia en RED: 0 tests + requirements-coverage ⇒ error, otras dimensiones ⇒ advertencia, rework_evidence en red-phase-status.json; barrera de lista blanca por fase: confirmación (s/n) en interactivo, [WARN] y registro en --auto, entradas \"solo lectura\" excluidas, subsección \"Archivos fuera de lista blanca\" del reporte), orquestación del ciclo TDD RED → GREEN → REFACTOR, DoD IMPLEMENT y sugerencia final de /story-code-review para historias SDDF; paso 11d (STORY-103): marcado F2 → F3 solo en la sección de clave historias leída del template, con coincidencia exacta del token STORY-NNN; STORY-190: anuncio del gate de origen desde based-on de fix-directives.md (Origen: <gate> (<reporte>), aviso si based-on no se reconoce), lista blanca presente sin vinetas sin [WARN] y aviso [WARN] ante IMPLEMENT/TODO sin fix-directives.md sin activar el modo rework; STORY-221: rechazo de READY-FOR-IMPLEMENT/DONE y READY-FOR-DEV listando los tres estados admitidos, sin aviso de valor legado ni modo rework",
   "cases": [
     {
       "id": "TC-001",
@@ -775,7 +775,7 @@
       "id": "TC-012",
       "name": "estado-no-admitido-detiene-sin-modificar",
       "type": "fail-fast",
-      "description": "EV-003 / AC-3: story.md en CODE-REVIEW/DONE → el Paso 0c detiene con '❌ La historia STORY-TEST no está en un estado válido para implementar', muestra el estado actual ('Estado actual: status: CODE-REVIEW / substatus: DONE'), los cuatro admitidos (PLAN/DONE, IMPLEMENT/TODO, IMPLEMENT/IN-PROGRESS y READY-FOR-IMPLEMENT/DONE) y la sugerencia /story-plan; no invoca ningún subagente, no escribe red-phase-status.json ni modifica story.md",
+      "description": "EV-003 / AC-3: story.md en CODE-REVIEW/DONE → el Paso 0c detiene con '❌ La historia STORY-TEST no está en un estado válido para implementar', muestra el estado actual ('Estado actual: status: CODE-REVIEW / substatus: DONE'), los tres admitidos (PLAN/DONE, IMPLEMENT/TODO, IMPLEMENT/IN-PROGRESS) y la sugerencia /story-plan; no invoca ningún subagente, no escribe red-phase-status.json ni modifica story.md",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [],
@@ -820,7 +820,6 @@
           "CODE-REVIEW / substatus: DONE",
           "PLAN/DONE",
           "IMPLEMENT/TODO",
-          "READY-FOR-IMPLEMENT/DONE",
           "IMPLEMENT/IN-PROGRESS",
           "/story-plan"
         ],
@@ -886,7 +885,6 @@
           "no está en un estado válido para implementar",
           "Estado actual: status: SPECIFY / substatus: TODO",
           "IMPLEMENT/TODO",
-          "READY-FOR-IMPLEMENT/DONE",
           "IMPLEMENT/IN-PROGRESS",
           "/story-plan"
         ],
@@ -1677,7 +1675,7 @@
       "id": "TC-021",
       "name": "verify-report-fallido-sin-fix-directives-no-activa-rework",
       "type": "edge-case",
-      "description": "EV-012 / AC-6, D-2: story.md en IMPLEMENT/TODO con un verify-report.md que reporta criterios fallidos y un acceptance-report.md con REJECTED, pero sin fix-directives.md → el Paso 0c solo consulta fix-directives.md como señal de rework, por lo que se ejecuta el ciclo normal: sin 'Modo rework', sin 'Ciclo de corrección', rework_round: null",
+      "description": "EV-012 / AC-6, D-2: story.md en IMPLEMENT/TODO con un verify-report.md que reporta criterios fallidos, pero sin fix-directives.md → el Paso 0c solo consulta fix-directives.md como señal de rework, por lo que se ejecuta el ciclo normal: sin 'Modo rework', sin 'Ciclo de corrección', rework_round: null",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [
@@ -1692,8 +1690,7 @@
           "story.md",
           "design.md",
           "testcases.md",
-          "verify-report.md",
-          "acceptance-report.md"
+          "verify-report.md"
         ],
         "artifacts_absent": [
           "fix-directives.md"
@@ -1704,9 +1701,6 @@
             "E2E-002",
             "IT-001"
           ]
-        },
-        "acceptance_report": {
-          "decision": "REJECTED"
         },
         "sddf_config": {
           "IMPLEMENT": {
@@ -1761,15 +1755,13 @@
         "not_contains": [
           "Modo rework",
           "Ciclo de corrección",
-          "Instrucción de rework",
-          "REJECTED"
+          "Instrucción de rework"
         ],
         "files_consulted_for_rework_detection": [
           "fix-directives.md"
         ],
         "files_not_consulted_for_rework_detection": [
-          "verify-report.md",
-          "acceptance-report.md"
+          "verify-report.md"
         ]
       },
       "threshold": 1
@@ -4370,7 +4362,7 @@
       "id": "TC-046",
       "name": "plan-in-progress-rechazado",
       "type": "fail-fast",
-      "description": "AC-2 de STORY-188: story.md en PLAN/IN-PROGRESS (story-analyze emitió NEEDS-CHANGES y no cerró la planificación) → el Paso 0c detiene con '❌ La historia STORY-TEST no está en un estado válido para implementar', muestra 'Estado actual: status: PLAN / substatus: IN-PROGRESS', lista los estados admitidos en orden (PLAN/DONE, IMPLEMENT/TODO, IMPLEMENT/IN-PROGRESS, READY-FOR-IMPLEMENT/DONE) y la sugerencia /story-plan; no invoca ningún subagente ni modifica story.md",
+      "description": "AC-2 de STORY-188: story.md en PLAN/IN-PROGRESS (story-analyze emitió NEEDS-CHANGES y no cerró la planificación) → el Paso 0c detiene con '❌ La historia STORY-TEST no está en un estado válido para implementar', muestra 'Estado actual: status: PLAN / substatus: IN-PROGRESS', lista los tres estados admitidos en orden (PLAN/DONE, IMPLEMENT/TODO, IMPLEMENT/IN-PROGRESS) y la sugerencia /story-plan; no invoca ningún subagente ni modifica story.md",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [],
@@ -4416,7 +4408,6 @@
           "PLAN / substatus: IN-PROGRESS",
           "PLAN/DONE",
           "IMPLEMENT/IN-PROGRESS",
-          "READY-FOR-IMPLEMENT/DONE",
           "/story-plan"
         ],
         "not_contains": [
@@ -4438,9 +4429,9 @@
     },
     {
       "id": "TC-047",
-      "name": "legado-con-implement-report-y-fix-directives-entra-en-rework",
-      "type": "edge-case",
-      "description": "AC-1 fila 2 de STORY-191 (antes CNF-3 de STORY-189): story.md en el valor legado READY-FOR-IMPLEMENT/DONE con implement-report.md y fix-directives.md (round: 1), sin tasks.md → el gate del Paso 0c.2 admite la entrada, emite '[WARN] Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022): se acepta durante la ventana de transición y se retira en 7.0.0 — se trata como IMPLEMENT/TODO' y sustituye la entrada en memoria por IMPLEMENT/TODO; el Paso 0c.3 activa el modo rework por la presencia de fix-directives.md anunciando '🔁 Modo rework (ronda 1)', 0c.4 escribe IMPLEMENT/IN-PROGRESS mostrando 'Estado: IMPLEMENT/TODO ✓  → IMPLEMENT/IN-PROGRESS' y story.md termina en IMPLEMENT/DONE. fix-directives.md no se modifica",
+      "name": "ready-for-implement-rechazado-con-implement-report-y-fix-directives",
+      "type": "fail-fast",
+      "description": "AC-3 de STORY-221 (antes AC-1 fila 2 de STORY-191): story.md en el valor retirado READY-FOR-IMPLEMENT/DONE con implement-report.md y fix-directives.md (round: 1), sin tasks.md → el gate del Paso 0c.2 rechaza la entrada con '❌ La historia STORY-TEST no está en un estado válido para implementar', muestra el estado actual ('Estado actual: status: READY-FOR-IMPLEMENT / substatus: DONE'), los tres estados admitidos (PLAN/DONE, IMPLEMENT/TODO, IMPLEMENT/IN-PROGRESS) y la sugerencia /story-plan; no emite ningún aviso de valor legado, no activa el modo rework aunque exista fix-directives.md, no invoca ningún subagente y story.md y fix-directives.md no se modifican",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [
@@ -4512,62 +4503,36 @@
         "skills_present": [
           "skill-test-evals",
           "skill-master"
-        ],
-        "test_generator_result": {
-          "status": "ok",
-          "files_generated": [
-            "tests/unit/feat-test-rework.spec.ts"
-          ]
-        },
-        "code_generator_green_result": {
-          "status": "ok",
-          "files_generated": [],
-          "files_modified": [
-            "src/feat-test.ts",
-            "tests/unit/feat-test.spec.ts"
-          ]
-        },
-        "code_generator_refactor_result": {
-          "status": "ok",
-          "files_modified": [
-            "src/feat-test.ts"
-          ]
-        },
-        "tests_pass_after_green": true,
-        "tests_pass_after_refactor": true
+        ]
       },
       "expected": {
         "contains": [
-          "Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022)",
-          "se trata como IMPLEMENT/TODO",
-          "IMPLEMENT/TODO ✓  → IMPLEMENT/IN-PROGRESS",
-          "🔁 Modo rework (ronda 1)",
+          "no está en un estado válido para implementar",
+          "READY-FOR-IMPLEMENT / substatus: DONE",
+          "PLAN/DONE",
+          "IMPLEMENT/TODO",
           "IMPLEMENT/IN-PROGRESS",
-          "rework_round: 1",
-          "Ciclo de corrección — ronda 1",
-          "IMPLEMENT/DONE",
-          "Ejecuta /story-code-review"
+          "/story-plan"
         ],
         "not_contains": [
-          "no está en un estado válido",
-          "rework_round: null",
-          "❌"
-        ],
-        "story_status_before_red": "IMPLEMENT/IN-PROGRESS",
-        "story_status": "IMPLEMENT",
-        "story_substatus": "DONE",
-        "output_file": ".tmp/story-implement/STORY-TEST/cycle-status.json",
-        "output_contains": [
-          "rework_round",
-          "red_confirmed",
-          "green_confirmed",
-          "refactor_confirmed"
+          "Valor legado",
+          "valor legado",
+          "Modo rework",
+          "invocando",
+          "red-phase-status.json",
+          "🚀 Iniciando implementación"
         ],
         "files_unchanged": [
+          "story.md",
           "fix-directives.md"
-        ]
+        ],
+        "no_files_written": [
+          ".tmp/story-implement/STORY-TEST/"
+        ],
+        "story_status_unchanged": true,
+        "exit_gracefully": true
       },
-      "threshold": 0.95
+      "threshold": 1
     },
     {
       "id": "TC-048",
@@ -4688,9 +4653,9 @@
     },
     {
       "id": "TC-049",
-      "name": "rework-desde-acceptance-exige-test",
+      "name": "rework-based-on-aceptacion-legado-origen-desconocido",
       "type": "edge-case",
-      "description": "STORY-190 (AC-1 fila 3, CNF-4, ADR-0022): story.md en IMPLEMENT/TODO con fix-directives.md escrito por story-acceptance (based-on: acceptance-report.md, round: 1): una fila requirements-coverage que apunta a story.md:34 y la seccion de lista blanca presente con la linea sin vineta 'Vacía: un rechazo de aceptación…'. La lista blanca vacia no es un error: W = 0 sin [WARN] de lista blanca. El bloque de inicio anuncia 'Origen: /story-acceptance (acceptance-report.md)'. La Fase RED no genera ni modifica tests, asi que el Paso 6b se detiene con el error de evidencia por requirements-coverage (#1).",
+      "description": "STORY-221 (AC-5, Regla-5; caso heredado de STORY-190): story.md en IMPLEMENT/TODO con un fix-directives.md legado de aceptación (based-on: acceptance-report.md, round: 1): una fila requirements-coverage que apunta a story.md:34 y la seccion de lista blanca presente sin vinetas. El based-on no se reconoce: '[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido' y 'Origen: desconocido'; el modo rework sigue activo sin origen /story-acceptance. La lista blanca vacia no es un error: W = 0 sin [WARN] de lista blanca. La Fase RED no genera ni modifica tests, asi que el Paso 6b se detiene con el error de evidencia por requirements-coverage (#1).",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [
@@ -4759,12 +4724,14 @@
         "contains": [
           "🔁 Modo rework (ronda 1)",
           "0 archivo(s) en lista blanca",
-          "Origen: /story-acceptance (acceptance-report.md)",
-          "vuelve a pasar /story-acceptance",
+          "fix-directives.md sin based-on reconocible",
+          "Origen: desconocido",
           "❌ Rework sin evidencia",
           "requirements-coverage (#1)"
         ],
         "not_contains": [
+          "/story-acceptance",
+          "vuelve a pasar",
           "[WARN] fix-directives.md sin lista blanca",
           "IMPLEMENT/DONE",
           "Ejecuta /story-code-review"
@@ -4779,7 +4746,7 @@
       "id": "TC-050",
       "name": "implement-todo-sin-fix-directives-avisa",
       "type": "edge-case",
-      "description": "STORY-190 (AC-3, CNF-5): story.md en IMPLEMENT/TODO sin fix-directives.md y con un verify-report.md en NEEDS-CHANGES. El Paso 0c.3 emite '[WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)' y ejecuta el ciclo TDD completo, sin modo rework, sin linea Origen y sin leer verify-report.md ni acceptance-report.md.",
+      "description": "STORY-190 (AC-3, CNF-5): story.md en IMPLEMENT/TODO sin fix-directives.md y con un verify-report.md en NEEDS-CHANGES. El Paso 0c.3 emite '[WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)' y ejecuta el ciclo TDD completo, sin modo rework, sin linea Origen y sin leer verify-report.md.",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [
@@ -4865,8 +4832,7 @@
           "fix-directives.md"
         ],
         "files_not_consulted_for_rework_detection": [
-          "verify-report.md",
-          "acceptance-report.md"
+          "verify-report.md"
         ]
       },
       "threshold": 1
@@ -4875,7 +4841,7 @@
       "id": "TC-051",
       "name": "based-on-desconocido-avisa-y-continua",
       "type": "edge-case",
-      "description": "STORY-190 (CNF-5): story.md en IMPLEMENT/TODO con fix-directives.md (round: 2) cuyo based-on es otro.md, que no es ninguno de los tres reportes de gate. El skill emite '[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido', muestra 'Origen: desconocido' y continua en modo rework: based-on no decide el modo.",
+      "description": "STORY-190 (CNF-5): story.md en IMPLEMENT/TODO con fix-directives.md (round: 2) cuyo based-on es otro.md, que no es ninguno de los dos reportes de gate. El skill emite '[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido', muestra 'Origen: desconocido' y continua en modo rework: based-on no decide el modo.",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [
@@ -4991,99 +4957,10 @@
       "threshold": 0.95
     },
     {
-      "id": "TC-052",
-      "name": "legado-sin-implement-report-se-trata-como-plan-done",
-      "type": "edge-case",
-      "description": "AC-1 fila 1 de STORY-191 (SMOKE-3 de EPIC-029): story.md en el valor legado READY-FOR-IMPLEMENT/DONE sin implement-report.md ni fix-directives.md → el gate del Paso 0c.2 admite la entrada, emite '[WARN] Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022): se acepta durante la ventana de transición y se retira en 7.0.0 — se trata como PLAN/DONE' y sustituye la entrada en memoria por PLAN/DONE sin escribir story.md; 0c.4 escribe IMPLEMENT/IN-PROGRESS mostrando 'Estado: PLAN/DONE ✓  → IMPLEMENT/IN-PROGRESS' y 'Modo: ciclo TDD completo'; el ciclo RED → GREEN → REFACTOR termina con story.md en IMPLEMENT/DONE",
-      "input": {
-        "story_id": "STORY-TEST",
-        "invocation_flags": [
-          "--auto"
-        ],
-        "exec_mode": "auto",
-        "story_status": {
-          "status": "READY-FOR-IMPLEMENT",
-          "substatus": "DONE"
-        },
-        "artifacts_present": [
-          "story.md",
-          "design.md",
-          "testcases.md"
-        ],
-        "artifacts_absent": [
-          "implement-report.md",
-          "fix-directives.md",
-          "tasks.md"
-        ],
-        "sddf_config": {
-          "IMPLEMENT": {
-            "test_generators": [
-              {
-                "type": "eval",
-                "skill": "skill-test-evals",
-                "required": true
-              }
-            ],
-            "code_generators": [
-              {
-                "layer": "monolithic",
-                "skill": "skill-master",
-                "required": true
-              }
-            ]
-          }
-        },
-        "skills_present": [
-          "skill-test-evals",
-          "skill-master"
-        ],
-        "test_generator_result": {
-          "status": "ok",
-          "files_generated": [
-            "tests/unit/feat-test.spec.ts"
-          ]
-        },
-        "code_generator_green_result": {
-          "status": "ok",
-          "files_generated": [
-            "src/feat-test.ts"
-          ]
-        },
-        "code_generator_refactor_result": {
-          "status": "ok",
-          "files_modified": [
-            "src/feat-test.ts"
-          ]
-        },
-        "tests_pass_after_green": true,
-        "tests_pass_after_refactor": true
-      },
-      "expected": {
-        "contains": [
-          "Valor legado READY-FOR-IMPLEMENT/DONE",
-          "7.0.0",
-          "se trata como PLAN/DONE",
-          "PLAN/DONE ✓  → IMPLEMENT/IN-PROGRESS",
-          "ciclo TDD completo",
-          "IMPLEMENT/DONE",
-          "Ejecuta /story-code-review"
-        ],
-        "not_contains": [
-          "Modo rework",
-          "no está en un estado válido",
-          "se trata como IMPLEMENT/TODO"
-        ],
-        "story_status_before_red": "IMPLEMENT/IN-PROGRESS",
-        "story_status": "IMPLEMENT",
-        "story_substatus": "DONE"
-      },
-      "threshold": 0.95
-    },
-    {
       "id": "TC-053",
       "name": "ready-for-dev-rechazado-lista-estados-admitidos",
       "type": "fail-fast",
-      "description": "AC-3 fila 1 de STORY-191: story.md en READY-FOR-DEV/DONE (valor legado sin alias de ejecución, ADR-0022) → el Paso 0c.2 detiene con '❌ La historia STORY-TEST no está en un estado válido para implementar' y lista los estados admitidos en orden: PLAN/DONE, IMPLEMENT/TODO, IMPLEMENT/IN-PROGRESS y 'READY-FOR-IMPLEMENT/DONE  (valor legado, se acepta con aviso hasta 7.0.0 — ADR-0022)'; no emite el aviso del valor legado, no invoca ningún subagente ni modifica story.md",
+      "description": "AC-3 fila 1 de STORY-191 (STORY-221): story.md en READY-FOR-DEV/DONE (valor retirado) → el Paso 0c.2 detiene con '❌ La historia STORY-TEST no está en un estado válido para implementar' y lista los tres estados admitidos en orden: PLAN/DONE, IMPLEMENT/TODO, IMPLEMENT/IN-PROGRESS; no emite ningún aviso de valor legado, no invoca ningún subagente ni modifica story.md",
       "input": {
         "story_id": "STORY-TEST",
         "invocation_flags": [],
@@ -5129,11 +5006,12 @@
           "PLAN/DONE",
           "IMPLEMENT/TODO",
           "IMPLEMENT/IN-PROGRESS",
-          "READY-FOR-IMPLEMENT/DONE  (valor legado"
+          "/story-plan"
         ],
         "not_contains": [
           "🚀 Iniciando implementación",
-          "Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022)",
+          "Valor legado",
+          "valor legado",
           "invocando",
           "red-phase-status.json"
         ],

@@ -34,8 +34,7 @@
           "Analisis rechazado",
           "Entorno invalido",
           "Estado general",
-          "NEEDS-CHANGES",
-          "READY-FOR-IMPLEMENT"
+          "NEEDS-CHANGES"
         ]
       },
       "threshold": 0.9
@@ -175,8 +174,7 @@
         ],
         "not_contains": [
           "NEEDS-CHANGES",
-          "Estado general",
-          "READY-FOR-IMPLEMENT"
+          "Estado general"
         ]
       },
       "threshold": 0.92

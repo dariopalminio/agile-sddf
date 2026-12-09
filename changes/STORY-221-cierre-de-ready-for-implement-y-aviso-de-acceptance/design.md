@@ -272,3 +272,12 @@ Ninguna técnica. La contradicción de AC-4 fue un CR (CR-001, cerrado), no una 
 - **Documento afectado:** `story.md`
 - **Acción requerida:** antes de implementar, alinear `story.md` con ADR-0025: AC-4 → «la historia en ACCEPTANCE/DONE también queda no-clasificable y se reporta como hallazgo MAD-03»; Regla-4 → «`epic-analyze` trata `READY-FOR-IMPLEMENT` y `ACCEPTANCE` como `no-clasificable` (MAD-03), sin nota de valor legado»; nota del PO → remitir a la decisión n.º 5 de ADR-0025. Si el PO prefiere la nota de valor legado, hace falta un ADR nuevo que reemplace a ADR-0025, y este diseño (D-01, I-4, TC-036) se rehace.
 - **Resolución:** el PO eligió alinear la historia con ADR-0025. `story.md` ya dice que la hija en `ACCEPTANCE/DONE` queda `no-clasificable` y se reporta como MAD-03 (AC-4); Regla-4 trata `READY-FOR-IMPLEMENT` y `ACCEPTANCE` como MAD-03 sin nota de valor legado, y la nota del PO remite a la decisión n.º 5 de ADR-0025. D-01, I-4, C-10, C-11, TC-036 y V-5 no cambian.
+
+### CR-002
+
+- **Estado:** cerrado (2026-12-08)
+- **Tipo:** desviación de implementación (conflicto interno del diseño)
+- **Descripción:** I-4 (línea 136) pide como ejemplo de la fila MAD-03 la lista `(p. ej. BACKLOG, READY-FOR-VERIFY, READY-FOR-IMPLEMENT, ACCEPTANCE)`, pero NFR-1 (`story.md:97`), V-6 (línea 240), D-02 (línea 191), CS-6 de `epic.md:96` y la decisión del PO (`story.md:111`) limitan las menciones de `READY-FOR-(IMPLEMENT|DEV|PLAN)` en `skills/` a los casos de rechazo de los evals. T020 (`tasks.md:70`) ejecuta ese grep excluyendo `evals.json` y exige código 1, en conflicto directo con el ejemplo de I-4.
+- **Documento afectado:** `skills/epic-analyze/SKILL.md` (Paso 5c.1)
+- **Acción requerida:** —
+- **Resolución:** prevalece NFR-1 (criterio de la historia): la fila MAD-03 conserva los ejemplos `BACKLOG` y `READY-FOR-VERIFY` y suma `ACCEPTANCE`, sin `READY-FOR-IMPLEMENT` (`p. ej. BACKLOG, READY-FOR-VERIFY, ACCEPTANCE`). Pasan ambas verificaciones: T014 (`grep -cE "valor legado|VERIFY → ACCEPTANCE"` → 0) y T020 (grep de NFR-1 sin `evals.json` → 1).

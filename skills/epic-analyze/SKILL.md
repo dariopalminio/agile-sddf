@@ -236,17 +236,14 @@ Reglas de combinación:
 
 Comprueba que cada historia del universo (Paso 4.6, sin recalcularlo) puede planificarse: terminó su especificación y sus referencias `related` a historias y épicas existen. Solo se usa el frontmatter; nunca el cuerpo de `story.md` ni otros artefactos de la historia (`analyze.md`, `design.md`…).
 
-**1. Estado mínimo.** Orden de estados de historia según `domain-story-lifecycle` §4.1 y §5 (se declara aquí porque ese documento no se distribuye con el skill): `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DELIVER → COMPLETED`, más el terminal `CANCELED`. Comparación exacta, en mayúsculas, tras recortar espacios y comillas:
+**1. Estado mínimo.** Orden de estados de historia según `domain-story-lifecycle` §4.1 y §5 (se declara aquí porque ese documento no se distribuye con el skill): `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED`, más el terminal `CANCELED`. Comparación exacta, en mayúsculas, tras recortar espacios y comillas:
 
 | `status` | `substatus` | Clasificación |
 |---|---|---|
 | `SPECIFY` | `DONE` | `lista` |
 | `SPECIFY` | cualquier otro valor (`TODO`, `IN-PROGRESS`, `BLOCKED`…) o ausente | `no-lista` → MAD-01 |
 | `PLAN` … `COMPLETED` (posteriores a `SPECIFY`) | no se evalúa: describe otra etapa | `lista` |
-| `READY-FOR-IMPLEMENT` (valor legado, anterior a 6.0.0) | no se evalúa | `lista` + nota de valor legado |
-| ausente (también con frontmatter ilegible), vacío o fuera de la lista (p. ej. `BACKLOG`, `READY-FOR-VERIFY`) | — | `no-clasificable` → MAD-03 |
-
-Nota de valor legado (a `notas-analisis`): `` `<ruta del story.md>:<línea de status>`: STORY-NNN conserva el valor legado `READY-FOR-IMPLEMENT`, que se lee como planificación aprobada (`PLAN/DONE`); no cuenta para el veredicto `` (ADR-0022). La nota no es hallazgo MAD, no cuenta en el Paso 6 y la historia cuenta como `lista` en `Madurez de historias hijas`.
+| ausente (también con frontmatter ilegible), vacío o fuera de la lista (p. ej. `BACKLOG`, `READY-FOR-VERIFY`, `ACCEPTANCE`) | — | `no-clasificable` → MAD-03 |
 
 `CANCELED` no llega a este paso (excluida del universo). Un estado desconocido no se asimila a `SPECIFY`: la acción "completar su especificación" sería falsa para una historia ya implementada.
 

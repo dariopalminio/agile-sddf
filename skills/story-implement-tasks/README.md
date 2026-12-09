@@ -7,11 +7,11 @@ Skill que implementa el código de una historia SDD tarea por tarea siguiendo TD
 ## Posicionamiento en el Flujo SDD
 
 ```
-/story-specify                         [story.md: SPECIFY/IN-PROGRESS → READY-FOR-PLAN/DONE]
+/story-specify                         [story.md: SPECIFY/IN-PROGRESS → SPECIFY/DONE]
     ├── /story-creation   → Crea story.md
     ├── /story-evaluation → Evalúa con FINVEST
     └── /story-split      → Divide historias grandes
-    ↓ [story.md: READY-FOR-PLAN/DONE]
+    ↓ [story.md: SPECIFY/DONE]
 /story-plan                            [story.md: → PLAN/IN-PROGRESS al inicio]
     ├── /story-design   → Genera design.md
     ├── /story-tasking  → Genera tasks.md
@@ -33,9 +33,8 @@ El skill requiere que los tres artefactos de planning existan **y** que la histo
 | `design.md` presente | Componentes, interfaces, decisiones técnicas |
 | `tasks.md` presente | Tareas atómicas con IDs T001, T002… |
 | `status: PLAN` + `substatus: DONE` | Ejecución inicial: planificación aprobada por `story-analyze` |
-| `status: IMPLEMENT` + `substatus: TODO` | Rework devuelto por `story-code-review`, `story-verify` o `story-acceptance` (las correcciones las dispara solo `fix-directives.md`, que anuncia el gate de origen con `Origen:` desde su `based-on`; sin él, el skill avisa con `[WARN]` y continúa sin correcciones; sin tareas pendientes no sale por el gate anticipado) |
+| `status: IMPLEMENT` + `substatus: TODO` | Rework devuelto por `story-code-review` o `story-verify` (las correcciones las dispara solo `fix-directives.md`, que anuncia el gate de origen con `Origen:` desde su `based-on`; sin él, el skill avisa con `[WARN]` y continúa sin correcciones; sin tareas pendientes no sale por el gate anticipado) |
 | `status: IMPLEMENT` + `substatus: IN-PROGRESS` | Reanudación tras DoD-ERRORs o ciclo interrumpido |
-| `status: READY-FOR-IMPLEMENT` + `substatus: DONE` | Valor legado de la ventana de transición (ADR-0022), aceptado con aviso hasta 7.0.0: se trata como `IMPLEMENT/TODO` si existe `implement-report.md` y como `PLAN/DONE` si no |
 
 Si algún artefacto falta o la historia no está en uno de esos estados, el skill detiene la ejecución con un mensaje descriptivo y sugiere `/story-plan`.
 

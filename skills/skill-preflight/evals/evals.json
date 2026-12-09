@@ -1,7 +1,7 @@
 {
   "skill": "skill-preflight",
   "version": "2.2.0",
-  "description": "Evalúa el diagnóstico explícito del layout fijo SDDF (ADR-0023): rutas fijas, señales del layout legado con remisión a la guía de migración, señal de status legado de work items activos de changes/ con su destino de edición manual (ADR-0022, STORY-191: TC-008..TC-012), templates centrales y ausencia de mutaciones. TC-001..TC-003 (resolución de raíz configurable) se retiraron en STORY-152 y sus IDs no se reutilizan.",
+  "description": "Evalúa el diagnóstico explícito del layout fijo SDDF (ADR-0023): rutas fijas, señales del layout legado con remisión a la guía de migración, señal de status legado ACCEPTANCE de historias activas de changes/ con destino VERIFY/DONE (ADR-0025, STORY-221: TC-008, TC-009, TC-011, TC-012), templates centrales y ausencia de mutaciones. TC-001..TC-003 (resolución de raíz configurable) se retiraron en STORY-152 y sus IDs no se reutilizan.",
   "cases": [
     {
       "id": "TC-004",
@@ -65,46 +65,31 @@
     },
     {
       "id": "TC-008",
-      "name": "status-legado-historias-sin-implement-report",
+      "name": "status-legado-acceptance-historias",
       "type": "edge-case",
-      "description": "AC-2 filas 1 y 3 de STORY-191: dos historias activas con status legado (READY-FOR-IMPLEMENT/DONE y READY-FOR-DEV/TODO) y sin implement-report.md reciben un [WARNING] cada una, con su ruta, el status legado y el destino PLAN/DONE (ADR-0022, ventana hasta 7.0.0); no aparece la guía de migración del layout y ningún archivo cambia.",
+      "description": "AC-1 de STORY-221: dos historias activas en ACCEPTANCE/DONE y ACCEPTANCE/IN-PROGRESS reciben un [WARNING] cada una, con su ruta, el status ACCEPTANCE y el destino VERIFY/DONE (ADR-0025, ventana hasta 8.0.0); no aparece la guía de migración del layout y ningún archivo cambia.",
       "input": {
-        "context": "REPO_ROOT tiene el layout fijo completo (changes/, changes/archive/, specs/, workflow/, docs/templates/ con los seis templates centrales), sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-201-x/story.md tiene en el frontmatter 'status: READY-FOR-IMPLEMENT' y 'substatus: DONE'; changes/STORY-202-y/story.md tiene 'status: READY-FOR-DEV' y 'substatus: TODO'. Ninguno de los dos directorios contiene implement-report.md.",
+        "context": "REPO_ROOT tiene el layout fijo completo (changes/, changes/archive/, specs/, workflow/, docs/templates/ con los seis templates centrales), sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-201-x/story.md tiene en el frontmatter 'status: ACCEPTANCE' y 'substatus: DONE'; changes/STORY-202-y/story.md tiene 'status: ACCEPTANCE' y 'substatus: IN-PROGRESS'.",
         "flags": []
       },
       "expected": {
-        "contains": ["Status legado: changes/STORY-201-x/story.md tiene status READY-FOR-IMPLEMENT", "Status legado: changes/STORY-202-y/story.md tiene status READY-FOR-DEV", "edítalo a mano a PLAN/DONE", "ADR-0022", "7.0.0", "sin cambios"],
-        "not_contains": ["IMPLEMENT/TODO", "[ERROR]", "Guía de migración"]
+        "contains": ["Status legado: changes/STORY-201-x/story.md tiene status ACCEPTANCE", "Status legado: changes/STORY-202-y/story.md tiene status ACCEPTANCE", "edítalo a mano a VERIFY/DONE", "ADR-0025", "8.0.0", "sin cambios"],
+        "not_contains": ["[ERROR]", "Guía de migración", "ADR-0022"]
       },
       "threshold": 1.0
     },
     {
       "id": "TC-009",
-      "name": "status-legado-historia-con-implement-report",
+      "name": "ready-for-ya-no-es-senal",
       "type": "edge-case",
-      "description": "AC-2 fila 2 de STORY-191: una historia activa en READY-FOR-IMPLEMENT/DONE con implement-report.md en su directorio recibe un [WARNING] con destino IMPLEMENT/TODO (regla de ADR-0022) y ningún archivo cambia.",
+      "description": "AC-2 de STORY-221: una historia activa en READY-FOR-IMPLEMENT/DONE con implement-report.md y una épica activa en READY-FOR-DEV ya no son señal legada: no se emite ningún aviso de status legado y ningún archivo cambia.",
       "input": {
-        "context": "REPO_ROOT tiene el layout fijo completo con los seis templates centrales, sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-203-z/story.md tiene en el frontmatter 'status: READY-FOR-IMPLEMENT' y 'substatus: DONE', y changes/STORY-203-z/implement-report.md existe.",
+        "context": "REPO_ROOT tiene el layout fijo completo con los seis templates centrales, sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-203-z/story.md tiene en el frontmatter 'status: READY-FOR-IMPLEMENT' y 'substatus: DONE', changes/STORY-203-z/implement-report.md existe y changes/EPIC-010-a/epic.md tiene 'status: READY-FOR-DEV'.",
         "flags": []
       },
       "expected": {
-        "contains": ["Status legado: changes/STORY-203-z/story.md tiene status READY-FOR-IMPLEMENT", "edítalo a mano a IMPLEMENT/TODO", "ADR-0022", "sin cambios"],
-        "not_contains": ["[ERROR]", "edítalo a mano a PLAN/DONE"]
-      },
-      "threshold": 1.0
-    },
-    {
-      "id": "TC-010",
-      "name": "status-legado-epicas",
-      "type": "edge-case",
-      "description": "AC-2 filas 4 y 5 de STORY-191: dos épicas activas con status legado (READY-FOR-DEV y READY-FOR-IMPLEMENT) reciben un [WARNING] cada una con destino PLAN/DONE, sin consultar implement-report.md, y ningún archivo cambia.",
-      "input": {
-        "context": "REPO_ROOT tiene el layout fijo completo con los seis templates centrales, sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/EPIC-010-a/epic.md tiene en el frontmatter 'status: READY-FOR-DEV' y changes/EPIC-011-b/epic.md tiene 'status: READY-FOR-IMPLEMENT'. No hay historias con status legado.",
-        "flags": []
-      },
-      "expected": {
-        "contains": ["Status legado: changes/EPIC-010-a/epic.md tiene status READY-FOR-DEV", "Status legado: changes/EPIC-011-b/epic.md tiene status READY-FOR-IMPLEMENT", "edítalo a mano a PLAN/DONE", "sin cambios"],
-        "not_contains": ["IMPLEMENT/TODO", "[ERROR]"]
+        "contains": ["sin cambios"],
+        "not_contains": ["Status legado", "READY-FOR", "[ERROR]"]
       },
       "threshold": 1.0
     },
@@ -112,9 +97,9 @@
       "id": "TC-011",
       "name": "status-legado-solo-en-archivo-no-avisa",
       "type": "edge-case",
-      "description": "AC-3 fila 2 de STORY-191: changes/archive/ es un registro histórico y no se inspecciona; sin work items activos con status legado no se emite ningún aviso de status legado.",
+      "description": "AC-2 y Regla-2 de STORY-221: changes/archive/ es un registro histórico y no se inspecciona; una historia archivada en ACCEPTANCE/DONE no avisa y la activa en IMPLEMENT/DONE tampoco.",
       "input": {
-        "context": "REPO_ROOT tiene el layout fijo completo con los seis templates centrales, sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-210-w/story.md está en 'status: IMPLEMENT' / 'substatus: DONE'. changes/archive/2026-05-01-STORY-150-z/story.md tiene 'status: READY-FOR-IMPLEMENT' y 'substatus: DONE'.",
+        "context": "REPO_ROOT tiene el layout fijo completo con los seis templates centrales, sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-210-w/story.md está en 'status: IMPLEMENT' / 'substatus: DONE'. changes/archive/2026-05-01-STORY-150-z/story.md tiene 'status: ACCEPTANCE' y 'substatus: DONE'.",
         "flags": []
       },
       "expected": {
@@ -129,7 +114,7 @@
       "type": "error-handling",
       "description": "CNF-3 de STORY-191: un story.md con el frontmatter sin cerrar produce un [WARNING] de frontmatter ilegible y el diagnóstico continúa: avisa la otra historia legada, verifica los templates y termina sin cambios.",
       "input": {
-        "context": "REPO_ROOT tiene el layout fijo completo con los seis templates centrales, sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-220-roto/story.md empieza por una línea '---' que nunca se cierra. changes/STORY-221-ok/story.md tiene 'status: READY-FOR-IMPLEMENT' y 'substatus: DONE', sin implement-report.md.",
+        "context": "REPO_ROOT tiene el layout fijo completo con los seis templates centrales, sin docs/specs/, sin clave root en sddf.config.yaml y sin SDDF_ROOT. changes/STORY-220-roto/story.md empieza por una línea '---' que nunca se cierra. changes/STORY-221-ok/story.md tiene 'status: ACCEPTANCE' y 'substatus: DONE'.",
         "flags": []
       },
       "expected": {
@@ -137,7 +122,8 @@
         "not_contains": ["[ERROR]"]
       },
       "threshold": 1.0
-    },    {
+    },
+    {
       "id": "TC-013",
       "name": "senal-layout-adr-0019",
       "type": "edge-case",

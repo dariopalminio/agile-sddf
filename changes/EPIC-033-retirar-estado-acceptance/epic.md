@@ -63,7 +63,7 @@ Simplificar el final del pipeline de historia para que una historia verificada p
 ### Pipeline-Quality gates-DoD sin etapa de aceptación:
 - [x] **STORY-220** — DoD de historia sin etapa de aceptación: el guardrail y su semilla, `sddf.config.yaml`, `sddf-init`, `sddf-constitution`, `dod-story.js`, `dod-rules.md` y los ejemplos de `memory-system`, sus tests y la nota de aceptación del PO en el DoD de DELIVER
 ### Pipeline-Migración-Status legados:
-- [ ] **STORY-221** — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE: `story-implement` y `story-implement-tasks` sin alias ni origen de rework de aceptación; `epic-analyze`, `story-plan` y las referencias de `epic-refine`; Verificación 3b de `skill-preflight` con `ACCEPTANCE/*` → `VERIFY/DONE`; los README que muestran el inexistente `READY-FOR-PLAN`
+- [x] **STORY-221** — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE: `story-implement` y `story-implement-tasks` sin alias ni origen de rework de aceptación; `epic-analyze`, `story-plan` y las referencias de `epic-refine`; Verificación 3b de `skill-preflight` con `ACCEPTANCE/*` → `VERIFY/DONE`; los README que muestran el inexistente `READY-FOR-PLAN`
 ### Pipeline-Documentación-Guías sin ACCEPTANCE:
 - [ ] **STORY-222** — Guías, README y diagramas sin ACCEPTANCE: `process-for-story-implement`, `sddf-commands-pipeline`, `specs-and-workflows`, los dos diagramas mermaid, `sdcl-sddf`, `sddf-architecture`, `memory-system.md`, el README raíz, `stakeholders`, `objectives` y las plantillas de historia (`docs/templates/story-template.md`, su semilla de `story-creation` y `docs/templates/README.md`) (docs)
 

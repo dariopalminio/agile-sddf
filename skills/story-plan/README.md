@@ -5,11 +5,11 @@ Skill orquestador que ejecuta el pipeline completo de planning de una historia S
 ## Posicionamiento en el flujo SDD
 
 ```
-/story-specify                         [story.md: SPECIFY/IN-PROGRESS → READY-FOR-PLAN/DONE]
+/story-specify                         [story.md: SPECIFY/IN-PROGRESS → SPECIFY/DONE]
     ├── /story-creation   → Crea story.md
     ├── /story-evaluation → Evalúa con FINVEST
     └── /story-split      → Divide historias grandes
-    ↓ [story.md: READY-FOR-PLAN/DONE]
+    ↓ [story.md: SPECIFY/DONE]
 /story-plan                            [story.md: → PLAN/IN-PROGRESS al inicio]  ← aquí
     ├── /story-design     → Genera design.md
     ├── /story-tasking    → Genera tasks.md       (omitido con --only-testcases)
@@ -67,7 +67,7 @@ Con `kind: docs`, `--only-tasks` es redundante y `--only-testcases` se rechaza a
 | Inicio del pipeline (incondicional) | `PLAN` | `IN-PROGRESS` |
 | `story-analyze` emite verdict APPROVED | `PLAN` | `DONE` (lo escribe `story-analyze`) |
 | Fallo en cualquier paso bloqueante | `PLAN` | `IN-PROGRESS` (sin cambio) |
-| Guardia de cierre: `story.md` en `PLAN/DONE` (o `READY-FOR-IMPLEMENT`, valor anterior a 6.0.0) sin `verdict: APPROVED` | `PLAN` | `IN-PROGRESS` (restaurado, con aviso `⚠️ story.md estaba en <estado> sin verdict APPROVED — restaurado a PLAN/IN-PROGRESS`) |
+| Guardia de cierre: `story.md` en `PLAN/DONE` sin `verdict: APPROVED` | `PLAN` | `IN-PROGRESS` (restaurado, con aviso `⚠️ story.md estaba en <estado> sin verdict APPROVED — restaurado a PLAN/IN-PROGRESS`) |
 
 `story-plan` nunca escribe `PLAN/DONE`: ese estado lo escribe solo `story-analyze`.
 
