@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated": "2026-12-09",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-implement/SKILL.md:306-312",
+      "description": "El bloque del mensaje de rechazo modificado por esta historia pierde la alineación uniforme que tenía: `   Estado actual:` sigue a 3 espacios mientras `    Estados admitidos:` (4), las viñetas (6) y `    → Si la historia aún no está planificada…` (4) se corrieron +1 espacio respecto al anterior (que usaba 3/5). Es cosmético: los `contains` de TC-047/TC-053 no dependen de espacios en blanco y no hay impacto funcional (Fallo: mensaje de estado inválido renderizado → la línea `Estado actual:` descuadrada a la izquierda del grupo `Estados admitidos:`)",
+      "hash": "ced0762c97909a73"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/epic-analyze/SKILL.md:78-78",
+      "description": "Pre-existente (no la tocó esta historia; se informa, no bloquea): la línea cita ADR-0022 como autoridad de «la aprobación de la épica (`PLAN/DONE`) es una edición manual del PO», pero ADR-0022 está hoy `status: SUPERSEDED` (`superseded-by: ADR-0025`). La regla sí está reafirmada por ADR-0025 (línea 75: «La aprobación del PO es `PLAN/DONE` y se escribe a mano»), así que no hay contradicción sustantiva: solo la cita apunta a un ADR superado. El mismo patrón pre-existente aparece fuera de `$IMPL_FILES`: `skills/story-analyze/SKILL.md:37` y `skills/story-verify/README.md:66` (reglas reafirmadas en ADR-0025 líneas 62 y 110)",
+      "hash": "ad335b0db1a2ea9d"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/skill-preflight/evals/evals.json:75-88",
+      "description": "AC-1 (changes/STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance/story.md:32-38) cubierto por TC-008, pero su `expected.contains` aserta el texto del aviso («Status legado: … tiene status ACCEPTANCE», «edítalo a mano a VERIFY/DONE», «ADR-0025», «8.0.0», «sin cambios») y `not_contains` solo `[ERROR]`, sin asertar el prefijo literal `[WARNING]` que la AC exige; el contrato de salida de SKILL.md (skills/skill-preflight/SKILL.md:146) sí lo define. Fallo: el skill emite la línea «Status legado: …» sin prefijo `[WARNING]` → TC-008 pasa igual y la AC-1 observable («emite un [WARNING]») no queda verificada",
+      "hash": "5137b9550414e673"
+    }
+  ]
+}
