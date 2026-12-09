@@ -6,7 +6,7 @@ status: IN-PROGRESS
 substatus: TODO
 parent: null
 created: 2026-09-22
-updated: 2026-10-10
+updated: 2026-12-08
 ---
 
 # Objetivos
@@ -54,7 +54,7 @@ Construir un framework (harness) CLI multiagente, declarativo y basado en Markdo
 
 ### OBJ-5 — Imponer gates de calidad antes de cada avance
 
-**Descripción:** Cada transición de estado debe estar precedida por un gate verificable: `story-analyze`, `story-verify`, `story-acceptance`, `epic-analyze`, `epic-validate`. Sin gate superado, no hay avance.
+**Descripción:** Cada transición de estado debe estar precedida por un gate verificable: `story-analyze`, `story-code-review`, `story-verify`, `epic-analyze`, `epic-validate`. Sin gate superado, no hay avance.
 
 **Justificación:** la calidad no es un paso final, es una propiedad de cada transición. Los gates hacen que el framework sea predecible.
 

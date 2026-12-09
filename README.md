@@ -133,7 +133,7 @@ Cuando ya existe un `product/roadmap.md`, el camino habitual es este:
         ↓
 /story-implement STORY-001
         ↓
-/story-code-review → /story-verify → /story-acceptance
+/story-code-review → /story-verify
         ↓
 /story-delivery → /story-complete
 ```
@@ -146,7 +146,7 @@ Cada etapa produce algo que se puede leer y revisar:
 | Planificar | `/story-plan` | `design.md`, `tasks.md`, `testcases.md` y `analyze.md`. |
 | Implementar | `/story-implement` | Ciclo TDD configurable RED → GREEN → REFACTOR e `implement-report.md`. |
 | Revisar | `/story-code-review` | `code-review-report.md` o `fix-directives.md` si hay correcciones pendientes, calibrados por `REVIEW.md` si existe. |
-| Verificar y aceptar | `/story-verify` y `/story-acceptance` | `verify-report.md` y `acceptance-report.md`. |
+| Verificar | `/story-verify` | `verify-report.md`. |
 | Entregar | `/story-delivery` | `story.md` en `DELIVER/DONE` tras verificar el DoD de entrega. |
 | Completar y archivar | `/story-complete` | `story.md` en `COMPLETED/DONE` dentro de `changes/archive/<YYYY-MM-DD>-STORY-NNN-<slug>/`. |
 | Completar y archivar épica | `/epic-complete` | `epic.md` en `COMPLETED/DONE`, con fecha de cierre y versión liberada, dentro de `changes/archive/<YYYY-MM-DD>-EPIC-NNN-<slug>/`. |
@@ -196,8 +196,7 @@ flowchart LR
   Plan --> Implement[Implement]
   Implement --> Review[Code review]
   Review --> Verify[Verify]
-  Verify --> Acceptance[Acceptance]
-  Acceptance --> Deliver[Deliver]
+  Verify --> Deliver[Deliver]
   Deliver --> Completed[Completed]
 ```
 
@@ -205,13 +204,13 @@ flowchart LR
 |---|---|---|---|
 | Producto (estratégico) | Entender qué se construye y por qué. | `/project-flow` | `product/vision.md`, `product/stakeholders.md`, `requirements/`, `product/roadmap.md`. |
 | Épica (L2) | Agrupar una parte entregable del plan (historias que implementan features). | `/epic-from-project-plan` | `epic.md`. |
-| Historia (L1) | Definir, planificar, construir y validar un cambio pequeño. | `/story-specify` | Historia, diseño, tareas, tests, reportes y aceptación. |
+| Historia (L1) | Definir, planificar, construir y validar un cambio pequeño. | `/story-specify` | Historia, diseño, tareas, tests, reportes y entrega. |
 
 Los únicos work items son Épica e Historia; la documentación de producto los orienta, pero no tiene ciclo de work item. Dominio, capacidad y feature, los términos del [glosario del dominio](docs/domains/glossary.md), describen lo que implementan las historias, pero no son work items. El modelo está en la [jerarquía de work items](docs/domains/domain-work-item-hierarchy.md).
 
-El ciclo de vida de una historia es `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DELIVER → COMPLETED` ([ADR-0022](docs/decisions/ADR-0022-workflows-sin-estados-buffer.md)). Una historia aprobada en el plan queda en `PLAN/DONE`, y un `NEEDS-CHANGES` de `story-code-review`, `story-verify` o `story-acceptance` la devuelve a `IMPLEMENT/TODO` con `fix-directives.md`. `DELIVER` lo escribe `/story-delivery` con confirmación humana, tras verificar el DoD de entrega, y `COMPLETED` lo escribe `/story-complete`, también con confirmación humana, al archivar la historia en `changes/archive/`. Los estados y subestados canónicos están documentados en el [ciclo de vida de historias](docs/domains/domain-story-lifecycle.md).
+El ciclo de vida de una historia es `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED` ([ADR-0025](docs/decisions/ADR-0025-workflow-de-historia-sin-acceptance.md)). Una historia aprobada en el plan queda en `PLAN/DONE`, y un `NEEDS-CHANGES` de `story-code-review` o `story-verify` la devuelve a `IMPLEMENT/TODO` con `fix-directives.md`. `DELIVER` lo escribe `/story-delivery` con confirmación humana, tras verificar el DoD de entrega, y `COMPLETED` lo escribe `/story-complete`, también con confirmación humana, al archivar la historia en `changes/archive/`. Los estados y subestados canónicos están documentados en el [ciclo de vida de historias](docs/domains/domain-story-lifecycle.md).
 
-Los gates de validación `epic-analyze`, `story-evaluation`, `story-analyze`, `story-code-review`, `story-verify` y `story-acceptance` dejan un reporte con el campo `verdict` en el frontmatter y `## Veredicto` como primera sección. Solo `APPROVED` habilita el avance. Los valores de cada gate, su significado y la traducción de reportes anteriores están en la [política de contrato de validación](docs/policies/validation-contract-policy.md), fuente de verdad del contrato.
+Los gates de validación `epic-analyze`, `story-evaluation`, `story-analyze`, `story-code-review` y `story-verify` dejan un reporte con el campo `verdict` en el frontmatter y `## Veredicto` como primera sección. Solo `APPROVED` habilita el avance. Los valores de cada gate, su significado y la traducción de reportes anteriores están en la [política de contrato de validación](docs/policies/validation-contract-policy.md), fuente de verdad del contrato.
 
 ## Artefactos que deja el flujo (Memoria)
 
@@ -261,7 +260,7 @@ docs/
 ├── templates/
 ├── guardrails/
 │   ├── gr-*-checklist.md
-│   └── dod-story-<etapa>.md        # DoD por etapa (specify … acceptance, release)
+│   └── dod-story-<etapa>.md        # DoD por etapa (specify … verify) y de entrega (deliver)
 └── policies/
     └── README.md
 specs/                              # especificación viva (formato pendiente de definir)
@@ -275,8 +274,7 @@ changes/
 │   ├── testcases.md
 │   ├── implement-report.md
 │   ├── code-review-report.md
-│   ├── verify-report.md
-│   └── acceptance-report.md
+│   └── verify-report.md
 └── archive/                        # <YYYY-MM-DD>-EPIC-NNN-<slug>/ y <YYYY-MM-DD>-STORY-NNN-<slug>/ COMPLETED y CANCELED
 workflow/                           # reservado
 

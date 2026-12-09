@@ -47,24 +47,23 @@ Un subestado representa el nivel de avance interno de un work item dentro de un 
 
 Happy path:
 ```
-SPECIFY --> PLAN --> IMPLEMENT --> CODE-REVIEW --> VERIFY --> ACCEPTANCE --> DELIVER --> COMPLETED
+SPECIFY --> PLAN --> IMPLEMENT --> CODE-REVIEW --> VERIFY --> DELIVER --> COMPLETED
 ```
 
 Rejected path:
 ```
-PLAN --> IMPLEMENT --> CODE-REVIEW --> VERIFY --> ACCEPTANCE --> DELIVER --> COMPLETED
-             ▲              │             │            │
-             │              ▼             ▼            ▼
-             └──── NEEDS-CHANGES → IMPLEMENT/TODO ─────┘
+PLAN --> IMPLEMENT --> CODE-REVIEW --> VERIFY --> DELIVER --> COMPLETED
+             ▲              │             │
+             │              ▼             ▼
+             └─ NEEDS-CHANGES → IMPLEMENT/TODO
 ```
 
 - SPECIFY: Especificación funcional de requisitos.
-- PLAN: Diseño técnico. `PLAN/DONE` significa lista para implementar; la cola de listos es una consulta (primero `IMPLEMENT/TODO`, después `PLAN/DONE`), no un estado ([[workflows-sin-estados-buffer]], ADR-0022).
+- PLAN: Diseño técnico. `PLAN/DONE` significa lista para implementar; la cola de listos es una consulta (primero `IMPLEMENT/TODO`, después `PLAN/DONE`), no un estado ([[workflow-de-historia-sin-acceptance]], ADR-0025).
 - IMPLEMENT: Se escribe código y se ejecuta TDD..
 - CODE-REVIEW: Revisión de código independiente (IA o humano).
 - VERIFY: Se ejecutan pruebas automáticas (unitarias, de integración y de regresión).
-- ACCEPTANCE: Aceptación humana o del PO (pruebas exploratorias y Criteriosde Aceptación).  
-- DELIVER: Desplegando a producción.
+- DELIVER: Desplegando a producción. La aceptación del Product Owner, si el equipo la exige, es un criterio de `docs/guardrails/dod-story-deliver.md` (ADR-0025).
 - COMPLETED: Estado final "Done" y cierre administrativo.
 - CANCELED: La historia fue cancelada sin entregar.
 

@@ -19,7 +19,7 @@ related:
 La historia recorre estos estados, y cada paso corresponde a un skill que escribe el estado de `story.md`:
 
 ```text
-SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DELIVER → COMPLETED
+SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED
 ```
 
 **1. Specify (Especificación)**
@@ -37,7 +37,7 @@ SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DEL
 **3. Implement (Implementación)**
 *   *¿Qué pasa?* Se escriben las pruebas y el código aplicando TDD (Rojo-Verde-Refactor) o listado de tareas y siguiendo el plan y la especificación.
 *   *Artefacto:* `implement-report.md`, `tasks.md` actualizado y commits en la rama `<kind>/<story-id>-<slug>`, creada desde `main` (entrega `continuous`) o desde la rama `epic/` activa (entrega `batch`).
-*   *Acción:* Se invoca `/story-implement`, que delega en los generadores de `sddf.config.yaml › implement`, o `/story-implement-tasks`, que avanza tarea por tarea y requiere `tasks.md`. Parte de `PLAN/DONE` (primera ejecución) o de `IMPLEMENT/TODO` con `fix-directives.md` (rework). La cola de listos se consulta en ese orden: primero `IMPLEMENT/TODO`, después `PLAN/DONE` ([[workflows-sin-estados-buffer]], ADR-0022). Los commits siguen Conventional Commits.
+*   *Acción:* Se invoca `/story-implement`, que delega en los generadores de `sddf.config.yaml › implement`, o `/story-implement-tasks`, que avanza tarea por tarea y requiere `tasks.md`. Parte de `PLAN/DONE` (primera ejecución) o de `IMPLEMENT/TODO` con `fix-directives.md` (rework). La cola de listos se consulta en ese orden: primero `IMPLEMENT/TODO`, después `PLAN/DONE` ([[workflow-de-historia-sin-acceptance]], ADR-0025). Los commits siguen Conventional Commits.
 *   *Estado al terminar:* `IMPLEMENT/DONE`, tras evaluar `dod-story-implement.md`.
 
 **4. Code Review (Revisión de Código)**
@@ -54,27 +54,18 @@ SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DEL
 *   *Artefacto:* `verify-report.md`.
 *   *Acción:* Se invoca `/story-verify`, normalmente desde `CODE-REVIEW/DONE`. Desde `IMPLEMENT/DONE` también se admite, como mínimo aceptable. Con `--mode` se fuerza el modo manual o automático.
 *   *Estado al terminar:*
-    *   `APPROVED`: `VERIFY/DONE`.
-    *   `NEEDS-CHANGES`: `IMPLEMENT/TODO` + `fix-directives.md` con `based-on: verify-report.md`. Se vuelve al paso 3, que aplica `fix-directives.md`, y el rework vuelve a pasar por el paso 4.
-    *   `BLOCKED`: `VERIFY/BLOCKED`. Se reintenta el paso.
+     *   `APPROVED`: `VERIFY/DONE`; sigue `/story-delivery`.
+     *   `NEEDS-CHANGES`: `IMPLEMENT/TODO` + `fix-directives.md` con `based-on: verify-report.md`. Se vuelve al paso 3, que aplica `fix-directives.md`, y el rework vuelve a pasar por el paso 4.
+     *   `BLOCKED`: `VERIFY/BLOCKED`. Se reintenta el paso.
 
-**6. Acceptance (Aceptación)**
-*   *¿Qué pasa?* Una persona responsable del producto valida la historia contra sus criterios de aceptación y decide si el valor es entregable. Pueden hacerse pruebas exploratorias adicionales según sea necesario.
-*   *Artefacto:* `acceptance-report.md`.
-*   *Acción:* Se invoca `/story-acceptance`, que guía la validación criterio por criterio. Una sesión interrumpida se guarda con `PENDING` y se reanuda con el mismo comando.
-*   *Estado al terminar:*
-    *   `APPROVED`: `ACCEPTANCE/DONE`.
-    *   `NEEDS-CHANGES`: `IMPLEMENT/TODO` + `fix-directives.md` con `based-on: acceptance-report.md`. Se vuelve al paso 3, que aplica `fix-directives.md`, y el rework vuelve a pasar por el paso 4.
-    *   `BLOCKED`: `ACCEPTANCE/BLOCKED`. Se reintenta el paso.
-    *   `PENDING`: `ACCEPTANCE/IN-PROGRESS`.
-
-**7. Deliver (Entrega)**
+**6. Deliver (Entrega)**
 *   *¿Qué pasa?* Se verifica el DoD de entrega y se toma la decisión de entrega a la línea principal mergeando, encendiendo flags de feature o realizando el despliegue correspondiente. Registra que el incremento está listo para producción (`batch`) o ya desplegado (`continuous`).
 *   *Artefacto:* `CHANGELOG.md` actualizado, si el DoD lo exige. `delivery-report.md` solo se genera si se fuerza la entrega con `--force`.
 *   *Acción:* Se invoca `/story-delivery`, que evalúa `dod-story-deliver.md` y pide confirmación humana. El skill no despliega nada. Con `--dry-run` se previsualiza el resultado sin escribir.
+*   *Aceptación del PO:* La aceptación del Product Owner, si el equipo la exige, es un criterio de `docs/guardrails/dod-story-deliver.md` (ADR-0025).
 *   *Estado al terminar:* `DELIVER/DONE`.
 
-**8. Complete (Cierre y Archivado)**
+**7. Complete (Cierre y Archivado)**
 *   *¿Qué pasa?* Se cierra administrativamente la historia y se archiva.
 *   *Artefacto:* El directorio de la historia, movido a `changes/archive/<YYYY-MM-DD>-STORY-NNN-<slug>/`.
 *   *Acción:* Se invoca `/story-complete`, que siempre pide confirmación humana, conserva el historial de git y actualiza las referencias a la historia en la documentación activa.

@@ -17,12 +17,12 @@ Las once plantillas base incluyen cinco de autoría manual: `adr-template.md`,
 ## Plantillas con copia semilla en los skills
 
 [`fix-directives-template.md`](fix-directives-template.md) es la plantilla común de `fix-directives.md`, la señal de
-rework que escriben `story-code-review`, `story-verify` y `story-acceptance` con veredicto `NEEDS-CHANGES`
-([ADR-0022](../decisions/ADR-0022-workflows-sin-estados-buffer.md)). `based-on` toma el valor del reporte del gate que la
-instancia: `code-review-report.md`, `verify-report.md` o `acceptance-report.md`.
+rework que escriben `story-code-review` y `story-verify` con veredicto `NEEDS-CHANGES`
+([ADR-0025](../decisions/ADR-0025-workflow-de-historia-sin-acceptance.md)). `based-on` toma el valor del reporte del gate que la
+instancia: `code-review-report.md` o `verify-report.md`.
 
-Cada uno de esos tres skills lleva en `assets/fix-directives-template.md` una copia semilla idéntica, que usa si falta
-la plantilla central. `test/fix-directives-template.test.js` comprueba que las tres semillas son iguales byte a byte a
+Cada uno de esos dos skills lleva en `assets/fix-directives-template.md` una copia semilla idéntica, que usa si falta
+la plantilla central. `test/fix-directives-template.test.js` comprueba que las dos semillas son iguales byte a byte a
 la central: si la personalizas en este repositorio, actualiza también las semillas.
 
 ---

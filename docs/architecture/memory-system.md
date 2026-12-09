@@ -477,9 +477,9 @@ propio y el skill sigue siendo invocable de forma independiente.
 ### 10.7 DoD de historia por etapa (STORY-101)
 
 El Definition of Done de historia es un transition guardrail **por etapa**:
-`guardrails/dod-story-{specify,plan,implement,code-review,verify,acceptance}.md`, más el content guardrail
+`guardrails/dod-story-{specify,plan,implement,code-review,verify}.md`, más el content guardrail
 `dod-story-deliver.md`. Cada archivo de etapa declara la transición que protege (`from: <ETAPA>/IN-PROGRESS`,
-`to: <ETAPA>/DONE`; etapas en el orden `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE`),
+`to: <ETAPA>/DONE`; etapas en el orden `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY`),
 `applies-to` y `enforcement` (`error` bloquea; `warn` informa). Cada
 skill de historia lo referencia en su sección `## DoD aplicable` y carga solo el suyo; la resolución es
 `sddf.config.yaml › guardrails.dod.story.<etapa>` → convención `dod-story-<etapa>.md` → aviso.

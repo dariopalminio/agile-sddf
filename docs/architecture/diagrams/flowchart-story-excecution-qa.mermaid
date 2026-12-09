@@ -8,10 +8,6 @@ flowchart TD
   H --> I{verdict}
   I -->|NEEDS-CHANGES| B
   I -->|BLOCKED| H
-  I -->|APPROVED| J[story-acceptance]
-  J--> K{verdict}
-  K -->|NEEDS-CHANGES| B
-  K -->|BLOCKED| J
-  K -->|APPROVED| L(END)
+  I -->|APPROVED| L(END)
   
 

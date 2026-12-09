@@ -51,26 +51,20 @@ flowchart TD
         dec_impl -->|BLOCKED| story-code-review
     end
 
-    %% FASE: QUALITY (Agrupa VERIFY y ACCEPTANCE)
+    %% FASE: QUALITY (VERIFY)
     subgraph QUALITY
         dec_impl -->|APPROVED| story-verify
         story-verify[story-verify]
         dec_verify{verdict}
-        story-acceptance[story-acceptance]
-        dec_acceptance{verdict}
-        
+
         story-verify --> dec_verify
         dec_verify -->|BLOCKED| story-verify
-        dec_verify -->|APPROVED| story-acceptance
-        story-acceptance --> dec_acceptance
-        dec_acceptance -->|BLOCKED| story-acceptance
         dec_verify -->|"NEEDS-CHANGES → IMPLEMENT/TODO"| story-implement
-        dec_acceptance -->|"NEEDS-CHANGES → IMPLEMENT/TODO"| story-implement
     end
 
     %% FASE: DELIVER AND COMPLETE
     subgraph DELIVER
-        dec_acceptance -->|APPROVED| story-delivery
+        dec_verify -->|"APPROVED → VERIFY/DONE"| story-delivery
         story-delivery[story-delivery]
         story-complete[story-complete]
         END(END)
