@@ -139,6 +139,21 @@ function skillFilePath(skillsDir, skillName, ...segments) {
   return resolveContainedPath(skillsDir, validateSkillName(skillName), ...segments);
 }
 
+function formatLocalTimestamp(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function formatDuration(ms) {
+  const totalSeconds = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+  if (minutes > 0) return `${minutes}m ${String(seconds).padStart(2, '0')}s`;
+  return `${seconds}s`;
+}
+
 const USAGE = `
 Usage: node scripts/run-evals.js [skill ...] [options]
 
@@ -1270,6 +1285,8 @@ async function main(argv = process.argv.slice(2), runtime = {}) {
     return 1;
   }
 
+  const startedAt = new Date();
+  log(`[INFO] Inicio: ${formatLocalTimestamp(startedAt)}`);
   log(`[INFO] Skills a evaluar: ${executionPlan.skills.map((skill) => skill.name).join(', ')}`);
   log(`[INFO] Plan de selección: ${executionPlan.totalCases} caso(s) en ${executionPlan.skills.length} skill(s)`);
   for (const skill of executionPlan.skills) {
@@ -1301,6 +1318,9 @@ async function main(argv = process.argv.slice(2), runtime = {}) {
     if (report.failed > 0) anyFailure = true;
   }
 
+  const finishedAt = new Date();
+  log(`\n[INFO] Fin: ${formatLocalTimestamp(finishedAt)}`);
+  log(`[INFO] Duración total: ${formatDuration(finishedAt - startedAt)}`);
   return anyFailure ? 1 : 0;
 }
 

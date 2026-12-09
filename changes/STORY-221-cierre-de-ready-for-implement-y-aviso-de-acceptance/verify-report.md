@@ -39,6 +39,7 @@ updated: 2026-12-09
 - [ ] E2E tests
 - [ ] Performance tests
 - [ ] Security tests
+- [x] Evals
 
 ## Findings
 
@@ -82,4 +83,29 @@ updated: 2026-12-09
 
 ## Historial de Ejecuciones Anteriores
 
-(sin ejecuciones anteriores)
+### Eval Report: story-implement
+
+npm run test:eval -- story-implement --only TC-047 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- story-implement --only TC-049 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- story-implement --only TC-053 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- story-implement-tasks --only TC-008 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- story-implement-tasks --only TC-010 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- story-implement-tasks --only TC-013 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- epic-analyze --only TC-036 --eval-runner opencode --timeout 3600 --report
+
+**Fecha:** 2026-12-09 | **Total:** 7 | ✅ Passed: 7 | ❌ Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-047 | ready-for-implement-rechazado-con-implement-report-y-fix-directives | fail-fast | 1 | ✅ PASS | — |
+| TC-049 | rework-based-on-aceptacion-legado-origen-desconocido | edge-case | 1 | ✅ PASS | — |
+| TC-053 | ready-for-dev-rechazado-lista-estados-admitidos | fail-fast | 1 | ✅ PASS | — |
+| TC-008 | plan-in-progress-rechazado | error-handling | 1 | ✅ PASS | — |
+| TC-010 | rework-based-on-aceptacion-legado-origen-desconocido | edge-case | 1 | ✅ PASS | — |
+| TC-013 | ready-for-implement-rechazado-con-implement-report | fail-fast | 1 | ✅ PASS | — |
+| TC-036 | historias-con-status-retirado-mad-03 | edge-case | 1 | ✅ PASS | — |
+
+✅ Todos los 7 casos pasaron. El skill está listo.
+---
+

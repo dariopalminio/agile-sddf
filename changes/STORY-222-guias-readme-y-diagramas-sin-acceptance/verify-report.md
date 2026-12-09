@@ -81,7 +81,7 @@ N/A — el runner `node --test` no reporta cobertura y el proyecto no configura 
 |---|----------|--------|-----------|
 | 1 | Todas las pruebas `required: true` de `sddf.config.yaml › verify` pasan (exit 0) | ✓ | `npm run test:installer` (unit): 23/23 pass, exit 0 · `node scripts/verify-fixed-layout.js` (integration): OK, exit 0 (42 skills, 0 pendientes) |
 | 2 | La suite completa `npm test` pasa sin fallos | ✓ | `npm test`: 625/625 pass, 0 fail, 0 skipped (incluye los 23 tests del installer) |
-| 3 | Si la historia modifica un skill con `evals/evals.json`, `npm run test:eval -- <skill>` pasa (solo ejecutado por humano, manualmente) | ⚠️ | La historia modifica `skills/story-creation/assets/story-template.md` (el skill tiene `evals/evals.json`); la ejecución es a criterio humano y no se realizó en esta sesión — pendiente `npm run test:eval -- story-creation` |
+| 3 | Si la historia modifica un skill con `evals/evals.json`, `npm run test:eval -- <skill>` pasa (solo ejecutado por humano, manualmente) | ⚠️ | La historia modifica `skills/story-creation/assets/story-template.md` (el skill tiene `evals/evals.json`); ejecutado a criterio humano: TC-001 y TC-002 en PASS tras corregir la aserción obsoleta de TC-001 (evals v1.3.0, ver `eval-fix-plan-tc001.md`) — pendientes TC-003 a TC-009 |
 | 4 | Ningún caso de `testcases.md` queda en `[!]` y cada `[ ]` restante cita en `verify-report.md` la evidencia que lo cubre | ✓ | `testcases.md` no existe por diseño (ADR-0024, `kind: docs`; registrado en code-review-report.md:30) — sin casos `[!]` ni `[ ]` pendientes |
 | 5 | Sin defectos CRITICAL o HIGH abiertos en `verify-report.md` | ✓ | 0 fallos de prueba en esta ejecución; severidad máxima del code review: LOW (code-review-report.md:5-7) |
 
@@ -89,7 +89,7 @@ N/A — el runner `node --test` no reporta cobertura y el proyecto no configura 
 
 ## Recommendations
 
-1. Ejecutar `npm run test:eval -- story-creation` a criterio humano (criterio 3 del DoD VERIFY; economizar cuota) antes de cerrar la historia.
+1. Ejecutar el resto de los casos (`TC-003` a `TC-009`) de `npm run test:eval -- story-creation` a criterio humano (criterio 3 del DoD VERIFY; economizar cuota) antes de cerrar la historia; `TC-001` y `TC-002` ya están en PASS tras el fix de `eval-fix-plan-tc001.md`.
 2. Alinear el texto de CS-6 en `changes/EPIC-033-retirar-estado-acceptance/epic.md:95` con las clases de CR-003, o registrar la decisión del PO, antes de `/epic-validate EPIC-033` (LOW-1).
 3. Mejoras opcionales de plan (no bloqueantes): añadir la ruta de FR-045 a V-7/T017 (LOW-2) y anclar la cláusula de T020 (LOW-3).
 
@@ -110,4 +110,19 @@ N/A — el runner `node --test` no reporta cobertura y el proyecto no configura 
 
 ## Historial de Ejecuciones Anteriores
 
-(sin ejecuciones anteriores)
+### Eval Report: story-creation
+
+- 2026-12-09 20:06 — `npm run test:eval -- story-creation --only TC-001 --eval-runner opencode --timeout 3600 --report`: TC-001 ❌ FAIL — `missing: "Como vendedor"`. Causa raíz: aserción legacy incompatible con el formato de narrativa del template vigente (`**Como** [rol]`); no es una regresión de EPIC-033. Detalle en `eval-fix-plan-tc001.md`.
+- 2026-12-09 20:22 — `npm run test:eval -- story-creation --only TC-001,TC-002 --eval-runner opencode --timeout 3600 --report`: TC-001 ✅ PASS (308s) · TC-002 ✅ PASS (356s), tras corregir las aserciones en `skills/story-creation/evals/evals.json` (v1.3.0). Informe: `.tmp/skill-test-evals/story-creation/report-20261209.md`.
+
+- 2026-12-09 21:22 — npm run test:eval -- story-creation --only TC-003 --eval-runner opencode --timeout 3600 --report
+
+**Fecha:** 2026-12-09 | **Total:** 1 | ✅ Passed: 1 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-003 | historia-epica-demasiado-grande-sugiere-split | edge-case | 0.9 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+---

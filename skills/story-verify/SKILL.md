@@ -233,6 +233,11 @@ Actualizar el frontmatter de `story.md`:
 - `substatus: IN-PROGRESS`
 - `updated: {fecha actual}`
 
+Mostrar:
+```
+⏳ story.md → VERIFY/IN-PROGRESS
+```
+
 ---
 
 ### Paso 3 — Cargar DoD VERIFY

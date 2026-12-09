@@ -54,7 +54,7 @@ No deben modificarse archivos fuera de esta lista sin previa aprobación.
 
 <!-- escritor: story-code-review · story-verify (texto fijo de la plantilla) -->
 
-1. Ejecuta `/story-implement {{STORY_ID}}` (o `/story-implement-tasks {{STORY_ID}}` si la historia tiene `tasks.md`) para aplicar las correcciones de la tabla de instrucciones.
+1. Ejecuta `/story-implement {{STORY_ID}}` para aplicar las correcciones de la tabla de instrucciones.
 2. Limita los cambios a los archivos de la lista blanca.
 3. Re-ejecuta `/story-code-review {{STORY_ID}}`.
 4. Si el veredicto es `APPROVED`, este archivo se elimina y la historia queda en `CODE-REVIEW/DONE`.

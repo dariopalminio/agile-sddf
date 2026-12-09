@@ -40,6 +40,7 @@ updated: 2026-12-09
 - [ ] E2E tests
 - [ ] Performance tests
 - [ ] Security tests
+- [ ] Evals
 
 ## Findings
 
@@ -92,4 +93,85 @@ Evidencia adicional para el criterio DoD 2: suite completa `npm test` → 625 te
 
 ## Historial de Ejecuciones Anteriores
 
-(sin ejecuciones anteriores)
+TC-001 de `story-verify`:
+TC-029 de `story-code-review`
+
+### Eval Report story-delivery: TC-002,TC-013
+
+npm run test:eval -- story-delivery --only TC-002 --eval-runner opencode --timeout 3600 --report
+npm run test:eval -- story-delivery --only TC-013 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: story-delivery
+
+**Fecha:** 2026-12-09 | **Total:** 2 | ✅ Passed: 2 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-002 | estado-acceptance-done-no-entrega | fail-fast | 1 | ✅ PASS | — |
+| TC-013 | force-confirmado-registra-override | happy-path | 0.9 | ✅ PASS | — |
+
+✅ Todos los 2 casos pasaron. El skill está listo.
+
+### Eval Report story-verify: TC-001 
+
+TC-001, TC-002, TC-003, TC-004: ✅ PASS
+- npm run verify:repository: OK
+
+npm run test:eval -- story-verify --only TC-001 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: story-verify
+
+**Fecha:** 2026-12-09 | **Total:** 1 | ✅ Passed: 1 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-001 | happy-path-automatico-unit-jest | happy-path | 0.85 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+
+### Eval Report: story-code-review TC-029
+npm run test:eval -- story-code-review --only TC-029 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: story-code-review
+
+**Fecha:** 2026-12-09 | **Total:** 1 | ✅ Passed: 1 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-029 | historia-modifica-review-md-advierte | edge-case | 0.9 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+
+
+### Eval Report: epic-validate TC-045
+npm run test:eval -- epic-validate --only TC-045 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: epic-validate
+
+**Fecha:** 2026-12-09 | **Total:** 1 | ✅ Passed: 1 | Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-045 | manual-acceptance-report-no-es-evidencia | edge-case | 1 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+
+### Eval Report: ### Eval Report story-delivery
+npm run test:eval -- story-delivery --only TC-001 --eval-runner opencode --timeout 3600 --report
+
+Eval Report: story-delivery
+
+**Fecha:** 2026-12-09 | **Total:** 1 | ✅ Passed: 1 | ❌ Failed: 0 | **Pass rate:** 100%
+**Ejecutor:** opencode
+
+| ID | Nombre | Tipo | Threshold | Estado | Notas |
+|---|---|---|---|---|---|
+| TC-001 | happy-path-batch-dod-cumplido | happy-path | 0.9 | ✅ PASS | — |
+
+✅ Todos los 1 casos pasaron. El skill está listo.
+
+---
