@@ -5,7 +5,7 @@ id: STORY-222
 kind: docs
 slug: STORY-222-guias-readme-y-diagramas-sin-acceptance
 title: "Guías, README y diagramas sin ACCEPTANCE"
-status: CODE-REVIEW
+status: VERIFY
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
