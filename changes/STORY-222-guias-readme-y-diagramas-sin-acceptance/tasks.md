@@ -10,7 +10,7 @@ parent: EPIC-033-retirar-estado-acceptance
 story: STORY-222
 design: STORY-222
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - STORY-222-guias-readme-y-diagramas-sin-acceptance
 ---
@@ -63,7 +63,7 @@ implementadas (D-09).
 ## 6. Cierre de EPIC-033 (AC-2, AC-4) — con STORY-218 a STORY-221 implementadas
 
 - [x] T019 Si `docs/index.md` aún lista `[[dod-story-acceptance]]` y `docs/guardrails/dod-story-acceptance.md` ya no existe, regenerar el índice con `node skills/memory-system/scripts/memory-system.js index --root docs`, sin editarlo a mano (C-15, D-08) (AC-2, Regla-2). Verificación: `grep -c "dod-story-acceptance" docs/index.md` → 0
-- [ ] T020 Grep de cierre CS-6: toda línea pertenece a la lista permitida de D-09; revisar además a mano que cada línea restante de un `evals.json` es un caso de rechazo o del legado de `ACCEPTANCE`, y anotar en `implement-report.md` todo residuo con su historia dueña (D-09). Depende de T019 (AC-2, AC-3). Verificación: `git grep -nE "story-acceptance|ACCEPTANCE/|dod-story-acceptance|acceptance-report" -- skills scripts test docs README.md sddf.config.yaml | grep -vE "^docs/decisions/ADR-|^docs/index\.md:[0-9]+:.*\]\((\.\./changes/archive/|decisions/)|^skills/skill-preflight/|/evals/evals\.json:" | grep -c .` → 0
+- [x] T020 Grep de cierre CS-6: toda línea pertenece a la lista permitida de D-09, ampliada por CR-003 con los avisos de legado que citan ADR-0025, el requisito deprecado FR-045, la precondición de rechazo de `skills/story-delivery/SKILL.md` y las entradas de `docs/index.md` de los work items activos de EPIC-033; revisar además a mano que cada línea restante de un `evals.json` es un caso de rechazo o del legado de `ACCEPTANCE`, y anotar en `implement-report.md` todo residuo con su historia dueña (D-09). Depende de T019 (AC-2, AC-3). Verificación: `git grep -nE "story-acceptance|ACCEPTANCE/|dod-story-acceptance|acceptance-report" -- skills scripts test docs README.md sddf.config.yaml | grep -vE "^docs/decisions/ADR-|^docs/index\.md:[0-9]+:.*\]\((\.\./changes/archive/|decisions/|\.\./changes/(EPIC-033-|STORY-(21[7-9]|22[0-2])-))|^skills/skill-preflight/|/evals/evals\.json:|^docs/[^:]+:[0-9]+:> .*ADR-0025|^docs/requirements/functional/FR-045-|^skills/story-delivery/SKILL\.md:[0-9]+:.*valor retirado" | grep -c .` → 0
 - [x] T021 CS-7: los evals de `story-delivery` cubren el camino feliz desde `VERIFY/DONE` y el rechazo de `ACCEPTANCE/DONE`, y los de `skill-preflight` el caso legado de `ACCEPTANCE`; revisar que los `evals.json` de los skills modificados por la épica usan los estados nuevos y anotar en `implement-report.md` cualquier fallo con su historia dueña, sin corregirlo aquí (D-09) (AC-4). Verificación: `grep -q "VERIFY/DONE" skills/story-delivery/evals/evals.json && grep -q "ACCEPTANCE/DONE" skills/story-delivery/evals/evals.json && grep -q "ACCEPTANCE" skills/skill-preflight/evals/evals.json` → código 0
 - [x] T022 Pruebas unitarias verdes, incluida la identidad de plantillas de `test/memory-system.test.js` (V-10) (AC-4, Regla-2). Verificación: `npm test` → código 0
 - [x] T023 Gate determinista del repositorio verde: enlaces activos, contrato de validación, inventario de evals y smoke del paquete (V-10). Depende de T001 a T022 (AC-1, AC-4, Regla-2). Verificación: `npm run verify:repository` → código 0

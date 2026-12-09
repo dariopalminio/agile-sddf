@@ -9,7 +9,7 @@ substatus: IN-PROGRESS
 parent: EPIC-033-retirar-estado-acceptance
 story: STORY-222
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - STORY-222-guias-readme-y-diagramas-sin-acceptance
   - EPIC-033-retirar-estado-acceptance
@@ -186,7 +186,7 @@ PLAN --> IMPLEMENT --> CODE-REVIEW --> VERIFY --> DELIVER --> COMPLETED
 ### D-09 — AC-2 y AC-4 como verificación de cierre de la épica // satisface: AC-2, AC-4, Regla-2
 
 - **Elegida:** las tareas de cierre son de solo lectura sobre lo que no es de esta historia: ejecutan el grep de CS-6, clasifican cada línea contra la lista permitida y comprueban los evals de CS-7; un residuo o fallo atribuible a otra historia se anota en `implement-report.md` con su historia dueña y la tarea queda abierta. La historia se implementa al final de la épica (nota de dependencia).
-- **Lista permitida de CS-6:** `docs/decisions/ADR-*.md` (ADR históricos y ADR-0025), líneas de `docs/index.md` que apuntan a `changes/archive/` o a `decisions/`, el aviso de `skills/skill-preflight/` y las entradas de `evals.json` cuyo caso es un rechazo o el legado de `ACCEPTANCE`.
+- **Lista permitida de CS-6:** `docs/decisions/ADR-*.md` (ADR históricos y ADR-0025), líneas de `docs/index.md` que apuntan a `changes/archive/` o a `decisions/`, el aviso de `skills/skill-preflight/` y las entradas de `evals.json` cuyo caso es un rechazo o el legado de `ACCEPTANCE`. Además (CR-003): los avisos de legado en cita (`> …`) de `docs/` que remiten a ADR-0025, el requisito deprecado `docs/requirements/functional/FR-045-*.md` (nota de deprecación y cuerpo histórico), la precondición de `skills/story-delivery/SKILL.md` que rechaza «el valor retirado `ACCEPTANCE/DONE`» y las líneas de `docs/index.md` que apuntan a los work items activos de EPIC-033 (`../changes/EPIC-033-…` y `../changes/STORY-217-…` a `STORY-222-…`), que pasan a `changes/archive/` al archivarlos.
 - **Rechazadas:** (a) corregir aquí el residuo de otra historia: rompe el alcance de cada historia y la trazabilidad. (b) Marcar AC-2 cumplido sin todas las historias implementadas: el escenario lo condiciona a ello.
 
 ### D-10 — Desfase temporal con los skills // satisface: Regla-1
@@ -210,7 +210,7 @@ PLAN --> IMPLEMENT --> CODE-REVIEW --> VERIFY --> DELIVER --> COMPLETED
 | V-5 | Sin cita de ADR-0022 como fuente en los archivos de cambio | `git grep -n "ADR-0022\|workflows-sin-estados-buffer" -- <C-1..C-14>` → la única línea es «que reemplaza a ADR-0022» de C-2 | AC-1, D-02 |
 | V-6 | C-13 y C-14 idénticos | `cmp` | AC-1, D-07 |
 | V-7 | Registros históricos intactos | `git diff --name-only` no lista `docs/decisions/`, `CHANGELOG.md` ni `changes/archive/` | AC-3, Regla-1 |
-| V-8 | Grep de cierre CS-6 solo devuelve la lista permitida de D-09 | `git grep -nE "story-acceptance\|ACCEPTANCE/\|dod-story-acceptance\|acceptance-report" -- skills scripts test docs README.md sddf.config.yaml` filtrado por la lista | AC-2 |
+| V-8 | Grep de cierre CS-6 solo devuelve la lista permitida de D-09, ampliada por CR-003 | `git grep -nE "story-acceptance\|ACCEPTANCE/\|dod-story-acceptance\|acceptance-report" -- skills scripts test docs README.md sddf.config.yaml` filtrado por la lista (filtro de T020) → 0 líneas | AC-2, AC-3 |
 | V-9 | CS-7: evals de `story-delivery` con `VERIFY/DONE` y rechazo de `ACCEPTANCE/DONE`; evals de `skill-preflight` con el legado `ACCEPTANCE` | `grep` sobre `skills/story-delivery/evals/evals.json` y `skills/skill-preflight/evals/evals.json` | AC-4 |
 | V-10 | Gate verde | `npm test` y `npm run verify:repository`, salida 0 | AC-1, AC-4, Regla-2 |
 | V-11 | Archivos tocados sin BOM, U+FEFF ni CR | comprobación por bytes con Node | memoria del proyecto |
@@ -249,3 +249,10 @@ Ninguna.
 - **Descripción:** el comentario `status:` de la plantilla de historia no nombra a `story-delivery` ni a `story-complete`, que también escriben `status`.
 - **Documento afectado:** design.md (D-07).
 - **Acción requerida:** ninguna en esta historia (fuera del alcance de `ACCEPTANCE`). Propuesta aparte.
+
+### CR-003
+
+- **Tipo:** corrección de diseño
+- **Descripción:** con STORY-218 a STORY-221 implementadas, el grep de CS-6 devolvió 12 líneas fuera de la lista permitida de D-09 (sección «Residuo CS-6» de `implement-report.md`). Ninguna presenta `ACCEPTANCE` como parte del pipeline vigente. Son registros que las historias dueñas escribieron a propósito y que su code review aprobó: dos avisos de legado (`state-machine.md`, `domain-story-lifecycle.md`), el requisito deprecado FR-045, la precondición de rechazo de `story-delivery` y tres entradas de `docs/index.md` de work items activos de EPIC-033. La lista de D-09 no contemplaba esas clases, y las entradas del índice solo quedarían permitidas tras archivar la épica, que exige cerrar antes esta historia. El humano decidió dar el residuo por conocido. El code review de la ronda 1 (`fix-directives.md`) pidió llevar esa decisión a la especificación, porque `/story-verify` vuelve a ejecutar el comando de T020.
+- **Documento afectado:** story.md (AC-2, AC-3, Regla-1), design.md (D-09, V-8) y tasks.md (filtro de T020).
+- **Acción requerida:** ampliar la lista permitida con esas cuatro clases. Con la lista ampliada, el comando de T020 devuelve 0.

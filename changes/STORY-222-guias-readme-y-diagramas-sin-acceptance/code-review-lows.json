@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated": "2026-12-09",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "changes/EPIC-033-retirar-estado-acceptance/epic.md:95-95",
+      "description": "CS-6 de epic.md conserva la lista permitida estricta y no recoge CR-003 (fusionado con Product-Owner-Reviewer e Integration-Reviewer)",
+      "hash": "deda1a05f614bcb8"
+    },
+    {
+      "id": "L2",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-222-guias-readme-y-diagramas-sin-acceptance/design.md:212-212",
+      "description": "FR-045 añadido a AC-3 y Regla-1 sin propagarlo a V-7, T017, Non-Goals ni a la autoevaluación",
+      "hash": "d64b37adf5806d5c"
+    },
+    {
+      "id": "L3",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-222-guias-readme-y-diagramas-sin-acceptance/tasks.md:66-66",
+      "description": "Cláusula ^docs/...> .*ADR-0025 del filtro de T020 más amplia que la clase de D-09",
+      "hash": "fb7bee834085eb41"
+    }
+  ]
+}
