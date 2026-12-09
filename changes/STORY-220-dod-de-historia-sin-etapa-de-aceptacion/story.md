@@ -5,11 +5,11 @@ id: STORY-220
 kind: feat
 slug: STORY-220-dod-de-historia-sin-etapa-de-aceptacion
 title: "DoD de historia sin etapa de aceptación"
-status: CODE-REVIEW
+status: VERIFY
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - EPIC-033-retirar-estado-acceptance
   - STORY-217-adr-de-workflow-sin-acceptance

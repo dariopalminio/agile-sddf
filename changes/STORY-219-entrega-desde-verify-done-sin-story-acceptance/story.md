@@ -5,11 +5,11 @@ id: STORY-219
 kind: feat
 slug: STORY-219-entrega-desde-verify-done-sin-story-acceptance
 title: "Entrega desde VERIFY/DONE sin story-acceptance"
-status: CODE-REVIEW
+status: VERIFY
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - EPIC-033-retirar-estado-acceptance
   - STORY-217-adr-de-workflow-sin-acceptance

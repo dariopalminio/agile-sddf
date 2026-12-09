@@ -5,11 +5,11 @@ id: STORY-221
 kind: feat
 slug: STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance
 title: "Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE"
-status: CODE-REVIEW
+status: VERIFY
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - EPIC-033-retirar-estado-acceptance
   - STORY-217-adr-de-workflow-sin-acceptance
