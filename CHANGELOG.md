@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.0.0] — 2026-12-09
+
 ### BREAKING — Workflow de historia sin ACCEPTANCE (EPIC-033, requiere 7.0.0)
 
 [ADR-0025](docs/decisions/ADR-0025-workflow-de-historia-sin-acceptance.md) reemplaza a ADR-0022. Se retiran sin reemplazo el estado `ACCEPTANCE` y el skill `story-acceptance`. Una historia verificada pasa directo a la entrega: `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED`.
