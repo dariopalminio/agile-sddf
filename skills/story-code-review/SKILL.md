@@ -329,7 +329,7 @@ Reutilizar `$IMPL_FILES` (Paso 2c), sin invocar git:
 
 Si `$RULES_CHANGED` no está vacío, emitir:
 ```
-⚠️ La historia modifica las reglas con las que se la revisa: <lista de $RULES_CHANGED>. Rige la versión del working tree, que incluye el cambio; revísalo en /story-acceptance.
+⚠️ La historia modifica las reglas con las que se la revisa: <lista de $RULES_CHANGED>. Rige la versión del working tree, que incluye el cambio; revísalo antes de confirmar la entrega en /story-delivery.
 ```
 
 Si `$RULES_CHANGE_CHECK = unverifiable`, emitir:
@@ -337,7 +337,7 @@ Si `$RULES_CHANGE_CHECK = unverifiable`, emitir:
 ⚠️ No se pudo comprobar si la historia modifica REVIEW.md o el DoD CODE-REVIEW (implement-report.md sin archivos).
 ```
 
-Ninguna de las dos advertencias cambia `$VERDICT` ni `$MAX_SEVERITY`: si la historia rebaja su propio listón, lo decide el humano en `/story-acceptance`. Ambas se reflejan en `{{REVIEW_STATUS}}` (Paso 5b).
+Ninguna de las dos advertencias cambia `$VERDICT` ni `$MAX_SEVERITY`: si la historia rebaja su propio listón, lo decide el humano en la confirmación final de `/story-delivery` (ADR-0025). Ambas se reflejan en `{{REVIEW_STATUS}}` (Paso 5b).
 
 #### 2e. Leer testcases.md (si disponible)
 
@@ -702,7 +702,7 @@ Registrar internamente como `$WHITELIST`: lista de `(archivo, [hallazgos])`.
 
 **4f.1 — Calcular la ronda de corrección (antes de instanciar el template):**
 
-Regla de ronda (ADR-0022; el mismo texto en `story-code-review`, `story-verify` y `story-acceptance`):
+Regla de ronda (ADR-0025; el mismo texto en `story-code-review` y `story-verify`):
 
 1. `$PREV_ROUND` = el **máximo** entero ≥ 1 entre dos fuentes versionadas de `$STORY_DIR`:
    - (a) el campo `round` del frontmatter de `fix-directives.md`, si el archivo existe;
@@ -710,7 +710,7 @@ Regla de ronda (ADR-0022; el mismo texto en `story-code-review`, `story-verify` 
 2. Sin ningún valor válido (archivos inexistentes, campo ausente, valor no entero como `abc`, `null` o `0`, encabezados sin número) → `$PREV_ROUND = 0`, sin error ni advertencia: es una degradación controlada (archivos legados).
 3. `$ROUND = $PREV_ROUND + 1`.
 
-> `round` cuenta todas las rondas de rework de la historia; lo escriben `story-code-review`, `story-verify` y `story-acceptance` con la misma regla (ADR-0022), y los ejecutores solo lo leen. Por eso no vuelve a 1 cuando este skill aprueba y borra `fix-directives.md`: `implement-report.md` conserva el encabezado de la última ronda.
+> `round` cuenta todas las rondas de rework de la historia; lo escriben los dos gates, `story-code-review` y `story-verify`, con la misma regla (ADR-0025), y los ejecutores solo lo leen. Por eso no vuelve a 1 cuando este skill aprueba y borra `fix-directives.md`: `implement-report.md` conserva el encabezado de la última ronda.
 
 **4f.2 — Instanciar el template:**
 
@@ -965,7 +965,7 @@ Si `$VERDICT = BLOCKED`, mostrar `Veredicto: BLOCKED`, nombrar los revisores de 
 | Artefacto | Condición |
 |-----------|-----------|
 | `changes/<STORY-NNN>-<slug>/code-review-report.md` | Siempre |
-| `changes/<STORY-NNN>-<slug>/fix-directives.md` | Solo si `NEEDS-CHANGES`, desde la plantilla común con `based-on: code-review-report.md`; incluye `round`, que escriben con la misma regla los tres gates (`story-code-review`, `story-verify`, `story-acceptance`, ADR-0022); es la señal de rework que consumen `story-implement` y `story-implement-tasks`. Solo este skill lo elimina, en `APPROVED` |
+| `changes/<STORY-NNN>-<slug>/fix-directives.md` | Solo si `NEEDS-CHANGES`, desde la plantilla común con `based-on: code-review-report.md`; incluye `round`, que escriben con la misma regla los dos gates (`story-code-review`, `story-verify`, ADR-0025); es la señal de rework que consumen `story-implement` y `story-implement-tasks`. Solo este skill lo elimina, en `APPROVED` |
 | `changes/<STORY-NNN>-<slug>/code-review-lows.json` | Se intenta escribir en cada ronda con el motor `low-ledger.js` (Paso 5c), con cualquier veredicto; se conserva cuando tiene éxito y se archiva con la historia. Es JSON sin frontmatter: lo escribe solo el motor |
 | `.tmp/story-code-review/{story_id}/low-locations.json` y `low-lows.json` | Temporal (entrada de los Pasos 4a.5 y 5c) |
 | `.tmp/story-code-review/{story_id}/tech-lead-report.md` | Temporal (intermedio) |

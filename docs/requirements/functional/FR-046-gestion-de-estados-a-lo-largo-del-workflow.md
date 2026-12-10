@@ -6,7 +6,7 @@ slug: FR-046-gestion-de-estados-a-lo-largo-del-workflow
 title: "Gestión de estados a lo largo del workflow"
 status: active
 created: 2026-10-10
-updated: 2026-10-25
+updated: 2026-12-08
 related: []
 ---
 
@@ -27,4 +27,4 @@ confirmación humana explícita.
 - **Prioridad**: Alta
 - **Usuario**: US-002, US-006
 - **Fuente**: STORY-062, STORY-069 · EPIC-12, EPIC-13 · ADR-0003
-- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → ACCEPTANCE)
+- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → DELIVER)

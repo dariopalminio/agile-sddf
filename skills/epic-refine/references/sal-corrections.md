@@ -49,7 +49,7 @@ En todos estos casos el **Responsable** es `PO` con la **Acción sugerida** del 
 | Sin evidencia parcial (o todas las candidatas descartadas) | `sin evidencia parcial: crea o ajusta una historia con /epic-generate-stories o retira el elemento de epic.md` |
 | Todas las candidatas tienen dependientes | `ninguna candidata sin dependientes: <STORY-a>, <STORY-b>` |
 | Varias candidatas sin dependientes | `varias candidatas sin dependientes: <STORY-a>, <STORY-b>` |
-| La historia de cierre está en `IMPLEMENT` o posterior (`CODE-REVIEW`, `VERIFY`, `ACCEPTANCE`, `DELIVER`, `COMPLETED`; cualquier `substatus`) | `<STORY-NNN> ya está implementada: añadir un AC reabre su alcance` |
+| La historia de cierre está en `IMPLEMENT` o posterior (`CODE-REVIEW`, `VERIFY`, `DELIVER`, `COMPLETED`; cualquier `substatus`) | `<STORY-NNN> ya está implementada: añadir un AC reabre su alcance` |
 | La historia de cierre tiene un `status` fuera del workflow de historia | `` <STORY-NNN> con status `<valor>` fuera del workflow de historia: normaliza su status antes de asignarle cobertura `` (`<valor>` es el `status` literal del `story.md`) |
 | El `story.md` de la historia de cierre no tiene la sección cuyo título empieza por `## ✅ Criterios de aceptación` o ningún `### AC-<n>` en ella | `<STORY-NNN> sin sección de criterios de aceptación reconocible` |
 | SAL-02: el smoke no tiene bloque `gherkin` con un paso `Entonces` | `<SMOKE-N> sin resultado reconocible en epic.md` |

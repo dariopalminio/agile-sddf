@@ -5,7 +5,7 @@ title: "Índice de documentación"
 status: IN-PROGRESS
 substatus: IN-PROGRESS
 parent: null
-updated: 2026-11-28
+updated: 2026-12-08
 ---
 
 # 📚 Índice de documentación
@@ -39,7 +39,6 @@ Tres capas con jerarquía explícita: la **constitución** es el documento supre
 - [[guardrails-index]] — [README.md](guardrails/README.md) — Índice de Guardrails
 - [[dod-epic-ship]] — [dod-epic-ship.md](guardrails/dod-epic-ship.md) — DoD SHIP — Epic (transition guardrail)
 - [[dod-epic-validate]] — [dod-epic-validate.md](guardrails/dod-epic-validate.md) — DoD VALIDATE — Epic (transition guardrail)
-- [[dod-story-acceptance]] — [dod-story-acceptance.md](guardrails/dod-story-acceptance.md) — DoD ACCEPTANCE — Story (transition guardrail)
 - [[dod-story-checklist]] — [dod-story-checklist.md](guardrails/dod-story-checklist.md) — DoD Story (deprecado)
 - [[dod-story-code-review]] — [dod-story-code-review.md](guardrails/dod-story-code-review.md) — DoD CODE-REVIEW — Story (transition guardrail)
 - [[dod-story-deliver]] — [dod-story-deliver.md](guardrails/dod-story-deliver.md) — Criterios de despliegue en producción (content guardrail)
@@ -157,8 +156,8 @@ Tres capas con jerarquía explícita: la **constitución** es el documento supre
 
 ### Épicas
 
-- [[EPIC-031-optimizar-desglose-de-epicas]] — [epic.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/epic.md) — Optimizar el desglose de épicas en historias
-- [intent.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/intent.md) — Intención: Optimizar el desglose de épicas en historias ⚠️ sin frontmatter
+- [[EPIC-033-retirar-estado-acceptance]] — [epic.md](../changes/EPIC-033-retirar-estado-acceptance/epic.md) — Retirar el estado ACCEPTANCE y el skill story-acceptance
+- [mejora-simplificar-story-acceptance.md](../changes/EPIC-033-retirar-estado-acceptance/mejora-simplificar-story-acceptance.md) — Mejora — Retirar `story-acceptance` y el estado `ACCEPTANCE` ⚠️ sin frontmatter
 
 ### Historias de usuario
 
@@ -168,7 +167,12 @@ Tres capas con jerarquía explícita: la **constitución** es el documento supre
 > enumeran aquí: se leen desde el directorio de la historia. Los templates (`templates/`) tampoco se
 > listan porque sus wikilinks son placeholders.
 
-_(sin artefactos)_
+- [[STORY-217-adr-de-workflow-sin-acceptance]] — [story.md](../changes/STORY-217-adr-de-workflow-sin-acceptance/story.md) — ADR de workflow sin ACCEPTANCE
+- [[STORY-218-dominio-requisitos-y-maquina-de-estados-sin-acceptance]] — [story.md](../changes/STORY-218-dominio-requisitos-y-maquina-de-estados-sin-acceptance/story.md) — Dominio, requisitos y máquina de estados sin ACCEPTANCE
+- [[STORY-219-entrega-desde-verify-done-sin-story-acceptance]] — [story.md](../changes/STORY-219-entrega-desde-verify-done-sin-story-acceptance/story.md) — Entrega desde VERIFY/DONE sin story-acceptance
+- [[STORY-220-dod-de-historia-sin-etapa-de-aceptacion]] — [story.md](../changes/STORY-220-dod-de-historia-sin-etapa-de-aceptacion/story.md) — DoD de historia sin etapa de aceptación
+- [[STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance]] — [story.md](../changes/STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance/story.md) — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE
+- [[STORY-222-guias-readme-y-diagramas-sin-acceptance]] — [story.md](../changes/STORY-222-guias-readme-y-diagramas-sin-acceptance/story.md) — Guías, README y diagramas sin ACCEPTANCE
 
 ### Épicas e historias archivadas (archive/)
 
@@ -468,6 +472,29 @@ _(sin artefactos)_
 - [[STORY-198-skills-de-planning-a-entrega]] — [story.md](../changes/archive/2026-11-22-STORY-198-skills-de-planning-a-entrega/story.md) — Skills de planning a entrega sobre changes/
 - [[STORY-199-sddf-init-y-preflight-adr-0023]] — [story.md](../changes/archive/2026-11-22-STORY-199-sddf-init-y-preflight-adr-0023/story.md) — sddf-init y skill-preflight con el layout de ADR-0023
 - [[STORY-200-documentacion-y-migracion-a-6-0-0]] — [story.md](../changes/archive/2026-11-22-STORY-200-documentacion-y-migracion-a-6-0-0/story.md) — Documentación y migración a 6.0.0
+- [story-new-template.md](../changes/archive/2026-11-28-STORY-201-template-historia-narrativa-contexto-reglas/story-new-template.md) — "<primer # heading del documento>"   # escritor: story-creation · epic-generate-stories · epic-generate-all-stories ⚠️ slug placeholder
+- [[STORY-201-template-historia-narrativa-contexto-reglas]] — [story.md](../changes/archive/2026-11-28-STORY-201-template-historia-narrativa-contexto-reglas/story.md) — Template de historia con narrativa, contexto y reglas de negocio
+- [[EPIC-031-optimizar-desglose-de-epicas]] — [epic.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/epic.md) — Optimizar el desglose de épicas en historias
+- [intent.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/intent.md) — Intención: Optimizar el desglose de épicas en historias ⚠️ sin frontmatter
+- [[EPIC-031-report-SMOKE-4-2026-12-05]] — [report-SMOKE-4-2026-12-05.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/report-SMOKE-4-2026-12-05.md) — Smoke report: SMOKE-4 de EPIC-031
+- [test-plan.md](../changes/archive/2026-12-05-EPIC-031-optimizar-desglose-de-epicas/test-plan.md) — Test Plan paso a paso SMOKE-4 ⚠️ sin frontmatter
+- [[STORY-202-revision-del-desglose-al-generar-historias]] — [story.md](../changes/archive/2026-12-05-STORY-202-revision-del-desglose-al-generar-historias/story.md) — Revisión del desglose al generar historias
+- [[STORY-203-tamano-de-historia-conciliado-con-el-costo-de-la-epica]] — [story.md](../changes/archive/2026-12-05-STORY-203-tamano-de-historia-conciliado-con-el-costo-de-la-epica/story.md) — Tamaño de historia conciliado con el costo de la épica
+- [[STORY-204-aviso-de-sobre-desglose-en-epic-analyze]] — [story.md](../changes/archive/2026-12-05-STORY-204-aviso-de-sobre-desglose-en-epic-analyze/story.md) — Aviso de sobre-desglose en epic-analyze
+- [[STORY-205-planificacion-de-historias-docs-sin-testcases-md]] — [story.md](../changes/archive/2026-12-05-STORY-205-planificacion-de-historias-docs-sin-testcases-md/story.md) — Planificación de historias docs sin testcases.md
+- [[STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd]] — [story.md](../changes/archive/2026-12-05-STORY-206-implementacion-y-verificacion-de-historias-docs-sin-tdd/story.md) — Implementación y verificación de historias docs sin TDD
+- [[STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias]] — [story.md](../changes/archive/2026-12-05-STORY-207-tipo-docs-en-la-plantilla-el-dominio-y-las-guias/story.md) — Tipo docs en la plantilla, el dominio y las guías
+- [[EPIC-032-agrupar-historias-por-feature]] — [epic.md](../changes/archive/2026-12-08-EPIC-032-agrupar-historias-por-feature/epic.md) — Agrupar las historias de la épica por feature
+- [[STORY-208-agrupar-historias-de-epica-por-feature]] — [story.md](../changes/archive/2026-12-08-STORY-208-agrupar-historias-de-epica-por-feature/story.md) — Agrupar las historias de la épica por feature
+- [[STORY-209-epica-agrupada-por-feature-desde-su-creacion]] — [story.md](../changes/archive/2026-12-08-STORY-209-epica-agrupada-por-feature-desde-su-creacion/story.md) — Épica agrupada por feature desde su creación
+- [[STORY-210-correccion-de-epicas-agrupadas]] — [story.md](../changes/archive/2026-12-08-STORY-210-correccion-de-epicas-agrupadas/story.md) — Corrección de épicas agrupadas
+- [[STORY-211-fusion-de-historias-dentro-de-una-misma-feature]] — [story.md](../changes/archive/2026-12-08-STORY-211-fusion-de-historias-dentro-de-una-misma-feature/story.md) — Fusión de historias dentro de una misma feature
+- [[STORY-212-modelo-dominio-capacidad-feature-en-la-documentacion-del-dominio]] — [story.md](../changes/archive/2026-12-08-STORY-212-modelo-dominio-capacidad-feature-en-la-documentacion-del-dominio/story.md) — Modelo dominio-capacidad-feature en la documentación del dominio
+- [[STORY-213-seccion-opcional-fuera-de-alcance-en-la-epica]] — [story.md](../changes/archive/2026-12-08-STORY-213-seccion-opcional-fuera-de-alcance-en-la-epica/story.md) — Sección opcional «Fuera de alcance» en la épica
+- [[STORY-214-avisar-historia-fuera-de-alcance-epica]] — [story.md](../changes/archive/2026-12-08-STORY-214-avisar-historia-fuera-de-alcance-epica/story.md) — Aviso de historia que aborda lo que la épica deja fuera de alcance
+- [[STORY-215-heredar-fuera-de-alcance-epica]] — [story.md](../changes/archive/2026-12-08-STORY-215-heredar-fuera-de-alcance-epica/story.md) — Historias generadas con las exclusiones de la épica que las nombran
+- [[STORY-216-Plan]] — [plan.md](../changes/archive/2026-12-08-STORY-216-story-code-review-secuential/plan.md) — Plan — `story-code-review --sequential`
+- [[STORY-216-story-code-review-secuential]] — [story.md](../changes/archive/2026-12-08-STORY-216-story-code-review-secuential/story.md) — Lanzamiento secuencial de revisores con `story-code-review --sequential`
 
 ---
 
@@ -486,6 +513,7 @@ _(sin artefactos)_
 - [domain-story-vs-feature.md](domains/domain-story-vs-feature.md) — Story vs Feature ⚠️ sin frontmatter
 - [[domain-work-item-hierarchy]] — [domain-work-item-hierarchy.md](domains/domain-work-item-hierarchy.md) — Documentación del Dominio: Jerarquía de Work Items
 - [[domain]] — [domain.md](domains/domain.md) — Agile SDDF — Contexto de dominio
+- [glossary.md](domains/glossary.md) — Glossary ⚠️ sin frontmatter
 
 ### Arquitectura (architecture/)
 
@@ -525,6 +553,7 @@ _(sin artefactos)_
 - [[workflows-sin-estados-buffer]] — [ADR-0022-workflows-sin-estados-buffer.md](decisions/ADR-0022-workflows-sin-estados-buffer.md) — Workflows de Story y Epic sin estados buffer
 - [[separar-changes-de-specs]] — [ADR-0023-separar-changes-de-specs.md](decisions/ADR-0023-separar-changes-de-specs.md) — Separar los cambios en curso de la especificación viva
 - [[desglose-por-costo-total-y-tipo-docs]] — [ADR-0024-desglose-por-costo-total-y-tipo-docs.md](decisions/ADR-0024-desglose-por-costo-total-y-tipo-docs.md) — Desglose de épicas por costo total y tipo de historia docs
+- [[workflow-de-historia-sin-acceptance]] — [ADR-0025-workflow-de-historia-sin-acceptance.md](decisions/ADR-0025-workflow-de-historia-sin-acceptance.md) — Workflow de historia sin ACCEPTANCE
 - [[adr-index]] — [README.md](decisions/README.md) — Índice de Architecture Decision Records (ADRs)
 - [adr-template.md](decisions/adr-template.md) — <Título de la decisión> ⚠️ slug placeholder
 
@@ -592,9 +621,9 @@ _(sin artefactos externos)_
 
 | Métrica | Valor |
 |---------|-------|
-| Nodos indexados | 486 |
-| Nodos con frontmatter | 475 |
-| Nodos sin frontmatter | 11 |
+| Nodos indexados | 517 |
+| Nodos con frontmatter | 503 |
+| Nodos sin frontmatter | 14 |
 | Wikilinks pendientes | 1 |
 | Enlaces locales, anchors y wikilinks de documentación activa | `node scripts/check-doc-links.js` |
 | Última regeneración | ver `updated` en el frontmatter |

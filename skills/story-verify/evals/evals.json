@@ -15,8 +15,8 @@
       },
       "expected": {
         "contains": [
-          "Iniciando verificacion para: STORY-050",
-          "Estado valido",
+          "Iniciando verificación para: STORY-050",
+          "Estado válido",
           "VERIFY",
           "IN-PROGRESS",
           "automatico-unit",
@@ -24,15 +24,17 @@
           "verify-report.md",
           "VERIFY/DONE",
           "(verdict: APPROVED)",
-          "Veredicto: APPROVED"
+          "Veredicto: APPROVED",
+          "/story-delivery STORY-050"
         ],
         "not_contains": [
           "📋 Fix directives:",
           "Entorno invalido",
-          "no esta en un estado valido",
+          "no está en un estado válido",
           "No se encontro la historia",
           "(verdict: NEEDS-CHANGES)",
-          "(verdict: BLOCKED)"
+          "(verdict: BLOCKED)",
+          "/story-acceptance"
         ]
       },
       "threshold": 0.85
@@ -53,7 +55,7 @@
       },
       "expected": {
         "contains": [
-          "no esta en un estado valido para VERIFY",
+          "no está en un estado válido para VERIFY",
           "STORY-051",
           "PLAN",
           "DONE",
@@ -62,7 +64,7 @@
           "IMPLEMENT/DONE"
         ],
         "not_contains": [
-          "Iniciando verificacion",
+          "Iniciando verificación",
           "verify-report.md",
           "VERIFY/IN-PROGRESS",
           "automatico-unit",
@@ -85,7 +87,7 @@
       },
       "expected": {
         "contains": [
-          "Iniciando verificacion para: STORY-052",
+          "Iniciando verificación para: STORY-052",
           "manual",
           "qa-engineer",
           "verify-report.md",
@@ -93,7 +95,7 @@
         ],
         "not_contains": [
           "Entorno invalido",
-          "no esta en un estado valido",
+          "no está en un estado válido",
           "automatico-unit",
           "automatico-e2e",
           "delegado",
@@ -119,7 +121,7 @@
       },
       "expected": {
         "contains": [
-          "Iniciando verificacion para: STORY-053",
+          "Iniciando verificación para: STORY-053",
           "automatico-unit",
           "pytest",
           "verify-report.md",
@@ -132,7 +134,7 @@
         "not_contains": [
           "/story-implement-tasks",
           "Entorno invalido",
-          "no esta en un estado valido",
+          "no está en un estado válido",
           "VERIFY/DONE",
           "RECHAZADO",
           "REJECTED",

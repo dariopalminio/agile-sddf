@@ -1,6 +1,6 @@
 {
   "skill": "story-creation",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Casos de prueba para story-creation: generación de historias de usuario con formato Como/Quiero/Para, criterios Gherkin y frontmatter completo.",
   "cases": [
     {
@@ -13,7 +13,7 @@
       },
       "expected": {
         "contains": [
-          "Como vendedor",
+          "**Como** vendedor",
           "Quiero",
           "Para",
           "Dado",
@@ -35,7 +35,7 @@
       },
       "expected": {
         "contains": [
-          "Como administrador",
+          "**Como** administrador",
           "30 días",
           "Dado",
           "Cuando",

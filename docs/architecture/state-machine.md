@@ -3,7 +3,7 @@ type: architecture
 slug: state-machine
 title: "Máquina de estados del framework SDDF"
 created: 2026-06-12
-updated: 2026-11-14
+updated: 2026-12-08
 ---
 
 # Máquina de estados del framework SDDF
@@ -47,12 +47,9 @@ stateDiagram-v2
     CR --> VERIFY : APPROVED
     CR --> IMPLEMENT : NEEDS-CHANGES (IMPLEMENT/TODO)
     CR --> IMPLEMENT : BLOCKED (repetir revisión)
-    VERIFY --> ACCEPTANCE : APPROVED
+    VERIFY --> DELIVER : /story-delivery (confirmación humana)
     VERIFY --> IMPLEMENT : NEEDS-CHANGES (IMPLEMENT/TODO)
     VERIFY --> VERIFY : BLOCKED
-    ACCEPTANCE --> DELIVER : APPROVED
-    ACCEPTANCE --> IMPLEMENT : NEEDS-CHANGES (IMPLEMENT/TODO)
-    ACCEPTANCE --> ACCEPTANCE : BLOCKED
     DELIVER --> COMPLETED
     COMPLETED --> [*]
     SPECIFY --> CANCELED
@@ -60,7 +57,6 @@ stateDiagram-v2
     IMPLEMENT --> CANCELED
     CR --> CANCELED
     VERIFY --> CANCELED
-    ACCEPTANCE --> CANCELED
     CANCELED --> [*]
 
     state "CODE-REVIEW" as CR
@@ -70,10 +66,12 @@ stateDiagram-v2
 
 Happy path:
 ```
-SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → ACCEPTANCE → DELIVER → COMPLETED
+SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED
 ```
 
-Fuente del workflow y de sus transiciones, incluido el rework de los tres gates a `IMPLEMENT/TODO`: ADR-0022, [[workflows-sin-estados-buffer]].
+> El estado `ACCEPTANCE` y el skill `story-acceptance` se retiraron en 7.0.0 (ADR-0025, [[workflow-de-historia-sin-acceptance]]): una historia legada en `ACCEPTANCE` se edita a mano a `VERIFY/DONE` y `/skill-preflight` lo avisa hasta 8.0.0.
+
+Fuente del workflow y de sus transiciones, incluido el rework de los dos gates a `IMPLEMENT/TODO`: ADR-0025, [[workflow-de-historia-sin-acceptance]].
 
 > Los nombres de estado usan verbos en infinitivo (SPECIFY, IMPLEMENT, VERIFY…) porque cada estado representa una acción que el equipo debe realizar, no un concepto estático. Ver [[workflow-canonico-story-y-epic]] (ADR-0003) para el rationale completo.
 
@@ -86,7 +84,6 @@ Fuente del workflow y de sus transiciones, incluido el rework de los tres gates 
 | `IMPLEMENT` | Se codifica la historia siguiendo TDD/BDD (Rojo-Verde-Refactor). Se escriben pruebas y código de producción. `IMPLEMENT/TODO` indica un rework pendiente si existe `fix-directives.md`. | Equipo / IA |
 | `CODE-REVIEW` | Se revisa el código implementado por IA, humano y/u otros miembros del equipo para garantizar calidad y estándares. | Revisor |
 | `VERIFY` | Se ejecutan pruebas automatizadas (unitarias, integración, E2E, regresión) en entorno controlado. | IA / CI |
-| `ACCEPTANCE` | Validación humana de la historia contra los criterios de aceptación de SPECIFY. El humano decide si el valor es entregable. | PO / QA |
 | `DELIVER` | Incremento listo para producción (batch) o ya desplegado (continuous). La escribe `story-delivery` tras verificar el DoD de entrega y con confirmación humana. | Humano (vía `story-delivery`) / CI-CD |
 | `COMPLETED` | Estado terminal pasivo. Sin acciones pendientes. Permite medir tiempos de ciclo sin reabrir artefactos. La escribe `story-complete` desde `DELIVER/DONE` con confirmación humana y archiva la historia en `changes/archive/<YYYY-MM-DD>-STORY-NNN-<slug>/`. | Humano (vía `story-complete`) |
 | `CANCELED` | Estado terminal pasivo. La historia se abandonó sin entregar. Alcanzable desde cualquier estado activo; transición manual, ningún skill la escribe. | Humano |
@@ -101,8 +98,7 @@ Fuente del workflow y de sus transiciones, incluido el rework de los tres gates 
 | `story-implement` | `PLAN/DONE` (ejecución inicial), `IMPLEMENT/TODO` (rework) o `IMPLEMENT/IN-PROGRESS` (reanudación) | `IMPLEMENT/IN-PROGRESS` | `IMPLEMENT/DONE` | — |
 | `story-code-review` | `IMPLEMENT/DONE` o `CODE-REVIEW/IN-PROGRESS` (reanudación) | `CODE-REVIEW/IN-PROGRESS` | `CODE-REVIEW/DONE` (`APPROVED`) | `IMPLEMENT/TODO` (`NEEDS-CHANGES`) o `IMPLEMENT/DONE` (`BLOCKED`) |
 | `story-verify` | `CODE-REVIEW/DONE` (camino normal), `IMPLEMENT/DONE` (mínimo aceptable) o `VERIFY/BLOCKED` (reintento) | `VERIFY/IN-PROGRESS` | `VERIFY/DONE` (`APPROVED`) | `IMPLEMENT/TODO` (`NEEDS-CHANGES`) o `VERIFY/BLOCKED` (`BLOCKED`) |
-| `story-acceptance` | `VERIFY/DONE` (camino normal), `ACCEPTANCE/IN-PROGRESS` (sesión en curso) o `ACCEPTANCE/BLOCKED` (reintento) | `ACCEPTANCE/IN-PROGRESS` | `ACCEPTANCE/DONE` | `IMPLEMENT/TODO` (`NEEDS-CHANGES`) o `ACCEPTANCE/BLOCKED` (`BLOCKED`) |
-| `story-delivery` | `ACCEPTANCE/DONE` | — (sin estado intermedio) | `DELIVER/DONE` (con confirmación humana) | — |
+| `story-delivery` | `VERIFY/DONE` (`--force` la omite) | — (sin estado intermedio) | `DELIVER/DONE` (con confirmación humana) | — |
 | `story-complete` | `DELIVER/DONE` o `COMPLETED/DONE` (solo archivar) | — (sin estado intermedio) | `COMPLETED/DONE` + archivado en `changes/archive/` (con confirmación humana) | — (sin cambios) |
 
 **DELIVER** significa que el incremento está listo para producción (potencialmente entregable) o ya desplegado (entregado), según el modelo de entrega del equipo (batch vs. continuous). Lo escribe `story-delivery` tras verificar el DoD de entrega y solo con confirmación humana explícita; si la entrega no se confirma, `story.md` no cambia. **COMPLETED** lo escribe `story-complete` desde `DELIVER/DONE`, solo con confirmación humana explícita, y en la misma operación archiva la historia en `changes/archive/<YYYY-MM-DD>-STORY-NNN-<slug>/` (ADR-0016); las historias que ya están en `COMPLETED/DONE` se archivan sin cambiar su status.
@@ -158,7 +154,7 @@ Happy path:
 DEFINE → PLAN → DEVELOP → VALIDATE → SHIP → COMPLETED
 ```
 
-Fuente del workflow y de sus transiciones: ADR-0022, [[workflows-sin-estados-buffer]].
+Fuente del workflow y de sus transiciones: ADR-0025, [[workflow-de-historia-sin-acceptance]].
 
 ### Tabla de estados
 
@@ -171,7 +167,7 @@ Fuente del workflow y de sus transiciones: ADR-0022, [[workflows-sin-estados-buf
 | `SHIP` | La épica cumple lo que el proyecto exige en su DoD de `SHIP` (`docs/guardrails/dod-epic-ship.md`), que puede incluir publicarla o desplegarla. Último estado activo. | Humano · registro: `epic-ship` |
 | `COMPLETED` | Estado terminal pasivo. Épica cerrada administrativamente. Sin acciones pendientes ni responsabilidades activas. Permite medir tiempos de ciclo sin reabrir artefactos. Se archiva en `changes/archive/<YYYY-MM-DD>-EPIC-NNN-<slug>/`. | Humano (vía `epic-complete`) |
 
-La aprobación del PO es `PLAN/DONE` y se escribe a mano: ningún skill la escribe ([[workflows-sin-estados-buffer]]).
+La aprobación del PO es `PLAN/DONE` y se escribe a mano: ningún skill la escribe (ADR-0025, [[workflow-de-historia-sin-acceptance]]).
 
 **`epic-ship` registra `SHIP/IN-PROGRESS` desde `VALIDATE/DONE` antes de actualizar `CHANGELOG.md`, y `SHIP/DONE` solo con confirmación humana** y sin bloqueos de `docs/guardrails/dod-epic-ship.md` si existe. Ningún skill ejecuta commit, tag, merge ni despliegue, y `epic-ship` no asume que una épica coincida con una versión. **COMPLETED lo escribe `epic-complete` solo con confirmación humana** desde `SHIP/DONE` y archiva la épica en `changes/archive/<YYYY-MM-DD>-EPIC-NNN-<slug>/`; `epic-complete` además archiva sin cambiar el status las épicas `COMPLETED/DONE` y `CANCELED/DONE` (ADR-0019).
 
@@ -188,5 +184,5 @@ Gate de calidad: `epic-format-validation` valida la estructura del `epic.md` com
 - Transiciones por skill: sección "Posicionamiento" de cada `story-*/SKILL.md`
 - Workflow narrativo: [[specs-and-workflows]] (descripción de estados y subestados)
 - Principios aplicables: [[constitution]] patrones 8, 14 y regla 9
-- Decisión de arquitectura: [[workflows-sin-estados-buffer]] (ADR-0022) — fuente de los workflows y las transiciones de story y epic; [[workflow-canonico-story-y-epic]] (ADR-0003) — rationale de los nombres de `status` en infinitivo
+- Decisión de arquitectura: [[workflow-de-historia-sin-acceptance]] (ADR-0025) — fuente de los workflows y las transiciones de story y epic; [[workflow-canonico-story-y-epic]] (ADR-0003) — rationale de los nombres de `status` en infinitivo
 - [[asegurar-dos-niveles-de-flujo-epics-stories]] — decisión del modelo de dos niveles

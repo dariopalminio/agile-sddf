@@ -6,7 +6,7 @@ slug: FR-004-organizacion-de-artefactos-por-work-item
 title: "Organización de artefactos por work item"
 status: active
 created: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-08
 related: []
 ---
 
@@ -17,7 +17,7 @@ related: []
 Cada work item SHALL agrupar todos sus artefactos en un directorio propio
 nombrado por su ID y slug (`STORY-NNN-slug/`), conteniendo el documento principal (`story.md`)
 y los artefactos derivados de cada fase (`design.md`, `tasks.md`, `testcases.md`, `analyze.md`,
-`implement-report.md`, `code-review-report.md`, `verify-report.md`, `acceptance-report.md`,
+`implement-report.md`, `code-review-report.md`, `verify-report.md`,
 `fix-directives.md`, `finvest-evaluation-report.md`).
 
 ## Atributos

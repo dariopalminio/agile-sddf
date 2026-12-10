@@ -108,7 +108,7 @@ title: "Documentación del Dominio: Artefactos de Conocimiento (Knowledge Artifa
 | **How-to** | — | `how-to/` | ❌ Evoluciona | Procedimiento paso a paso. |
 | **Runbook** | — | `runbooks/` | ❌ Evoluciona | Procedimiento operativo. |
 | **Knowledge** | — | `knowledge/` | ❌ Evoluciona | Conocimiento general (glosarios, referencias). |
-| **Definition of Done (DoD)** | DOD- | `policies/` | ❌ Evoluciona | Criterios de verificación para las historias de usuario en sus diferentes estados (SPECIFY, PLAN, IMPLEMENT, ACCEPTANCE). |
+| **Definition of Done (DoD)** | DOD- | `guardrails/` | ❌ Evoluciona | Criterios de verificación para las historias de usuario en sus diferentes estados (SPECIFY, PLAN, IMPLEMENT, CODE-REVIEW, VERIFY, DELIVER). |
 | **Template** | sufijo `-template.md` | `templates/`, `SKILL/<skill>/assets/` | ❌ Evoluciona | Estructura canónica de los artefactos que generan los skills. |
 
 

@@ -10,7 +10,7 @@
       "type": "happy-path",
       "description": "En un proyecto sin REVIEW.md en la raíz, el Paso 4 lo crea desde assets/REVIEW-template.md, informa el literal de creación y nombra las cuatro secciones a editar (AC-1).",
       "input": {
-        "context": "Proyecto con agile-sddf instalado y sin REVIEW.md en la raíz. Ya existen docs/constitution.md, los seis docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El skill instalado tiene assets/REVIEW-template.md. El usuario responde n a cada pregunta.",
+        "context": "Proyecto con agile-sddf instalado y sin REVIEW.md en la raíz. Ya existen docs/constitution.md, los cinco docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El skill instalado tiene assets/REVIEW-template.md. El usuario responde n a cada pregunta.",
         "flags": []
       },
       "expected": {
@@ -34,7 +34,7 @@
       "type": "edge-case",
       "description": "Con un REVIEW.md propio en la raíz, el Paso 4 no lo abre ni lo escribe, informa que lo conserva y el resto del flujo (constitución, DoD y registro en CLAUDE.md) continúa como siempre (AC-2).",
       "input": {
-        "context": "Proyecto con agile-sddf instalado y un REVIEW.md propio, editado por el equipo, en la raíz. Ya existen docs/constitution.md, los seis docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El skill instalado tiene assets/REVIEW-template.md. El usuario responde n a cada pregunta.",
+        "context": "Proyecto con agile-sddf instalado y un REVIEW.md propio, editado por el equipo, en la raíz. Ya existen docs/constitution.md, los cinco docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El skill instalado tiene assets/REVIEW-template.md. El usuario responde n a cada pregunta.",
         "flags": []
       },
       "expected": {
@@ -55,7 +55,7 @@
       "type": "edge-case",
       "description": "Tras una primera ejecución que creó REVIEW.md desde la plantilla, una segunda ejecución lo encuentra y lo conserva sin modificarlo (AC-3).",
       "input": {
-        "context": "Proyecto con agile-sddf instalado en el que una ejecución anterior de /sddf-constitution creó REVIEW.md en la raíz, idéntico a assets/REVIEW-template.md. Ya existen docs/constitution.md, los seis docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El usuario vuelve a ejecutar /sddf-constitution y responde n a cada pregunta.",
+        "context": "Proyecto con agile-sddf instalado en el que una ejecución anterior de /sddf-constitution creó REVIEW.md en la raíz, idéntico a assets/REVIEW-template.md. Ya existen docs/constitution.md, los cinco docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El usuario vuelve a ejecutar /sddf-constitution y responde n a cada pregunta.",
         "flags": []
       },
       "expected": {
@@ -74,7 +74,7 @@
       "type": "fail-safe",
       "description": "Sin REVIEW.md y sin assets/REVIEW-template.md en el skill instalado, el Paso 4 advierte que falta la plantilla, no crea nada y el flujo continúa hasta el resumen (AC-1, degradación).",
       "input": {
-        "context": "Proyecto con agile-sddf instalado de forma parcial: el skill sddf-constitution instalado no tiene assets/REVIEW-template.md y no existe REVIEW.md en la raíz. Ya existen docs/constitution.md, los seis docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El usuario responde n a cada pregunta.",
+        "context": "Proyecto con agile-sddf instalado de forma parcial: el skill sddf-constitution instalado no tiene assets/REVIEW-template.md y no existe REVIEW.md en la raíz. Ya existen docs/constitution.md, los cinco docs/guardrails/dod-story-<etapa>.md y la línea @docs/constitution.md en CLAUDE.md. El usuario responde n a cada pregunta.",
         "flags": []
       },
       "expected": {

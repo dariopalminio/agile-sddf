@@ -2,9 +2,9 @@
 
 /**
  * Tests de STORY-190 (C-6, D-02, V-1): contrato de la plantilla común de `fix-directives.md`.
- * `docs/templates/fix-directives-template.md` es la fuente única (ADR-0022) y los tres gates que
- * escriben `fix-directives.md` (`story-code-review`, `story-verify`, `story-acceptance`) llevan en
- * `assets/` una copia semilla idéntica byte a byte, que usan si falta la central.
+ * `docs/templates/fix-directives-template.md` es la fuente única (ADR-0025) y los dos gates que
+ * escriben `fix-directives.md` (`story-code-review`, `story-verify`) llevan en `assets/` una copia
+ * semilla idéntica byte a byte, que usan si falta la central (STORY-219).
  */
 
 const assert = require('node:assert/strict');
@@ -14,7 +14,7 @@ const test = require('node:test');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const CENTRAL = path.join(REPO_ROOT, 'docs', 'templates', 'fix-directives-template.md');
-const GATES = ['story-code-review', 'story-verify', 'story-acceptance'];
+const GATES = ['story-code-review', 'story-verify'];
 const SEEDS = GATES.map((skill) => path.join(REPO_ROOT, 'skills', skill, 'assets', 'fix-directives-template.md'));
 const HEADINGS = [
   '## Resumen de bloqueantes',
@@ -23,7 +23,7 @@ const HEADINGS = [
   '## Ciclo de corrección',
 ];
 const TABLE_HEADER = '| # | Archivo:Línea | Dimensión | Severidad | Hallazgo | Acción requerida |';
-const REPORTS = ['code-review-report.md', 'verify-report.md', 'acceptance-report.md'];
+const REPORTS = ['code-review-report.md', 'verify-report.md'];
 // Reglas de EPIC-28 que la plantilla no escribe literalmente (TC-031 a TC-033 y TC-037 de story-code-review).
 const FORBIDDEN = ['PREEXISTENTE', 'no verificado', 'Reportado por:', 'fusionado'];
 
@@ -60,6 +60,14 @@ test('cuatro secciones ## en orden y la tabla de seis columnas', () => {
   assert.ok(text.split('\n').includes(TABLE_HEADER), 'falta la cabecera de la tabla de instrucciones');
   for (const placeholder of ['{{INSTRUCTIONS_TABLE}}', '{{WHITELIST}}', '{{TOTAL_BLOCKING}}', '{{MAX_SEVERITY}}', '{{STORY_TITLE}}']) {
     assert.ok(text.includes(placeholder), `falta ${placeholder}`);
+  }
+});
+
+test('cada línea escritor: de la plantilla central nombra solo los gates de GATES (STORY-219, D-12)', () => {
+  const lines = read(CENTRAL).split('\n').filter((line) => line.includes('escritor:'));
+  assert.ok(lines.length > 0, 'la plantilla no tiene líneas escritor:');
+  for (const line of lines) {
+    for (const writer of line.match(/story-[a-z-]+/g) || []) assert.ok(GATES.includes(writer), `escritor fuera de GATES: ${writer}`);
   }
 });
 

@@ -1,10 +1,10 @@
 ---
 name: story-delivery
 description: >-
-  Verifica criterio por criterio el DoD de entrega (dod-story-deliver) de una historia en ACCEPTANCE/DONE
+  Verifica criterio por criterio el DoD de entrega (dod-story-deliver) de una historia en VERIFY/DONE
   y, con confirmación humana, la lleva a DELIVER/DONE en el modelo batch o continuous; --dry-run previsualiza sin escribir
   y --force entrega aunque el estado previo o el DoD bloqueen, registrando el override en delivery-report.md.
-  Usar después de story-acceptance para registrar que el incremento está listo para producción (batch) o ya desplegado (continuous).
+  Usar después de story-verify para registrar que el incremento está listo para producción (batch) o ya desplegado (continuous).
   Invocar para "story-delivery", "entregar historia", "DELIVER", "DoD de entrega", "delivery-model continuous", "dry-run de entrega" o "forzar entrega".
 ---
 
@@ -12,7 +12,7 @@ description: >-
 
 ## Objetivo
 
-Cierra la fase DELIVER del pipeline SDD para una historia aceptada. Recorre el DoD de entrega (`docs/guardrails/dod-story-deliver.md`) criterio por criterio, muestra el estado y la evidencia de cada uno (comando, archivo o confirmación humana) y, solo si nada bloquea y el humano confirma, escribe `status: DELIVER`, `substatus: DONE` y `updated:` en `story.md`.
+Cierra la fase DELIVER del pipeline SDD para una historia verificada. Recorre el DoD de entrega (`docs/guardrails/dod-story-deliver.md`) criterio por criterio, muestra el estado y la evidencia de cada uno (comando, archivo o confirmación humana) y, solo si nada bloquea y el humano confirma, escribe `status: DELIVER`, `substatus: DONE` y `updated:` en `story.md`.
 
 El valor está en que la entrega deja de ser una edición manual del frontmatter: nadie llega a `DELIVER` sin haber visto el DoD completo, y si la entrega no ocurre la historia queda exactamente como estaba.
 
@@ -28,10 +28,10 @@ Dos flags cambian el modo de ejecución (Paso 0b): `--dry-run` evalúa todo y mu
 ## Posicionamiento
 
 ```
-[story.md: ACCEPTANCE/DONE]          ← viene de story-acceptance (veredicto APPROVED)
+[story.md: VERIFY/DONE]              ← viene de story-verify (veredicto APPROVED)
      ↓
 story-delivery    ← aquí
-      │   Entrada válida:          ACCEPTANCE/DONE (única)
+      │   Entrada válida:          VERIFY/DONE (única)
       │   delivery-model:          batch | continuous (otro valor o ausente → fallo cerrado)
       │   continuous:             afirmación de despliegue antes del DoD
       │   DoD cumplido + "s":     story.md → DELIVER/DONE
@@ -41,10 +41,9 @@ story-delivery    ← aquí
      ↓
 [story.md: DELIVER/DONE]
      ↓
-/story-complete   → cierre y archivado (STORY-160)
+/story-complete   → cierre y archivado
 ──────────────────────────────────────────────────────────────────────────────────────
 story-verify      → ejecuta pruebas automáticas
-story-acceptance  → validación humana final
 story-delivery    → verifica el DoD de entrega y registra DELIVER   ← aquí
 ```
 
@@ -60,7 +59,7 @@ story-delivery    → verifica el DoD de entrega y registra DELIVER   ← aquí
 - `{story_id}` o primer argumento posicional: ID de la historia a entregar (ej. `STORY-159`)
 - `{story_path}`: ruta explícita al directorio de la historia (sobreescribe la resolución por glob)
 - `--dry-run` (opcional): previsualiza la entrega. Evalúa el DoD, informa todos los bloqueos y la acción que ejecutaría, sin crear, modificar ni borrar ningún archivo.
-- `--force` (opcional): entrega aunque la historia no esté en `ACCEPTANCE/DONE` o el DoD tenga criterios incumplidos con `enforcement: error`. Mantiene la confirmación final y registra los gates omitidos en `delivery-report.md`. No omite ningún otro gate (tabla del Paso 1d).
+- `--force` (opcional): entrega aunque la historia no esté en `VERIFY/DONE` o el DoD tenga criterios incumplidos con `enforcement: error`. Mantiene la confirmación final y registra los gates omitidos en `delivery-report.md`. No omite ningún otro gate (tabla del Paso 1d).
 
 Los flags van en cualquier orden respecto del ID. Con `--dry-run --force` manda `--dry-run`: se previsualiza la entrega forzada sin escribir.
 
@@ -110,7 +109,7 @@ En el resto del flujo, «`previsualización`» abarca los dos modos con `--dry-r
 
 - **Sin efectos al bloquear:** ningún paso anterior al Paso 6 escribe archivos. Si la entrega no ocurre (incluidos el `delivery-model` ausente o inválido y el despliegue no afirmado en `continuous`), `story.md` queda byte a byte igual y no se crea ningún archivo en la carpeta de la historia. Por eso no hay estado intermedio `DELIVER/IN-PROGRESS`: escribirlo al inicio obligaría a revertirlo al bloquear.
 - **Dry-run sin efectos:** en `previsualización` el skill nunca crea, modifica ni borra archivos, tampoco en `.tmp/`: el Paso 6 no se ejecuta y el Paso 7 lo sustituye. Todo mensaje de detención en `previsualización` termina con `🔍 Dry-run: no se creó, modificó ni borró ningún archivo.`
-- **Alcance de `--force`:** solo omite el gate de estado (`ACCEPTANCE/DONE`, Paso 1d) y el de DoD incumplido con `enforcement: error` (Paso 5). Nunca omite la confirmación final, la afirmación de despliegue de `continuous` ni los errores de resolución o configuración (historia archivada o inexistente, `delivery-model` inválido, DoD ausente, template del reporte ausente).
+- **Alcance de `--force`:** solo omite el gate de estado (`VERIFY/DONE`, Paso 1d) y el de DoD incumplido con `enforcement: error` (Paso 5). Nunca omite la confirmación final, la afirmación de despliegue de `continuous` ni los errores de resolución o configuración (historia archivada o inexistente, `delivery-model` inválido, DoD ausente, template del reporte ausente).
 - **Sugerencia de override:** los bloqueos que `--force` puede superar (estado del Paso 1d y DoD del Paso 5, en modo `interactivo`) terminan con esta línea, y solo ellos:
   ```
   → Para entregar igualmente: /story-delivery {story_id} --force (el override queda en delivery-report.md). Para previsualizar: --dry-run.
@@ -197,30 +196,33 @@ Detener la ejecución.
 
 #### 1d. Verificar precondición de estado
 
-Leer el frontmatter de `story.md` y registrar `$ESTADO_PREVIO = {status}/{substatus}` (los valores que falten se muestran como `ausente`). La única precondición válida es `status: ACCEPTANCE` **y** `substatus: DONE`. No se acepta `ACCEPTANCE/IN-PROGRESS` ni `ACCEPTANCE/BLOCKED`: saltarían el gate humano de aceptación.
+Leer el frontmatter de `story.md` y registrar `$ESTADO_PREVIO = {status}/{substatus}` (los valores que falten se muestran como `ausente`). La única precondición válida es `status: VERIFY` **y** `substatus: DONE` (ADR-0025). No se acepta `VERIFY/IN-PROGRESS` ni `VERIFY/BLOCKED`, porque saltarían el gate de verificación, ni el valor retirado `ACCEPTANCE/DONE`, que no tiene alias. No se lee `verify-report.md`: `story-verify` escribe `VERIFY/DONE` solo con `APPROVED`.
 
 Si no se cumple, el comportamiento depende de `$MODO`:
 
 | `$MODO` | Comportamiento |
 |---|---|
 | `interactivo` | Mostrar el bloqueo de abajo y detener **antes de leer el DoD** y sin preguntar nada. |
-| `forzado` | Mostrar `⚠️ --force: se omite la precondición ACCEPTANCE/DONE (estado actual: {status}/{substatus})`, añadir a `$BLOQUEOS` la entrada `estado` y continuar. |
+| `forzado` | Mostrar `⚠️ --force: se omite la precondición VERIFY/DONE (estado actual: {status}/{substatus})`, añadir a `$BLOQUEOS` la entrada `estado` y continuar. |
 | `previsualización` | Añadir a `$BLOQUEOS` la entrada `estado` y continuar sin detener, para mostrar también la evaluación del DoD. |
 
 Bloqueo en `interactivo`:
 ```
-❌ La historia {story_id} no está en ACCEPTANCE/DONE. Estado actual: {status}/{substatus}
-   story-delivery solo entrega historias aceptadas: ejecuta antes /story-acceptance {story_id}.
+❌ La historia {story_id} no está en VERIFY/DONE. Estado actual: {status}/{substatus}
+   <línea de orientación>
    story.md no cambió.
 → Para entregar igualmente: /story-delivery {story_id} --force (el override queda en delivery-report.md). Para previsualizar: --dry-run.
 ```
-(la última línea es la sugerencia de override de `## Restricciones / Reglas`).
+(la última línea es la sugerencia de override de `## Restricciones / Reglas`). La línea de orientación depende del estado:
+
+- Con `status: ACCEPTANCE`: `   ACCEPTANCE es un valor retirado (ADR-0025): si la historia ya pasó VERIFY, edita story.md a mano a VERIFY/DONE.`
+- Con cualquier otro estado: `   story-delivery solo entrega historias verificadas: ejecuta antes /story-verify {story_id}.`
 
 Aplica a cualquier `status`, también `CANCELED` o `BLOCKED`: `--force` entrega «sin importar el estado previo» y el estado previo queda en el reporte. Los rechazos de 1b y 1c (ruta fuera de `changes/`, historia archivada o inexistente, sin `story.md`) no son gates de estado: detienen en todos los modos y no sugieren `--force`.
 
 | Gate | `interactivo` | `forzado` | `previsualización` |
 |---|---|---|---|
-| Estado ≠ `ACCEPTANCE/DONE` (1d) | bloquea + sugerencia | se omite con aviso | se registra y continúa |
+| Estado ≠ `VERIFY/DONE` (1d) | bloquea + sugerencia | se omite con aviso | se registra y continúa |
 | Historia fuera de `changes/`, archivada o sin `story.md` (1b, 1c) | detiene | detiene | detiene |
 | `delivery-model` inválido (Paso 2) | detiene | detiene | detiene |
 | Despliegue no afirmado en `continuous` (Paso 2b) | detiene | detiene | detiene |
@@ -241,7 +243,7 @@ Mostrar confirmación de inicio:
 
 ### Paso 2 — Resolver el modelo de entrega
 
-Se ejecuta después del Paso 1: si la historia no está en `ACCEPTANCE/DONE` en modo `interactivo`, gana el mensaje de estado y este paso no llega a leerse. En `forzado` y `previsualización` se ejecuta igual y falla cerrado igual: es un error de configuración, que `--force` no omite y cuyo mensaje no sugiere `--force`.
+Se ejecuta después del Paso 1: si la historia no está en `VERIFY/DONE` en modo `interactivo`, gana el mensaje de estado y este paso no llega a leerse. En `forzado` y `previsualización` se ejecuta igual y falla cerrado igual: es un error de configuración, que `--force` no omite y cuyo mensaje no sugiere `--force`.
 
 Leer `defaults.delivery-model` de `<REPO_ROOT>/sddf.config.yaml` y normalizar el valor leído:
 
@@ -405,7 +407,7 @@ Con `$BLOQUEOS` no vacío, antes de preguntar, para que la confirmación nunca a
    ```
    Detener sin preguntar; nunca se sobrescribe.
 
-Con `--force` y `$BLOQUEOS` vacío (historia en `ACCEPTANCE/DONE` y DoD cumplido) no hay override:
+Con `--force` y `$BLOQUEOS` vacío (historia en `VERIFY/DONE` y DoD cumplido) no hay override:
 ```
 ℹ️ --force no fue necesario: no se omitió ningún gate.
 ```
@@ -418,7 +420,7 @@ En `interactivo`, o en `forzado` con `$BLOQUEOS` vacío:
 ¿Confirmas la entrega de {story_id} a DELIVER/DONE? (s/n)
 ```
 
-En `forzado` con `$BLOQUEOS` no vacío, la pregunta nombra los gates omitidos (`precondición ACCEPTANCE/DONE` y/o `DoD de entrega`):
+En `forzado` con `$BLOQUEOS` no vacío, la pregunta nombra los gates omitidos (`precondición VERIFY/DONE` y/o `DoD de entrega`):
 ```
 ¿Confirmas la entrega FORZADA de {story_id} a DELIVER/DONE omitiendo {gates}? (s/n)
 ```
@@ -472,7 +474,7 @@ Mostrar el resultado:
 ✅ {story_id} entregada: DELIVER/DONE
    DoD de entrega: {N_ok} ✅ │ {N_no_aplica} no aplica en batch │ {N_incumplidos} ❌ (warn)    (en continuous se omite «no aplica en batch»)
    📋 story.md: status: DELIVER · substatus: DONE · updated: {hoy}
-   → Siguiente paso: /story-complete {story_id} (STORY-160); mientras no exista, el cierre a COMPLETED es manual.
+   → Siguiente paso: /story-complete {story_id}
 ```
 
 En `forzado` con `$BLOQUEOS` no vacío, la primera línea es:
@@ -490,7 +492,7 @@ Sustituye al Paso 6: este paso no escribe nada. Además de la tabla del Paso 4, 
 |---|---|
 | `$BLOQUEOS` vacío | `🔍 Dry-run: escribiría status: DELIVER, substatus: DONE y updated: {hoy} en story.md (tras tu confirmación).` |
 | `$BLOQUEOS` no vacío, `previsualización` | `🔍 Dry-run: la entrega quedaría bloqueada por:` + una línea por bloqueo (`- estado actual {status}/{substatus}` y/o `- {n}. {criterio} ❌ — {evidencia}`) + `→ --force permitiría seguir y registraría el override en delivery-report.md.` |
-| `$BLOQUEOS` no vacío, `previsualización forzada` | `🔍 Dry-run (--force): escribiría DELIVER/DONE en story.md tras tu confirmación y registraría en delivery-report.md los gates omitidos:` + una línea por gate (`- precondición ACCEPTANCE/DONE (estado actual {status}/{substatus})` y/o `- DoD de entrega: {N} criterio(s) ❌`) |
+| `$BLOQUEOS` no vacío, `previsualización forzada` | `🔍 Dry-run (--force): escribiría DELIVER/DONE en story.md tras tu confirmación y registraría en delivery-report.md los gates omitidos:` + una línea por gate (`- precondición VERIFY/DONE (estado actual {status}/{substatus})` y/o `- DoD de entrega: {N} criterio(s) ❌`) |
 
 Avisos adicionales, si aplican:
 - Hubo criterios `⏸`: `ℹ️ {N} criterio(s) no evaluados en dry-run; la acción supone que se cumplen.`
@@ -516,7 +518,7 @@ Cerrar siempre con:
 | Entrega forzada confirmada (gates omitidos) | `DELIVER/DONE` + `updated` | creado o ampliado | `✅ {story_id} entregada (forzada): DELIVER/DONE — override registrado en …` |
 | Previsualización | sin cambios | no se crea | `🔍 Dry-run: …` + `🔍 Dry-run: no se creó, modificó ni borró ningún archivo.` |
 | Flag no reconocido | sin cambios | no se crea | `❌ Flag no reconocido: …. Flags válidos: --dry-run, --force` |
-| Estado distinto de `ACCEPTANCE/DONE` (sin `--force`) | sin cambios | no se crea | `❌ La historia … no está en ACCEPTANCE/DONE. Estado actual: …` + sugerencia de override |
+| Estado distinto de `VERIFY/DONE` (sin `--force`) | sin cambios | no se crea | `❌ La historia … no está en VERIFY/DONE. Estado actual: …` + orientación según el estado + sugerencia de override |
 | `delivery-model` ausente o distinto de `batch` y `continuous` | sin cambios | no se crea | `❌ Falta un delivery-model válido en sddf.config.yaml › defaults.delivery-model (valor leído: …). Valores válidos: batch, continuous.` |
 | `continuous` sin afirmación de despliegue | sin cambios | no se crea | `❌ En delivery-model: continuous, DELIVER exige que el incremento ya esté desplegado. …` |
 | DoD de entrega ausente | sin cambios | no se crea | `❌ DoD de entrega no encontrado (probado: …)` |

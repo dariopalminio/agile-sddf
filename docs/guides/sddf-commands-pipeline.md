@@ -135,7 +135,6 @@ El Definition of Done de historia es un guardrail **por etapa** en `docs/guardra
 | `implement` | `dod-story-implement.md` | `IMPLEMENT/IN-PROGRESS` → `IMPLEMENT/DONE` | `story-implement`, `story-implement-tasks` |
 | `code-review` | `dod-story-code-review.md` | `CODE-REVIEW/IN-PROGRESS` → `CODE-REVIEW/DONE` | `story-code-review` |
 | `verify` | `dod-story-verify.md` | `VERIFY/IN-PROGRESS` → `VERIFY/DONE` | `story-verify` |
-| `acceptance` | `dod-story-acceptance.md` | `ACCEPTANCE/IN-PROGRESS` → `ACCEPTANCE/DONE` | `story-acceptance` |
 | `deliver` | `dod-story-deliver.md` (`kind: content`) | — | `story-delivery [--dry-run] [--force]` (con confirmación humana; `delivery-report.md` solo con override de `--force`) |
 
 Cada skill declara su etapa en la sección `## DoD aplicable` de su `SKILL.md` y carga **solo** ese
@@ -249,11 +248,10 @@ story-creation → story-evaluation → story-split
 
 ```
 story-analyze → APPROVED → PLAN/DONE → story-implement | story-implement-tasks
-story-implement | story-implement-tasks → story-code-review → APPROVED → story-verify → APPROVED → story-acceptance → APPROVED
+story-implement | story-implement-tasks → story-code-review → APPROVED → story-verify → APPROVED → story-delivery (confirmación humana)
                                               ├─ NEEDS-CHANGES → IMPLEMENT/TODO → story-implement | story-implement-tasks → story-code-review → …
                                               └─ BLOCKED → story-code-review (al despejar el bloqueo)
 story-verify     ─ NEEDS-CHANGES → IMPLEMENT/TODO → story-implement | story-implement-tasks → story-code-review → …
-story-acceptance ─ NEEDS-CHANGES → IMPLEMENT/TODO → story-implement | story-implement-tasks → story-code-review → …
 ```
 
 | Skill | Precondición (`story.md`) | Resultado |
@@ -263,6 +261,5 @@ story-acceptance ─ NEEDS-CHANGES → IMPLEMENT/TODO → story-implement | stor
 | `story-code-review` → `NEEDS-CHANGES` | `IMPLEMENT/DONE` | `IMPLEMENT/TODO` + `code-review-report.md` con `verdict: NEEDS-CHANGES` + `fix-directives.md` con `based-on: code-review-report.md` y `round: N` (ronda previa + 1); mensaje `→ Ejecuta /story-implement <id>` (alternativa `/story-implement-tasks <id>` si existe `tasks.md`) |
 | `story-code-review` → `BLOCKED` | `IMPLEMENT/DONE` | `IMPLEMENT/DONE` + `code-review-report.md` con `verdict: BLOCKED`; repetir la revisión cuando el revisor incompleto pueda terminar |
 | `story-verify` → `NEEDS-CHANGES` | `CODE-REVIEW/DONE` o `IMPLEMENT/DONE` | `IMPLEMENT/TODO` + `verify-report.md` con `verdict: NEEDS-CHANGES` + `fix-directives.md` con `based-on: verify-report.md` y `round: N` (ronda previa + 1) |
-| `story-acceptance` → `NEEDS-CHANGES` | `VERIFY/DONE` | `IMPLEMENT/TODO` + `acceptance-report.md` con `verdict: NEEDS-CHANGES` + `fix-directives.md` con `based-on: acceptance-report.md` y `round: N` (ronda previa + 1) |
 
-> La señal de rework es la presencia de `fix-directives.md` en el directorio de la historia: lo crean o sobrescriben `story-code-review`, `story-verify` y `story-acceptance` en `NEEDS-CHANGES`, desde la plantilla común `docs/templates/fix-directives-template.md`, y `round` continúa la numeración de todas las rondas de rework de la historia. Solo `story-code-review` lo elimina, en `APPROVED`. No existe estado ni substatus de rework; el ciclo `NEEDS-CHANGES → IMPLEMENT/TODO → ejecutor → story-code-review` se repite sin editar el frontmatter a mano hasta obtener `APPROVED` ([[workflows-sin-estados-buffer]], ADR-0022, que reemplaza a ADR-0008).
+> La señal de rework es la presencia de `fix-directives.md` en el directorio de la historia: lo crean o sobrescriben `story-code-review` y `story-verify` en `NEEDS-CHANGES`, desde la plantilla común `docs/templates/fix-directives-template.md`, y `round` continúa la numeración de todas las rondas de rework de la historia. Solo `story-code-review` lo elimina, en `APPROVED`. No existe estado ni substatus de rework; el ciclo `NEEDS-CHANGES → IMPLEMENT/TODO → ejecutor → story-code-review` se repite sin editar el frontmatter a mano hasta obtener `APPROVED` ([[workflow-de-historia-sin-acceptance]], ADR-0025, que reemplaza a ADR-0022).

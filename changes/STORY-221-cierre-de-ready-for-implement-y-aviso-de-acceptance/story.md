@@ -5,11 +5,11 @@ id: STORY-221
 kind: feat
 slug: STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance
 title: "Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE"
-status: SPECIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - EPIC-033-retirar-estado-acceptance
   - STORY-217-adr-de-workflow-sin-acceptance
@@ -58,7 +58,7 @@ Entonces el skill rechaza la historia por estado no válido
 Dado una épica con una historia hija en READY-FOR-IMPLEMENT/DONE y otra en ACCEPTANCE/DONE
 Cuando el usuario ejecuta /epic-analyze sobre la épica
 Entonces la historia en READY-FOR-IMPLEMENT/DONE queda no-clasificable y se reporta como hallazgo MAD-03
-  Y la historia en ACCEPTANCE/DONE cuenta como lista con una nota de valor legado que la lee como VERIFY/DONE y no cuenta para el veredicto
+  Y la historia en ACCEPTANCE/DONE también queda no-clasificable y se reporta como hallazgo MAD-03
 ```
 
 ### AC-5 - Escenario alternativo – Rework con origen de aceptación ya no reconocido
@@ -90,7 +90,7 @@ Entonces skill-preflight emite un [WARNING] con destino VERIFY/DONE sin escribir
 - **Regla-1:** `/skill-preflight` MUST NOT modificar ningún archivo al avisar de `ACCEPTANCE/*`. → cubierta por [AC-1]
 - **Regla-2:** El aviso solo aplica a las `story.md` activas de `changes/`, nunca a `changes/archive/`. → cubierta por [AC-2]
 - **Regla-3:** Los `evals.json` de `skill-preflight` MUST incluir el caso legado de `ACCEPTANCE`. → cubierta por [AC-1]
-- **Regla-4:** `epic-analyze` trata una historia hija en `ACCEPTANCE` con una nota de valor legado (lectura `VERIFY/DONE`), no con MAD-03; `READY-FOR-IMPLEMENT` deja de tener nota y cae en MAD-03. → cubierta por [AC-4]
+- **Regla-4:** `epic-analyze` trata una historia hija en `READY-FOR-IMPLEMENT` o en `ACCEPTANCE` como `no-clasificable` (MAD-03), sin nota de valor legado. → cubierta por [AC-4]
 - **Regla-5:** `story-implement` y `story-implement-tasks` MUST NOT nombrar `story-acceptance` como escritor de `fix-directives.md` ni como gate de origen del rework. → cubierta por [AC-5] y NFR-2
 
 ## ⚙️ Criterios no funcionales específicos *(si aplica)*
@@ -107,9 +107,10 @@ Generado automáticamente desde la épica: EPIC-033-retirar-estado-acceptance/ep
 Feature origen: STORY-221 — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE
 
 - **Dependencia:** STORY-217 (ADR-0025): duración de la ventana del aviso de `ACCEPTANCE` (propuesta: hasta 8.0.0). No se planifica antes de que STORY-217 esté entregada.
-- **Decisión del PO (2026-12-08):** decisión abierta n.º 5 de la épica: `epic-analyze` trata una hija en `ACCEPTANCE` con nota de valor legado (lectura `VERIFY/DONE`), siguiendo el precedente de `READY-FOR-IMPLEMENT` y el destino del aviso de `skill-preflight`. ADR-0025 (STORY-217) la registra.
+- **Decisión del PO (2026-12-08):** decisión abierta n.º 5 de la épica: `epic-analyze` trata una hija en `ACCEPTANCE` como MAD-03 desde 7.0.0, sin fila ni nota de valor legado, el mismo destino que `READY-FOR-IMPLEMENT`; los valores legados solo se tratan con el aviso de `skill-preflight`. La registra ADR-0025 (STORY-217), decisión n.º 5.
 - **Decisión del PO (2026-12-08):** los evals de rechazo nombran `READY-FOR-IMPLEMENT` (NFR-1); CS-6 de EPIC-033 debe permitir esos casos en el grep de `READY-FOR-*`, igual que ya los permite en el de `ACCEPTANCE`.
 - **Dependencia:** STORY-219 retira a `story-acceptance` como escritor de `fix-directives.md`; esta historia retira su origen `acceptance-report.md` en `story-implement` y `story-implement-tasks`. Las dos se entregan en la misma versión (7.0.0).
+- **Orden de VERIFY (SMOKE-2):** `/story-verify STORY-221` se ejecuta con STORY-219 al menos en `VERIFY/DONE`, para que `verify-report.md` registre AC-7 de punta a punta: el aviso de `/skill-preflight` (esta historia) y el rechazo de `ACCEPTANCE/DONE` en `/story-delivery` (STORY-219). Ese `verify-report.md` es la evidencia que `/epic-validate --mode manual` toma para SMOKE-2.
 - **Archivos de cambio:** `skills/skill-preflight/SKILL.md`, `skills/skill-preflight/README.md`, `skills/skill-preflight/evals/evals.json`, `skills/story-implement/SKILL.md`, `skills/story-implement/README.md`, `skills/story-implement/evals/evals.json`, `skills/story-implement-tasks/SKILL.md`, `skills/story-implement-tasks/README.md`, `skills/story-implement-tasks/evals/evals.json`, `skills/epic-analyze/SKILL.md`, `skills/epic-analyze/evals/evals.json`, `skills/story-plan/SKILL.md`, `skills/story-plan/README.md`, `skills/story-plan/evals/evals.json`, `skills/epic-refine/references/int-corrections.md`, `skills/epic-refine/references/sal-corrections.md`, `skills/story-analyze/evals/evals.json`
 - **Hallazgo colateral de la épica:** `skills/story-plan/README.md` y `skills/story-implement-tasks/README.md` muestran `READY-FOR-PLAN/DONE`, un estado que nunca existió.
 - Cubre el criterio de salida CS-4 de EPIC-033: Los avisos y alias de valores legados cambian:

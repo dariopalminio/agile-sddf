@@ -356,13 +356,13 @@ Tras invocar `story-analyze`, leer `verdict` del frontmatter de `<directorio>/an
 | `verdict` ausente o fuera de `APPROVED \| NEEDS-CHANGES` | `✗` | `[<paso_actual>/<total_pasos>] ✗ story-analyze — analyze.md sin verdict válido` |
 | `analyze.md` no generado | `✗` | `[<paso_actual>/<total_pasos>] ✗ story-analyze — error técnico` |
 
-**Guardia de cierre.** Antes del resumen, en cualquiera de las filas anteriores, leer `status`/`substatus` de `story.md`. Si el `verdict` de `analyze.md` no es `APPROVED` (incluye `NEEDS-CHANGES`, `verdict` inválido y `analyze.md` no generado) **y** `story.md` quedó en `PLAN/DONE` o con `status: READY-FOR-IMPLEMENT` (valor anterior a 6.0.0), restaurar `status: PLAN` / `substatus: IN-PROGRESS` y emitir el aviso con el estado leído:
+**Guardia de cierre.** Antes del resumen, en cualquiera de las filas anteriores, leer `status`/`substatus` de `story.md`. Si el `verdict` de `analyze.md` no es `APPROVED` (incluye `NEEDS-CHANGES`, `verdict` inválido y `analyze.md` no generado) **y** `story.md` quedó en `PLAN/DONE`, restaurar `status: PLAN` / `substatus: IN-PROGRESS` y emitir el aviso con el estado leído:
 
 ```
 ⚠️ story.md estaba en <status>/<substatus> sin verdict APPROVED — restaurado a PLAN/IN-PROGRESS
 ```
 
-Por ejemplo, `⚠️ story.md estaba en PLAN/DONE sin verdict APPROVED — restaurado a PLAN/IN-PROGRESS`. Con `verdict: APPROVED` la guardia no hace nada ni emite el aviso. `story-plan` nunca escribe `PLAN/DONE` ni `READY-FOR-IMPLEMENT`: `PLAN/DONE` lo escribe solo `story-analyze`, y esta guardia solo actúa ante un fallo del gate. Continuar al resumen final en todos los casos.
+Por ejemplo, `⚠️ story.md estaba en PLAN/DONE sin verdict APPROVED — restaurado a PLAN/IN-PROGRESS`. Con `verdict: APPROVED` la guardia no hace nada ni emite el aviso. `story-plan` nunca escribe `PLAN/DONE`: `PLAN/DONE` lo escribe solo `story-analyze`, y esta guardia solo actúa ante un fallo del gate. Continuar al resumen final en todos los casos.
 
 ---
 
@@ -492,4 +492,4 @@ Nota: al re-ejecutar, cada sub-skill preguntará si deseas sobreescribir los art
 - Estado del workitem actualizado en `story.md`:
   - `PLAN / DONE` solo con `verdict: APPROVED` de `analyze.md` (lo escribe `story-analyze`)
   - Estado previo, normalmente `PLAN / IN-PROGRESS`, con `NEEDS-CHANGES` o `--skip-analyze`
-  - `PLAN / IN-PROGRESS` restaurado por la guardia si falta un `verdict: APPROVED` y la historia quedó en `PLAN / DONE` o en `READY-FOR-IMPLEMENT` (valor anterior a 6.0.0)
+  - `PLAN / IN-PROGRESS` restaurado por la guardia si falta un `verdict: APPROVED` y la historia quedó en `PLAN / DONE`

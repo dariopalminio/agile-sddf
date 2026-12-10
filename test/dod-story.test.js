@@ -26,7 +26,7 @@ const CUSTOM = path.join(EXAMPLES, 'dod-custom', 'docs', 'guardrails', 'dod-stor
 const dod = require(path.join(SKILL_DIR, 'scripts', 'dod-story.js'));
 const engine = require(ENGINE);
 
-const STAGE_SLUGS = ['specify', 'plan', 'implement', 'code-review', 'verify', 'acceptance', 'deliver'].map((s) => `dod-story-${s}`);
+const STAGE_SLUGS = ['specify', 'plan', 'implement', 'code-review', 'verify', 'deliver'].map((s) => `dod-story-${s}`);
 const DATE = '2026-09-24';
 
 function run(args) {
@@ -71,7 +71,7 @@ function guardrail(fields, body = '# DoD\n\n- [ ] criterio\n') {
   return `---\n${lines.join('\n')}\n---\n\n${body}`;
 }
 
-// Árbol mínimo con los siete DoD migrados, válidos, bajo `<repo>/docs/guardrails/`.
+// Árbol mínimo con los seis DoD migrados, válidos, bajo `<repo>/docs/guardrails/`.
 function saneDodRepo(t) {
   const repo = tempDir(t);
   const docs = path.join(repo, 'docs');
@@ -95,14 +95,14 @@ const details = (problems) => problems.map((p) => `${p.path} — ${p.detail}`);
 // UT-001…UT-004 — DOD_STAGES
 // ---------------------------------------------------------------------------
 
-test('UT-001 DOD_STAGES contiene las siete etapas en orden canónico', () => {
-  assert.deepEqual(dod.DOD_STAGES.map((s) => s.stage), ['specify', 'plan', 'implement', 'code-review', 'verify', 'acceptance', 'deliver']);
+test('UT-001 DOD_STAGES contiene las seis etapas en orden canónico', () => {
+  assert.deepEqual(dod.DOD_STAGES.map((s) => s.stage), ['specify', 'plan', 'implement', 'code-review', 'verify', 'deliver']);
   assert.ok(Object.isFrozen(dod.DOD_STAGES));
 });
 
 test('UT-002 cada DoD protege <ETAPA>/IN-PROGRESS → <ETAPA>/DONE y CODE-REVIEW precede a VERIFY', () => {
   const chain = dod.DOD_STAGES.filter((s) => s.kind === 'transition');
-  assert.deepEqual(chain.map((s) => s.status), ['SPECIFY', 'PLAN', 'IMPLEMENT', 'CODE-REVIEW', 'VERIFY', 'ACCEPTANCE']);
+  assert.deepEqual(chain.map((s) => s.status), ['SPECIFY', 'PLAN', 'IMPLEMENT', 'CODE-REVIEW', 'VERIFY']);
   for (const stage of chain) {
     assert.equal(stage.from, `${stage.status}/IN-PROGRESS`, stage.stage);
     assert.equal(stage.to, `${stage.status}/DONE`, stage.stage);
@@ -129,7 +129,7 @@ test('UT-004 enforcement warn solo en specify', () => {
 // UT-005…UT-018 — planDodMigration
 // ---------------------------------------------------------------------------
 
-test('UT-005 el planificador produce siete destinos create y el reemplazo del índice', () => {
+test('UT-005 el planificador produce seis destinos create y el reemplazo del índice', () => {
   const plan = planOf();
   assert.deepEqual(plan.entries.filter((e) => e.action === 'create').map((e) => e.slug), STAGE_SLUGS);
   assert.deepEqual(plan.entries.filter((e) => e.action === 'replace-index').map((e) => e.target), ['guardrails/dod-story-checklist.md']);
@@ -225,7 +225,7 @@ test('UT-016 origen que ya es índice deprecado', () => {
   const plan = planOf(index, existing);
   assert.equal(plan.alreadyIndex, true);
   assert.equal(entryOf(plan, 'dod-story-verify').action, 'no-source');
-  assert.equal(plan.entries.filter((e) => e.action === 'preserve').length, 6);
+  assert.equal(plan.entries.filter((e) => e.action === 'preserve').length, 5);
   assert.ok(!plan.entries.some((e) => e.action === 'create' || e.action === 'replace-index'));
 });
 
@@ -266,7 +266,8 @@ test('UT-018c formato de plantilla de consumidor: etapas H2 con subgrupos H3', (
   const plan = planOf(source);
   const created = plan.entries.filter((e) => e.action === 'create').map((e) => e.slug);
   assert.deepEqual(created, STAGE_SLUGS.filter((s) => s !== 'dod-story-deliver'));
-  assert.deepEqual(plan.unmigrated, [], 'DELIVER, COMPLETED y notas vacíos no bloquean');
+  assert.deepEqual(plan.unmigrated, ['🚦 ACCEPTANCE  (Definición de Hecho para la fase de Aceptación)'], 'la etapa retirada queda [NO MIGRADO]');
+  assert.ok(!plan.entries.some((entry) => entry.slug.endsWith('-acceptance')));
   const implement = entryOf(plan, 'dod-story-implement').content;
   assert.match(implement, /^## 💻 Criterios de Código$/m, 'los subgrupos H3 se conservan como H2');
   assert.equal(criteria(implement).length, criteria(source.slice(source.indexOf('## 🛠️ IMPLEMENT'), source.indexOf('## 🔍 CODE-REVIEW'))).length);
@@ -308,9 +309,6 @@ test('UT-018e etapas duplicadas bloquean la migración y preservan todos los cri
     '### VERIFY',
     '- [ ] Criterio de verificación',
     '',
-    '### ACCEPTANCE',
-    '- [ ] Criterio de acceptance',
-    '',
   ].join('\n');
   const monolith = path.join(docs, 'guardrails', 'dod-story-checklist.md');
   write(monolith, source);
@@ -342,7 +340,6 @@ const CONFIG = [
   "      implement: 'dod-story-implement'",
   '      code-review: dod-story-code-review',
   '      verify: dod-story-verify',
-  '      acceptance: dod-story-acceptance',
   '      deliver: dod-story-deliver',
   'verify:',
   '  unit:',
@@ -352,12 +349,23 @@ const CONFIG = [
 
 test('UT-019 readDodMapping: sección completa y ausente', () => {
   const mapping = dod.readDodMapping(CONFIG);
-  assert.equal(mapping.size, 7);
+  assert.equal(mapping.size, 6);
   assert.equal(mapping.get('specify'), 'dod-story-specify');
   assert.equal(mapping.get('plan'), 'dod-story-plan');
   assert.equal(mapping.get('implement'), 'dod-story-implement');
   assert.equal(dod.readDodMapping('root: docs\nverify:\n  unit:\n    command: x\n').size, 0);
-  assert.equal(dod.readDodMapping(CONFIG.replace(/\n/g, '\r\n')).size, 7);
+  assert.equal(dod.readDodMapping(CONFIG.replace(/\n/g, '\r\n')).size, 6);
+});
+
+test('UT-019b las plantillas de configuración mapean exactamente las etapas de DOD_STAGES', () => {
+  const paths = [
+    path.join(REPO_ROOT, 'sddf.config.yaml'),
+    path.join(REPO_ROOT, 'skills', 'sddf-init', 'assets', 'sddf.config.yaml.template'),
+    path.join(REPO_ROOT, 'skills', 'sddf-init', 'assets', 'sddf.config.yaml.example'),
+  ];
+  for (const file of paths) {
+    assert.deepEqual([...dod.readDodMapping(fs.readFileSync(file, 'utf8')).keys()], dod.DOD_STAGES.map((s) => s.stage), file);
+  }
 });
 
 test('UT-020 readDodMapping conserva claves desconocidas', () => {
@@ -393,7 +401,7 @@ test('UT-022 R2: el DoD declara una transición distinta de la de su etapa', (t)
 
 test('UT-023 R4–R7: mapeo, monolítico y skills', (t) => {
   const { repo, docs } = saneDodRepo(t);
-  write(path.join(repo, 'sddf.config.yaml'), 'guardrails:\n  dod:\n    story:\n      implement: dod-story-impl\n      deploy: dod-story-deploy\n');
+  write(path.join(repo, 'sddf.config.yaml'), 'guardrails:\n  dod:\n    story:\n      implement: dod-story-impl\n      acceptance: dod-story-po\n      deploy: dod-story-deploy\n');
   write(path.join(docs, 'guardrails', 'dod-story-checklist.md'), fs.readFileSync(MONOLITH, 'utf8'));
   const skills = path.join(repo, 'skills');
   write(path.join(skills, 'story-verify', 'SKILL.md'), '# story-verify\n\nSin sección.\n');
@@ -402,6 +410,7 @@ test('UT-023 R4–R7: mapeo, monolítico y skills', (t) => {
   write(path.join(skills, 'memory-system', 'SKILL.md'), '# memory-system\n\nMigra dod-story-checklist.md\n');
   const found = details(evaluate(docs, { skillsDir: skills }));
   assert.ok(found.includes('../sddf.config.yaml — implement: dod-story-impl — archivo inexistente'), found.join('\n'));
+  assert.ok(found.includes('../sddf.config.yaml — acceptance: etapa desconocida'), found.join('\n'));
   assert.ok(found.includes('../sddf.config.yaml — deploy: etapa desconocida'), found.join('\n'));
   assert.ok(found.includes('guardrails/dod-story-checklist.md — DoD monolítico sin migrar → /memory-system migrate --from=dod-monolithic'), found.join('\n'));
   assert.ok(found.includes('../skills/story-verify/SKILL.md — falta la sección DoD aplicable (dod-story-verify)'), found.join('\n'));
@@ -443,7 +452,7 @@ test('IT-002 primera migración de extremo a extremo', (t) => {
   assert.equal(result.status, 0, result.stderr);
   for (const slug of STAGE_SLUGS) assert.match(result.stdout, new RegExp(`\\[CREADO\\]\\s+guardrails/${slug}\\.md`));
   assert.match(result.stdout, /\[REEMPLAZADO\]\s+guardrails\/dod-story-checklist\.md — índice deprecado/);
-  assert.match(result.stdout, /creados: 7 · sobrescritos: 0 · preservados: 0 · reemplazados: 1/);
+  assert.match(result.stdout, /creados: 6 · sobrescritos: 0 · preservados: 0 · reemplazados: 1/);
   for (const slug of STAGE_SLUGS) {
     const bytes = fs.readFileSync(path.join(docs, 'guardrails', `${slug}.md`));
     assert.notDeepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf], `${slug} sin BOM`);
@@ -457,8 +466,8 @@ test('IT-003 re-ejecución idempotente y --dry-run', (t) => {
   const snapshot = Object.fromEntries(fs.readdirSync(path.join(docs, 'guardrails')).map((f) => [f, fs.readFileSync(path.join(docs, 'guardrails', f), 'utf8')]));
   const second = run(['migrate', '--root', docs, '--from', 'dod-monolithic', '--date', '2030-01-01']);
   assert.equal(second.status, 0, second.stderr);
-  assert.equal((second.stdout.match(/\[PRESERVADO\]/g) || []).length, 7);
-  assert.match(second.stdout, /creados: 0 · sobrescritos: 0 · preservados: 7 · reemplazados: 0/);
+  assert.equal((second.stdout.match(/\[PRESERVADO\]/g) || []).length, 6);
+  assert.match(second.stdout, /creados: 0 · sobrescritos: 0 · preservados: 6 · reemplazados: 0/);
   const dry = run(['migrate', '--root', docs, '--from', 'dod-monolithic', '--dry-run']);
   assert.equal(dry.status, 0, dry.stderr);
   assert.match(dry.stdout, /cambios pendientes: 0/);
@@ -522,9 +531,9 @@ test('IT-008 resolución de skillsDir en check', (t) => {
   assert.match(text([]), /skills: —/);
   write(path.join(repo, '.claude', 'skills', 'story-verify', 'SKILL.md'), '# sin sección\n');
   assert.match(text(['--cli-root', path.join(repo, '.claude')]), /falta la sección DoD aplicable \(dod-story-verify\)/);
-  write(path.join(repo, 'skills', 'story-acceptance', 'SKILL.md'), '# sin sección\n');
+  write(path.join(repo, 'skills', 'story-implement', 'SKILL.md'), '# sin sección\n');
   const auto = text([]);
-  assert.match(auto, /\.\.\/skills\/story-acceptance\/SKILL\.md/);
+  assert.match(auto, /\.\.\/skills\/story-implement\/SKILL\.md/);
   assert.doesNotMatch(auto, /story-verify/, '<REPO_ROOT>/skills tiene precedencia sobre --cli-root');
   const explicit = path.join(repo, 'otros');
   write(path.join(explicit, 'story-code-review', 'SKILL.md'), '# sin sección\n');
@@ -542,7 +551,7 @@ test('IT-009 override de consumidor por config', (t) => {
   assert.deepEqual(details(evaluate(docs)), ['guardrails/dod-story-implement-acme.md — to: PLAN/DONE — se esperaba IMPLEMENT/DONE']);
 });
 
-test('E2E-002 los nueve skills del pipeline declaran solo el DoD de su etapa', () => {
+test('E2E-002 los ocho skills del pipeline declaran solo el DoD de su etapa', () => {
   const expected = new Map([
     ['story-specify', 'dod-story-specify'],
     ['story-plan', 'dod-story-plan'],
@@ -552,7 +561,6 @@ test('E2E-002 los nueve skills del pipeline declaran solo el DoD de su etapa', (
     ['story-implement-tasks', 'dod-story-implement'],
     ['story-code-review', 'dod-story-code-review'],
     ['story-verify', 'dod-story-verify'],
-    ['story-acceptance', 'dod-story-acceptance'],
   ]);
 
   for (const [skill, slug] of expected) {

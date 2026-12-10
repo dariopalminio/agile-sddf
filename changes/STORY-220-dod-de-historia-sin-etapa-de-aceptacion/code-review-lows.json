@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "generated": "2026-12-08",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "docs/index.md:475-475",
+      "description": "Entrada del índice renderiza el valor de title: del template archivado con su comentario YAML inline incluido",
+      "hash": "18e1adb372988363"
+    },
+    {
+      "id": "L2",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-220-dod-de-historia-sin-etapa-de-aceptacion/story.md:41-41",
+      "description": "AC-2/AC-4: ningún test automatizado ni eval ejecuta el escenario criterio del PO + respuesta n → entrega bloqueada",
+      "hash": "2e05dcbd3730062f"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-220-dod-de-historia-sin-etapa-de-aceptacion/story.md:49-49",
+      "description": "AC-3/Regla-1: ningún test de node --test fija el contrato documental de dod-story-deliver.md",
+      "hash": "6c777d818b55c724"
+    },
+    {
+      "id": "L4",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-220-dod-de-historia-sin-etapa-de-aceptacion/design.md:89-89",
+      "description": "design.md cita líneas 280 y 284 de sddf-constitution/SKILL.md; las ocurrencias reales están en 279 y 283",
+      "hash": "c495941b3f588f5c"
+    },
+    {
+      "id": "L5",
+      "reviewer": "security-reviewer",
+      "location": ".gitignore:1-62",
+      "description": "__pycache__/ no está en .gitignore pese a que el repo contiene código Python (sec-gitignore-coverage)",
+      "hash": "4271fc9041fde787"
+    },
+    {
+      "id": "L6",
+      "reviewer": "security-reviewer",
+      "location": "skills/memory-system/scripts/dod-story.js:269-269",
+      "description": "Salida de migrate interpola toPosix(args.root) sin normalizar: con --root absoluto, la ruta absoluta del host se imprime en stdout",
+      "hash": "668ceb37c32ac5ca"
+    }
+  ]
+}

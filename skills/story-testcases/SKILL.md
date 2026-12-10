@@ -67,7 +67,7 @@ testcases.md   → casos de prueba tipificados y trazables  ← aquí
 - **No ejecuta pruebas automáticas:** eso corresponde a `story-verify`
 - **No revisa código:** eso corresponde a `story-code-review`
 - **No Actualizar el frontmatter de `story.md`**
-- **Idempotente:** ejecutable múltiples veces; preserva historial en `acceptance-report.md`
+- **Idempotente:** ejecutable múltiples veces; si `testcases.md` ya existe, pregunta antes de regenerarlo (Paso 1d), salvo con `--force`
 - **NO modifique ningún archivo existente en el código fuente** (estamos diseñando pruebas de la implementación, no implementando los artefactos técnicos)
 - **NO genere código**; estamos aceptando la implementación, no implementando los artefactos técnicos
 - **Encoding**: All generated `.md` files MUST be saved as **UTF-8 without BOM**. 

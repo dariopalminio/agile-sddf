@@ -18,10 +18,10 @@ Un equipo que llega desde un proceso SDLC tradicional reconoce sus seis fases; S
 | Requirement | `SPECIFY` | — |
 | Design | `PLAN` | Agrupa diseño técnico, casos de prueba y tasking en un solo estado con tres artefactos. |
 | Development | `IMPLEMENT` + `CODE-REVIEW` | La revisión es un gate independiente con su propio retroceso, no el final de la codificación. |
-| Verification & Validation | `VERIFY` + `ACCEPTANCE` | Separa lo que verifica una máquina (pruebas automáticas) de lo que valida una persona (criterios de aceptación). |
+| Verification & Validation | `VERIFY` | Una sola etapa: `story-verify` comprueba los criterios de aceptación con pruebas o con una sesión manual guiada. La aceptación del Product Owner, si el equipo la exige, es un criterio del DoD de `DELIVER` (ADR-0025). |
 | Deploy | `DELIVER` | — |
 | Done / Maintenance | `COMPLETED` | — |
 
-`CANCELED` no tiene equivalente en el SDLC clásico: es el terminal de una historia abandonada sin entregar. Entre el diseño y la codificación no hay un estado de cola. `PLAN/DONE` significa lista para implementar, y la cola de listos es una consulta ([[workflows-sin-estados-buffer]], ADR-0022).
+`CANCELED` no tiene equivalente en el SDLC clásico: es el terminal de una historia abandonada sin entregar. Entre el diseño y la codificación no hay un estado de cola. `PLAN/DONE` significa lista para implementar, y la cola de listos es una consulta ([[workflow-de-historia-sin-acceptance]], ADR-0025).
 
 Para el detalle de cada estado, sus actores y sus transiciones, ver [[state-machine]].

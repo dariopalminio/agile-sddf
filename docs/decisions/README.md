@@ -68,6 +68,7 @@ Si la decisión afecta a una sola historia, regístrala en la sección `## Decis
 | [ADR-0019](ADR-0019-layout-fijo-con-archivo-de-epicas.md) | Layout fijo de tres raíces con archivo de historias y épicas cerradas | SUPERSEDED → [ADR-0023](ADR-0023-separar-changes-de-specs.md) | 2026-10-30 |
 | [ADR-0020](ADR-0020-contratos-centralizados-para-spec-living.md) | Contratos centralizados en OpenAPI/AsyncAPI para specs/ | PROPOSED | 2026-11-03 |
 | [ADR-0021](ADR-0021-guia-de-revision-review-md.md) | Guía de revisión por proyecto en REVIEW.md | ACCEPTED | 2026-11-10 |
-| [ADR-0022](ADR-0022-workflows-sin-estados-buffer.md) | Workflows de Story y Epic sin estados buffer | ACCEPTED | 2026-11-14 |
+| [ADR-0022](ADR-0022-workflows-sin-estados-buffer.md) | Workflows de Story y Epic sin estados buffer | SUPERSEDED → [ADR-0025](ADR-0025-workflow-de-historia-sin-acceptance.md) | 2026-11-14 |
 | [ADR-0023](ADR-0023-separar-changes-de-specs.md) | Separar los cambios en curso de la especificación viva | ACCEPTED | 2026-11-17 |
 | [ADR-0024](ADR-0024-desglose-por-costo-total-y-tipo-docs.md) | Desglose de épicas por costo total y tipo de historia docs | ACCEPTED | 2026-11-28 |
+| [ADR-0025](ADR-0025-workflow-de-historia-sin-acceptance.md) | Workflow de historia sin ACCEPTANCE | ACCEPTED | 2026-12-08 |

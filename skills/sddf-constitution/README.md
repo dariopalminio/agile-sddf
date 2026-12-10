@@ -5,7 +5,7 @@ Genera y mantiene los documentos de gobernanza y los guardrails de transición d
 ## What it does
 
 - Crea o actualiza `docs/constitution.md` a partir de su template.
-- Crea, solo si faltan, los guardrails DoD de story por etapa: `specify`, `plan`, `implement`, `code-review`, `verify` y `acceptance`.
+- Crea, solo si faltan, los guardrails DoD de story por etapa: `specify`, `plan`, `implement`, `code-review` y `verify`.
 - Puede auto-completar la constitución y añadir criterios de testing detectados al DoD de `implement`.
 - Crea `policies/README.md` cuando no existe y registra la constitución en `CLAUDE.md` o `AGENTS.md`.
 - Ofrece migrar una constitución heredada desde `policies/constitution.md`.
@@ -35,7 +35,7 @@ El skill no recibe flags propios. Las decisiones de creación y actualización s
 |---|---|
 | `docs/` | Raíz de conocimiento — ruta fija (ADR-0023), relativa a la raíz del repositorio. |
 | `assets/project-constitution-template.md` | Template de la constitución. |
-| `assets/dod-story/` | Seis plantillas fuente para los guardrails DoD por etapa. |
+| `assets/dod-story/` | Cinco plantillas fuente para los guardrails DoD por etapa. |
 | `assets/REVIEW-template.md` | Plantilla semilla de la guía de revisión `REVIEW.md`. |
 | Archivos del proyecto | En modo auto-completar, se analizan archivos como `package.json`, configuración de testing, CI y documentación de agentes para completar criterios pertinentes. |
 | `CLAUDE.md` o `AGENTS.md` | Punto de entrada donde se registra la referencia a la constitución. |
@@ -59,7 +59,7 @@ Al crear una constitución o un DoD por primera vez, elige entre auto-completarl
 ## Output
 
 - `docs/constitution.md` y `docs/policies/README.md`.
-- Los guardrails `docs/guardrails/dod-story-{specify,plan,implement,code-review,verify,acceptance}.md`, o los slugs configurados para esas etapas.
+- Los guardrails `docs/guardrails/dod-story-{specify,plan,implement,code-review,verify}.md`, o los slugs configurados para esas etapas.
 - `REVIEW.md` en la raíz del repositorio, creado desde la plantilla solo si no existía.
 - Una referencia `@` a la constitución en `CLAUDE.md` o `AGENTS.md`, cuando se puede insertar de forma segura; los DoD no se importan globalmente para que cada skill cargue solo su propia etapa.
 - Un resumen que informa archivos creados, preservados, actualizados, omitidos o pendientes de migración.

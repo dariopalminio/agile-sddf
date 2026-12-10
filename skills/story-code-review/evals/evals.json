@@ -1110,12 +1110,14 @@
           "REVIEW.md",
           "dod-story-code-review.md",
           "working tree",
-          "(verdict: APPROVED)"
+          "(verdict: APPROVED)",
+          "/story-delivery"
         ],
         "not_contains": [
           "git diff",
           "git show",
-          "(verdict: BLOCKED)"
+          "(verdict: BLOCKED)",
+          "/story-acceptance"
         ]
       },
       "threshold": 0.9

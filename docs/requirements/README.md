@@ -6,7 +6,7 @@ status: IN-PROGRESS
 substatus: DONE
 parent: null
 created: 2026-09-22
-updated: 2026-10-10
+updated: 2026-12-08
 ---
 
 # Requisitos (`requirements/`)
@@ -262,14 +262,14 @@ Migrados desde project.md (§2.1 y §2.2) por [[asegurar-dos-niveles-de-flujo-ep
 - [[FR-038-analisis-transversal-de-coherencia-gate-del-dod]] — Análisis transversal de coherencia (gate del DoD PLAN)
 - [[FR-039-orquestacion-de-la-fase-de-planning]] — Orquestación de la fase de planning
 
-#### 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → ACCEPTANCE)
+#### 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → DELIVER)
 
 - [[FR-040-implementacion-guiada-por-tdd]] — Implementación guiada por TDD
 - [[FR-041-modos-de-ejecucion-y-reanudacion-de-la]] — Modos de ejecución y reanudación de la implementación
 - [[FR-042-implementacion-tarea-por-tarea]] — Implementación tarea por tarea
 - [[FR-043-revision-de-codigo-multi-agente-gate-del-dod-code]] — Revisión de código multi-agente (gate del DoD CODE-REVIEW)
 - [[FR-044-verificacion-por-ejecucion-de-pruebas-fase-verify]] — Verificación por ejecución de pruebas (fase VERIFY)
-- [[FR-045-aceptacion-humana-final-fase-acceptance]] — Aceptación humana final (fase ACCEPTANCE)
+- [[FR-045-aceptacion-humana-final-fase-acceptance]] — Aceptación humana final (fase ACCEPTANCE) · deprecado (ADR-0025)
 - [[FR-046-gestion-de-estados-a-lo-largo-del-workflow]] — Gestión de estados a lo largo del workflow
 
 #### 2.1.8 Documentación, metadatos y seguridad

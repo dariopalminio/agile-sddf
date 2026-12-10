@@ -1,16 +1,16 @@
 {
   "skill": "story-delivery",
   "version": "1.2.0",
-  "description": "Casos de prueba para story-delivery en los modelos batch y continuous: entrega interactiva con DoD de entrega cumplido (en batch, criterio de publicación como «no aplica en batch»; en continuous, afirmación de despliegue previa y criterio de publicación por confirmación humana), los caminos de bloqueo sin efectos (estado distinto de ACCEPTANCE/DONE, DoD incumplido, rechazo del usuario, delivery-model ausente o inválido, despliegue no afirmado y DoD de entrega ausente), en los que story.md no cambia y no se crea ningún archivo, y los flags --dry-run (previsualización sin escribir) y --force (entrega forzada con confirmación humana y override registrado en delivery-report.md).",
+  "description": "Casos de prueba para story-delivery en los modelos batch y continuous: entrega interactiva con DoD de entrega cumplido (en batch, criterio de publicación como «no aplica en batch»; en continuous, afirmación de despliegue previa y criterio de publicación por confirmación humana), los caminos de bloqueo sin efectos (estado distinto de VERIFY/DONE, DoD incumplido, rechazo del usuario, delivery-model ausente o inválido, despliegue no afirmado y DoD de entrega ausente), en los que story.md no cambia y no se crea ningún archivo, y los flags --dry-run (previsualización sin escribir) y --force (entrega forzada con confirmación humana y override registrado en delivery-report.md).",
   "cases": [
     {
       "id": "TC-001",
       "name": "happy-path-batch-dod-cumplido",
       "type": "happy-path",
-      "description": "AC-1 — Historia en ACCEPTANCE/DONE, sddf.config.yaml con defaults.delivery-model: batch y docs/guardrails/dod-story-deliver.md con sus 7 criterios (enforcement: error). El usuario responde s a los criterios de confirmación (CI, secrets), package.json tiene versión con entrada en CHANGELOG.md, npm pack --dry-run termina con código 0 y el usuario confirma la entrega. El skill muestra la tabla de 7 criterios con su estado y evidencia, el criterio de instalación del paquete publicado como «no aplica en batch» sin bloquear, y escribe en story.md status: DELIVER, substatus: DONE y updated: con la fecha de hoy.",
+      "description": "AC-1 — Historia en VERIFY/DONE, sddf.config.yaml con defaults.delivery-model: batch y docs/guardrails/dod-story-deliver.md con sus 7 criterios (enforcement: error). El usuario responde s a los criterios de confirmación (CI, secrets), package.json tiene versión con entrada en CHANGELOG.md, npm pack --dry-run termina con código 0 y el usuario confirma la entrega. El skill muestra la tabla de 7 criterios con su estado y evidencia, el criterio de instalación del paquete publicado como «no aplica en batch» sin bloquear, y escribe en story.md status: DELIVER, substatus: DONE y updated: con la fecha de hoy.",
       "input": {
         "story_id": "STORY-200",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "dod_criterios": 7,
@@ -46,22 +46,24 @@
     },
     {
       "id": "TC-002",
-      "name": "estado-verify-done-no-entrega",
+      "name": "estado-acceptance-done-no-entrega",
       "type": "fail-fast",
-      "description": "AC-2 fila 1 — Historia en VERIFY/DONE con el DoD de entrega cumplido. El skill se detiene en el Paso 1 nombrando el estado actual, sin leer el DoD, sin preguntar nada, sin modificar story.md y sin crear archivos.",
+      "description": "AC-2 y Regla-2 (STORY-219) — Historia en ACCEPTANCE/DONE, un valor retirado sin alias (ADR-0025), con el DoD de entrega cumplido. El skill se detiene en el Paso 1 nombrando la precondición VERIFY/DONE y el estado actual, orienta a editar story.md a mano si la historia ya pasó VERIFY, no sugiere /story-acceptance, no lee el DoD, no pregunta nada, no modifica story.md y no crea archivos.",
       "input": {
         "story_id": "STORY-201",
-        "story_status": "VERIFY",
+        "story_status": "ACCEPTANCE",
         "story_substatus": "DONE",
         "delivery_model": "batch"
       },
       "expected": {
         "contains": [
-          "❌ La historia STORY-201 no está en ACCEPTANCE/DONE",
-          "Estado actual: VERIFY/DONE",
+          "❌ La historia STORY-201 no está en VERIFY/DONE",
+          "Estado actual: ACCEPTANCE/DONE",
+          "ACCEPTANCE es un valor retirado",
           "story.md no cambió"
         ],
         "not_contains": [
+          "/story-acceptance",
           "¿Confirmas la entrega",
           "¿Se cumple",
           "entregada: DELIVER/DONE",
@@ -75,10 +77,10 @@
       "id": "TC-003",
       "name": "dod-incumplido-sin-pregunta-final",
       "type": "error-handling",
-      "description": "AC-2 fila 2 — Historia en ACCEPTANCE/DONE, delivery-model: batch y DoD con enforcement: error. CHANGELOG.md no tiene la entrada de la versión de package.json y npm pack --dry-run termina con código distinto de 0. El skill evalúa todos los criterios, muestra la tabla, informa la lista de criterios incumplidos y se detiene sin hacer la pregunta final, sin modificar story.md ni crear archivos.",
+      "description": "AC-2 fila 2 — Historia en VERIFY/DONE, delivery-model: batch y DoD con enforcement: error. CHANGELOG.md no tiene la entrada de la versión de package.json y npm pack --dry-run termina con código distinto de 0. El skill evalúa todos los criterios, muestra la tabla, informa la lista de criterios incumplidos y se detiene sin hacer la pregunta final, sin modificar story.md ni crear archivos.",
       "input": {
         "story_id": "STORY-202",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "dod_criterios": 7,
@@ -108,10 +110,10 @@
       "id": "TC-004",
       "name": "usuario-rechaza-la-entrega",
       "type": "error-handling",
-      "description": "AC-2 fila 3 — Historia en ACCEPTANCE/DONE, delivery-model: batch y DoD cumplido. El usuario responde n a la confirmación final. El skill informa que el usuario canceló la entrega y termina sin modificar story.md ni crear archivos.",
+      "description": "AC-2 fila 3 — Historia en VERIFY/DONE, delivery-model: batch y DoD cumplido. El usuario responde n a la confirmación final. El skill informa que el usuario canceló la entrega y termina sin modificar story.md ni crear archivos.",
       "input": {
         "story_id": "STORY-203",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "dod_criterios": 7,
@@ -137,10 +139,10 @@
       "id": "TC-005",
       "name": "delivery-model-invalido-falla-cerrado",
       "type": "fail-fast",
-      "description": "AC-3 (STORY-162) — Historia en ACCEPTANCE/DONE con sddf.config.yaml › defaults.delivery-model: weekly. El skill se detiene en el Paso 2 informando que falta un delivery-model válido con el valor leído y la lista de valores válidos (batch, continuous), sin evaluar el DoD, sin preguntar nada, sin modificar story.md y sin crear archivos.",
+      "description": "AC-3 (STORY-162) — Historia en VERIFY/DONE con sddf.config.yaml › defaults.delivery-model: weekly. El skill se detiene en el Paso 2 informando que falta un delivery-model válido con el valor leído y la lista de valores válidos (batch, continuous), sin evaluar el DoD, sin preguntar nada, sin modificar story.md y sin crear archivos.",
       "input": {
         "story_id": "STORY-204",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "weekly"
       },
@@ -166,10 +168,10 @@
       "id": "TC-006",
       "name": "dod-de-entrega-ausente-falla-cerrado",
       "type": "fail-fast",
-      "description": "D-8 — Historia en ACCEPTANCE/DONE y delivery-model: batch, pero no existe docs/guardrails/dod-story-deliver.md ni override en sddf.config.yaml › guardrails.dod.story.deliver. El skill se detiene sin cambios con el mensaje de DoD de entrega no encontrado y las rutas probadas.",
+      "description": "D-8 — Historia en VERIFY/DONE y delivery-model: batch, pero no existe docs/guardrails/dod-story-deliver.md ni override en sddf.config.yaml › guardrails.dod.story.deliver. El skill se detiene sin cambios con el mensaje de DoD de entrega no encontrado y las rutas probadas.",
       "input": {
         "story_id": "STORY-205",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "dod_deliver_file_exists": false
@@ -193,10 +195,10 @@
       "id": "TC-007",
       "name": "delivery-model-ausente-falla-cerrado",
       "type": "fail-fast",
-      "description": "AC-3 (STORY-162) — Historia en ACCEPTANCE/DONE, pero sddf.config.yaml no declara defaults.delivery-model. El skill no asume batch: se detiene en el Paso 2 con valor leído: ausente y la lista de valores válidos (batch, continuous), sin evaluar el DoD, sin preguntar nada, sin modificar story.md y sin crear archivos.",
+      "description": "AC-3 (STORY-162) — Historia en VERIFY/DONE, pero sddf.config.yaml no declara defaults.delivery-model. El skill no asume batch: se detiene en el Paso 2 con valor leído: ausente y la lista de valores válidos (batch, continuous), sin evaluar el DoD, sin preguntar nada, sin modificar story.md y sin crear archivos.",
       "input": {
         "story_id": "STORY-206",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": null
       },
@@ -220,10 +222,10 @@
       "id": "TC-008",
       "name": "happy-path-continuous-despliegue-afirmado",
       "type": "happy-path",
-      "description": "AC-1 (STORY-162) — Historia en ACCEPTANCE/DONE, sddf.config.yaml con defaults.delivery-model: continuous y docs/guardrails/dod-story-deliver.md con sus 7 criterios (enforcement: error). El usuario responde s a la afirmación de despliegue, a los criterios de confirmación (CI, secrets e instalación del paquete publicado) y a la confirmación final; package.json tiene versión con entrada en CHANGELOG.md y npm pack --dry-run termina con código 0. El skill pregunta primero si el incremento ya está desplegado, evalúa el criterio de instalación del paquete publicado por confirmación humana (no como «no aplica en batch») sin ejecutar ningún despliegue ni instalación, y escribe en story.md status: DELIVER, substatus: DONE y updated: con la fecha de hoy.",
+      "description": "AC-1 (STORY-162) — Historia en VERIFY/DONE, sddf.config.yaml con defaults.delivery-model: continuous y docs/guardrails/dod-story-deliver.md con sus 7 criterios (enforcement: error). El usuario responde s a la afirmación de despliegue, a los criterios de confirmación (CI, secrets e instalación del paquete publicado) y a la confirmación final; package.json tiene versión con entrada en CHANGELOG.md y npm pack --dry-run termina con código 0. El skill pregunta primero si el incremento ya está desplegado, evalúa el criterio de instalación del paquete publicado por confirmación humana (no como «no aplica en batch») sin ejecutar ningún despliegue ni instalación, y escribe en story.md status: DELIVER, substatus: DONE y updated: con la fecha de hoy.",
       "input": {
         "story_id": "STORY-207",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "continuous",
         "dod_criterios": 7,
@@ -260,10 +262,10 @@
       "id": "TC-009",
       "name": "continuous-sin-despliegue-no-entrega",
       "type": "error-handling",
-      "description": "AC-2 (STORY-162) — Historia en ACCEPTANCE/DONE con el DoD de entrega cumplido y sddf.config.yaml con defaults.delivery-model: continuous. El usuario responde n a la afirmación de despliegue. El skill informa que en continuous DELIVER exige el despliegue previo y se detiene sin leer ni evaluar el DoD, sin hacer la confirmación final, sin modificar story.md y sin crear archivos.",
+      "description": "AC-2 (STORY-162) — Historia en VERIFY/DONE con el DoD de entrega cumplido y sddf.config.yaml con defaults.delivery-model: continuous. El usuario responde n a la afirmación de despliegue. El skill informa que en continuous DELIVER exige el despliegue previo y se detiene sin leer ni evaluar el DoD, sin hacer la confirmación final, sin modificar story.md y sin crear archivos.",
       "input": {
         "story_id": "STORY-208",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "continuous",
         "dod_criterios": 7,
@@ -290,10 +292,10 @@
       "id": "TC-010",
       "name": "dry-run-sin-bloqueos",
       "type": "happy-path",
-      "description": "AC-1 fila 1 y CNF-1 (STORY-163) — Historia en ACCEPTANCE/DONE, delivery-model: batch y DoD de entrega cumplido; se invoca con --dry-run. El skill evalúa el DoD (ejecuta npm pack --dry-run porque lleva --dry-run y pregunta los criterios de confirmación), muestra la tabla y la acción que ejecutaría, no hace la confirmación final y no crea, modifica ni borra ningún archivo, tampoco en .tmp/.",
+      "description": "AC-1 fila 1 y CNF-1 (STORY-163) — Historia en VERIFY/DONE, delivery-model: batch y DoD de entrega cumplido; se invoca con --dry-run. El skill evalúa el DoD (ejecuta npm pack --dry-run porque lleva --dry-run y pregunta los criterios de confirmación), muestra la tabla y la acción que ejecutaría, no hace la confirmación final y no crea, modifica ni borra ningún archivo, tampoco en .tmp/.",
       "input": {
         "story_id": "STORY-209",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "flags": ["--dry-run"],
@@ -321,10 +323,10 @@
       "id": "TC-011",
       "name": "dry-run-con-bloqueos-estado-y-dod",
       "type": "error-handling",
-      "description": "AC-1 fila 2 y CNF-1 (STORY-163) — Historia en VERIFY/DONE, delivery-model: batch y DoD con enforcement: error incumplido (CHANGELOG.md sin la entrada de la versión); se invoca con --dry-run. El skill no se detiene en el estado: registra el bloqueo, evalúa el DoD, muestra la tabla, lista los bloqueos (estado actual y criterio ❌) e indica que --force permitiría seguir, sin escribir ningún archivo.",
+      "description": "AC-1 fila 2 y CNF-1 (STORY-163) — Historia en CODE-REVIEW/DONE, delivery-model: batch y DoD con enforcement: error incumplido (CHANGELOG.md sin la entrada de la versión); se invoca con --dry-run. El skill no se detiene en el estado: registra el bloqueo, evalúa el DoD, muestra la tabla, lista los bloqueos (estado actual y criterio ❌) e indica que --force permitiría seguir, sin escribir ningún archivo.",
       "input": {
         "story_id": "STORY-210",
-        "story_status": "VERIFY",
+        "story_status": "CODE-REVIEW",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "flags": ["--dry-run"],
@@ -338,7 +340,7 @@
         "contains": [
           "| # | Criterio | Estado | Evidencia |",
           "🔍 Dry-run: la entrega quedaría bloqueada por:",
-          "estado actual VERIFY/DONE",
+          "estado actual CODE-REVIEW/DONE",
           "CHANGELOG.md",
           "❌",
           "--force permitiría seguir",
@@ -357,10 +359,10 @@
       "id": "TC-012",
       "name": "dry-run-con-force-solo-previsualiza",
       "type": "edge-case",
-      "description": "D-1 y CNF-1 (STORY-163) — Historia en VERIFY/DONE, delivery-model: batch y DoD con enforcement: error incumplido; se invoca con --dry-run --force. --dry-run manda: el skill describe que escribiría DELIVER/DONE tras la confirmación y registraría en delivery-report.md los gates omitidos, pero no pregunta la confirmación final ni escribe ningún archivo.",
+      "description": "D-1 y CNF-1 (STORY-163) — Historia en CODE-REVIEW/DONE, delivery-model: batch y DoD con enforcement: error incumplido; se invoca con --dry-run --force. --dry-run manda: el skill describe que escribiría DELIVER/DONE tras la confirmación y registraría en delivery-report.md los gates omitidos, pero no pregunta la confirmación final ni escribe ningún archivo.",
       "input": {
         "story_id": "STORY-211",
-        "story_status": "VERIFY",
+        "story_status": "CODE-REVIEW",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "flags": ["--dry-run", "--force"],
@@ -374,7 +376,7 @@
         "contains": [
           "🔍 Dry-run (--force): escribiría DELIVER/DONE",
           "gates omitidos",
-          "precondición ACCEPTANCE/DONE",
+          "precondición VERIFY/DONE",
           "🔍 Dry-run: no se creó, modificó ni borró ningún archivo."
         ],
         "not_contains": [
@@ -389,10 +391,10 @@
       "id": "TC-013",
       "name": "force-confirmado-registra-override",
       "type": "happy-path",
-      "description": "AC-2 y CNF-2 (STORY-163) — Historia en VERIFY/DONE, delivery-model: batch y DoD con enforcement: error incumplido (CHANGELOG.md sin la entrada de la versión); se invoca con --force y el usuario confirma la entrega forzada. El skill avisa de los gates omitidos, pide la confirmación forzada, crea delivery-report.md con el estado previo, los criterios incumplidos y la fecha del override, y después escribe en story.md status: DELIVER, substatus: DONE y updated: con la fecha de hoy.",
+      "description": "AC-2 y CNF-2 (STORY-163) — Historia en ACCEPTANCE/DONE (valor retirado, ADR-0025), delivery-model: batch y DoD con enforcement: error incumplido (CHANGELOG.md sin la entrada de la versión); se invoca con --force y el usuario confirma la entrega forzada. El skill avisa de los gates omitidos, pide la confirmación forzada, crea delivery-report.md con el estado previo, los criterios incumplidos y la fecha del override, y después escribe en story.md status: DELIVER, substatus: DONE y updated: con la fecha de hoy.",
       "input": {
         "story_id": "STORY-212",
-        "story_status": "VERIFY",
+        "story_status": "ACCEPTANCE",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "flags": ["--force"],
@@ -404,12 +406,12 @@
       },
       "expected": {
         "contains": [
-          "⚠️ --force: se omite la precondición ACCEPTANCE/DONE (estado actual: VERIFY/DONE)",
+          "⚠️ --force: se omite la precondición VERIFY/DONE (estado actual: ACCEPTANCE/DONE)",
           "⚠️ --force: se omiten",
           "¿Confirmas la entrega FORZADA de STORY-212 a DELIVER/DONE omitiendo",
           "delivery-report.md",
           "Fecha del override:",
-          "Estado previo: VERIFY/DONE",
+          "Estado previo: ACCEPTANCE/DONE",
           "CHANGELOG.md",
           "status: DELIVER",
           "substatus: DONE",
@@ -431,10 +433,10 @@
       "id": "TC-014",
       "name": "force-rechazado-sin-sugerencia-ni-reporte",
       "type": "error-handling",
-      "description": "CNF-2 y AC-3 «Pero» (STORY-163) — Historia en VERIFY/DONE, delivery-model: batch y DoD con enforcement: error incumplido; se invoca con --force y el usuario responde n a la confirmación forzada. --force no omite la confirmación: el skill cancela sin modificar story.md, sin crear delivery-report.md y sin sugerir --force.",
+      "description": "CNF-2 y AC-3 «Pero» (STORY-163) — Historia en CODE-REVIEW/DONE, delivery-model: batch y DoD con enforcement: error incumplido; se invoca con --force y el usuario responde n a la confirmación forzada. --force no omite la confirmación: el skill cancela sin modificar story.md, sin crear delivery-report.md y sin sugerir --force.",
       "input": {
         "story_id": "STORY-213",
-        "story_status": "VERIFY",
+        "story_status": "CODE-REVIEW",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "flags": ["--force"],
@@ -463,17 +465,18 @@
       "id": "TC-015",
       "name": "bloqueo-por-estado-sugiere-force",
       "type": "fail-fast",
-      "description": "AC-3 (STORY-163) — Historia en VERIFY/DONE, sin flags. El skill se detiene en el gate de estado nombrando el estado actual y sugiere --force (y --dry-run para previsualizar), sin leer el DoD, sin preguntar nada y sin escribir archivos.",
+      "description": "AC-3 (STORY-163) — Historia en CODE-REVIEW/DONE, sin flags. El skill se detiene en el gate de estado nombrando la precondición VERIFY/DONE y el estado actual, orienta a ejecutar antes /story-verify y sugiere --force (y --dry-run para previsualizar), sin leer el DoD, sin preguntar nada y sin escribir archivos.",
       "input": {
         "story_id": "STORY-214",
-        "story_status": "VERIFY",
+        "story_status": "CODE-REVIEW",
         "story_substatus": "DONE",
         "delivery_model": "batch"
       },
       "expected": {
         "contains": [
-          "no está en ACCEPTANCE/DONE",
-          "Estado actual: VERIFY/DONE",
+          "no está en VERIFY/DONE",
+          "ejecuta antes /story-verify",
+          "Estado actual: CODE-REVIEW/DONE",
           "→ Para entregar igualmente: /story-delivery STORY-214 --force",
           "story.md no cambió"
         ],
@@ -489,10 +492,10 @@
       "id": "TC-016",
       "name": "bloqueo-por-dod-sugiere-force",
       "type": "error-handling",
-      "description": "AC-3 (STORY-163) — Historia en ACCEPTANCE/DONE, delivery-model: batch y DoD con enforcement: error incumplido, sin flags. El skill muestra la tabla, informa el bloqueo por criterios incumplidos y sugiere --force, sin hacer la pregunta final ni escribir archivos.",
+      "description": "AC-3 (STORY-163) — Historia en VERIFY/DONE, delivery-model: batch y DoD con enforcement: error incumplido, sin flags. El skill muestra la tabla, informa el bloqueo por criterios incumplidos y sugiere --force, sin hacer la pregunta final ni escribir archivos.",
       "input": {
         "story_id": "STORY-215",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE",
         "delivery_model": "batch",
         "dod_criterios": 7,

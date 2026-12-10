@@ -31,7 +31,7 @@ story-plan → story-testcases → story-implement (ciclo TDD completo) → stor
 **Qué hace este skill:**
 - Con `kind: docs`, compone `/story-implement-tasks` (0c.1b) en la misma sesión para aplicar cada tarea y ejecutar su comando de verificación, sin fase RED ni generación de pruebas desde story.md/design.md. Los pasos TDD siguientes corresponden a otros kind.
 - Resuelve `REPO_ROOT` y `CLI_ROOT` localmente como Paso 0 (layout fijo, ADR-0023)
-- **Paso 0c:** gate de estado (`PLAN/DONE`, `IMPLEMENT/TODO` como entrada del rework devuelto por `story-code-review`, `story-verify` o `story-acceptance`, `IMPLEMENT/IN-PROGRESS`, o el valor legado de la ventana de transición, que se acepta con un aviso y se trata como `IMPLEMENT/TODO` o `PLAN/DONE` según exista `implement-report.md`, ADR-0022), detección del modo rework por presencia de `fix-directives.md` (ronda, hallazgos y lista blanca) y transición de `story.md` a `IMPLEMENT/IN-PROGRESS` antes de leer `sddf.config.yaml`
+- **Paso 0c:** gate de estado (`PLAN/DONE`, `IMPLEMENT/TODO` como entrada del rework devuelto por `story-code-review` o `story-verify`, `IMPLEMENT/IN-PROGRESS`; cualquier otro par se rechaza listando los tres estados admitidos), detección del modo rework por presencia de `fix-directives.md` (ronda, hallazgos y lista blanca) y transición de `story.md` a `IMPLEMENT/IN-PROGRESS` antes de leer `sddf.config.yaml`
 - **Fase RED:** Lee `implement.test_generators` de `sddf.config.yaml`; valida skills (fail-fast); resuelve artefactos (`testcases.md` o fallback `story.md`+`design.md`); invoca cada skill de pruebas en orden con un bundle que lleva siempre `rework_round`, `fix_directives_path` y `whitelist` (`null` fuera de rework); confirma estado rojo; escribe `red-phase-status.json` (con `files_modified`, `rework_round` y `rework_evidence`)
 - **Fase GREEN:** Lee `red-phase-status.json` como precondición; lee y valida `implement.code_generators` como lista; itera sobre cada capa activa invocando su skill con `phase:"GREEN"`, `layer:"{layer}"` y los mismos tres campos de rework en el bundle; consolida resultados (`files_generated` y `files_modified`); confirma que los tests pasan
 - **Fase REFACTOR:** Itera sobre cada capa activa invocando su skill con `phase:"REFACTOR"`, `layer:"{layer}"` y los mismos tres campos de rework; verifica no-regresión ejecutando comandos de test
@@ -44,8 +44,8 @@ story-plan → story-testcases → story-implement (ciclo TDD completo) → stor
 - Ejecutar el suite completo de CI — solo ejecuta comandos de test configurados por tipo
 - Revertir archivos fuera de la lista blanca rechazados por el usuario — se sugiere `git diff --` / `git checkout --`, nunca se ejecuta
 - Interpretar el texto de los hallazgos para decidir si requieren test — la regla de evidencia lee solo la columna `Dimensión` de `fix-directives.md`
-- Reconocer `verify-report.md` / `acceptance-report.md` como señal de rework — solo `fix-directives.md` (rechazo de `story-code-review`, `story-verify` o `story-acceptance`) activa el modo rework; el gate de origen se anuncia desde su `based-on`
-- Crear, modificar o eliminar `fix-directives.md` — sus escritores son `story-code-review`, `story-verify` y `story-acceptance` (ADR-0022); este skill solo lo lee
+- Reconocer `verify-report.md` como señal de rework — solo `fix-directives.md` (rechazo de `story-code-review` o `story-verify`) activa el modo rework; el gate de origen se anuncia desde su `based-on`
+- Crear, modificar o eliminar `fix-directives.md` — sus escritores son `story-code-review` y `story-verify` (ADR-0025); este skill solo lo lee
 
 ---
 
@@ -55,7 +55,7 @@ Con `kind: docs`, 0c.1b compone `/story-implement-tasks` antes del arranque TDD;
 
 ```
 [story.md: PLAN/DONE]                 ← ejecución inicial: planificación aprobada por story-analyze
-[story.md: IMPLEMENT/TODO]            ← rework devuelto por story-code-review, story-verify o story-acceptance (señal de correcciones: fix-directives.md)
+[story.md: IMPLEMENT/TODO]            ← rework devuelto por story-code-review o story-verify (señal de correcciones: fix-directives.md)
 [story.md: IMPLEMENT/IN-PROGRESS]     ← reanudación (ciclo interrumpido o DoD con ❌)
      ↓
 story-implement  → Entry point de la implementación: ejecuta TDD tarea por tarea  ← aquí
@@ -67,7 +67,7 @@ story-implement  → Entry point de la implementación: ejecuta TDD tarea por ta
 story.md            → What: requisitos, criterios de aceptación, comportamiento esperado
 design.md           → How: arquitectura, componentes, interfaces, decisiones técnicas
 testcases.md        → test plan detallado, casos de prueba explícitos
-fix-directives.md   → Rework: hallazgos, lista blanca, ronda y gate de origen (based-on) (solo si existe; escritores: story-code-review, story-verify, story-acceptance)
+fix-directives.md   → Rework: hallazgos, lista blanca, ronda y gate de origen (based-on) (solo si existe; escritores: story-code-review, story-verify)
 tasks.md            → (optativo) When: tareas de implementación, orden, seguimiento
 implement-report.md → Done: código generado, estado por tarea, bloqueos documentados ← aquí
 story-plan          → Entry point del planning: orquesta design → tasking → analyze
@@ -250,7 +250,7 @@ Emitir: `[INFO] Modo de ejecución: {$EXEC_MODE}`
 
 ### Paso 0c — Gate de estado, detección de modo y arranque
 
-Este paso se ejecuta **antes** de leer `sddf.config.yaml` (Pasos 1–2): la historia debe ser implementable antes de validar la configuración. Las variables que resuelve (`$STORY_DIR`, `$ENTRADA_STATUS`, `$ENTRADA_SUBSTATUS`, `$ENTRADA_LEGADO`, `$REWORK_MODE`, `$REWORK_ROUND`, `$REWORK_ORIGIN`, `$FIX_DIRECTIVES_PATH`, `$WHITELIST`, `$REWORK_FINDINGS`, `$REWORK_MAX_SEVERITY`) viven en memoria durante esta ejecución y se reutilizan en los Pasos 3, 4, 6, 9, 10 y 11.
+Este paso se ejecuta **antes** de leer `sddf.config.yaml` (Pasos 1–2): la historia debe ser implementable antes de validar la configuración. Las variables que resuelve (`$STORY_DIR`, `$ENTRADA_STATUS`, `$ENTRADA_SUBSTATUS`, `$REWORK_MODE`, `$REWORK_ROUND`, `$REWORK_ORIGIN`, `$FIX_DIRECTIVES_PATH`, `$WHITELIST`, `$REWORK_FINDINGS`, `$REWORK_MAX_SEVERITY`) viven en memoria durante esta ejecución y se reutilizan en los Pasos 3, 4, 6, 9, 10 y 11.
 
 #### 0c.1 — Resolver `$STORY_DIR`
 
@@ -292,44 +292,28 @@ Leer el frontmatter de `$STORY_DIR/story.md` y extraer `status` y `substatus`. S
 Precondición válida si:
   (status: PLAN                 AND substatus: DONE)        ← planificación aprobada por story-analyze
   OR
-  (status: IMPLEMENT            AND substatus: TODO)        ← rework devuelto por story-code-review, story-verify o story-acceptance (señal de correcciones: fix-directives.md)
+  (status: IMPLEMENT            AND substatus: TODO)        ← rework devuelto por story-code-review o story-verify (señal de correcciones: fix-directives.md)
   OR
   (status: IMPLEMENT            AND substatus: IN-PROGRESS) ← reanudación de un ciclo interrumpido o con DoD pendiente (❌)
-  OR
-  (status: READY-FOR-IMPLEMENT  AND substatus: DONE)        ← valor legado de la ventana de transición (ADR-0022): se acepta con aviso hasta 7.0.0
 ```
 
-Cualquier otro par se rechaza, incluidos `READY-FOR-DEV` con cualquier `substatus` y `READY-FOR-IMPLEMENT` con un `substatus` distinto de `DONE`.
+Cualquier otro par se rechaza.
 
 **Si la precondición NO se cumple:** detener la ejecución **sin escribir nada** (ni `story.md`, ni `.tmp/`, ni código, ni invocar ningún subagente):
 ```
 ❌ La historia {story_id} no está en un estado válido para implementar
 
    Estado actual: status: {status} / substatus: {substatus}
-   Estados admitidos:
-     · PLAN/DONE                 (planificación aprobada por story-analyze)
-     · IMPLEMENT/TODO            (rework devuelto por story-code-review, story-verify o story-acceptance; señal de correcciones: fix-directives.md)
-     · IMPLEMENT/IN-PROGRESS     (reanudación de un ciclo interrumpido o con DoD pendiente)
-     · READY-FOR-IMPLEMENT/DONE  (valor legado, se acepta con aviso hasta 7.0.0 — ADR-0022)
+    Estados admitidos:
+      · PLAN/DONE                 (planificación aprobada por story-analyze)
+      · IMPLEMENT/TODO            (rework devuelto por story-code-review o story-verify; señal de correcciones: fix-directives.md)
+      · IMPLEMENT/IN-PROGRESS     (reanudación de un ciclo interrumpido o con DoD pendiente)
 
-   → Si la historia aún no está planificada, ejecuta /story-plan {story_id}
+    → Si la historia aún no está planificada, ejecuta /story-plan {story_id}
 ```
-Ejemplos: una historia ya aprobada (`CODE-REVIEW/DONE`) produce `Estado actual: status: CODE-REVIEW / substatus: DONE`; una planificación sin aprobar (`story-analyze` con `NEEDS-CHANGES`) produce `Estado actual: status: PLAN / substatus: IN-PROGRESS`; una historia sin `status`/`substatus` en el frontmatter produce `Estado actual: status: SPECIFY / substatus: TODO`. Una historia aprobada no se re-implementa sin pasar por un rechazo de `story-code-review`, `story-verify` o `story-acceptance` (que la devuelve a `IMPLEMENT/TODO`).
+Ejemplos: una historia ya aprobada (`CODE-REVIEW/DONE`) produce `Estado actual: status: CODE-REVIEW / substatus: DONE`; una planificación sin aprobar (`story-analyze` con `NEEDS-CHANGES`) produce `Estado actual: status: PLAN / substatus: IN-PROGRESS`; una historia sin `status`/`substatus` en el frontmatter produce `Estado actual: status: SPECIFY / substatus: TODO`. Una historia aprobada no se re-implementa sin pasar por un rechazo de `story-code-review` o `story-verify` (que la devuelve a `IMPLEMENT/TODO`).
 
 **Si la precondición se cumple:** registrar `$ENTRADA_STATUS` = valor de `status` leído y `$ENTRADA_SUBSTATUS` = valor de `substatus` leído. Las dos variables son necesarias porque `IMPLEMENT/TODO` e `IMPLEMENT/IN-PROGRESS` comparten `status`.
-
-**Valor legado de la ventana de transición (ADR-0022):** si el par leído es `READY-FOR-IMPLEMENT/DONE`, registrar `$ENTRADA_LEGADO = true` y clasificarlo por la existencia de `$STORY_DIR/implement-report.md` (solo existencia: no se lee su contenido y un archivo vacío cuenta como existente):
-
-| `implement-report.md` | Equivalente | `$ENTRADA_STATUS` / `$ENTRADA_SUBSTATUS` |
-|---|---|---|
-| existe | `IMPLEMENT/TODO` | `IMPLEMENT` / `TODO` |
-| no existe | `PLAN/DONE` | `PLAN` / `DONE` |
-
-Emitir una sola vez, antes de 0c.3:
-```
-[WARN] Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022): se acepta durante la ventana de transición y se retira en 7.0.0 — se trata como {equivalente}
-```
-y sustituir **en memoria** `$ENTRADA_STATUS`/`$ENTRADA_SUBSTATUS` por el equivalente. `story.md` no se escribe en este punto: sale del valor legado con la transición normal de 0c.4. Desde aquí, todas las reglas (0c.3, aviso de `IMPLEMENT/TODO` sin directivas, 0c.4) leen el equivalente, sin ramas propias del valor legado. En cualquier otra entrada admitida, `$ENTRADA_LEGADO = false`. La ventana termina en 7.0.0, que retira este alias.
 
 > **Rework (`IMPLEMENT/TODO`):** el estado indica que un gate posterior devolvió la historia, pero **no** activa el modo rework por sí solo: lo decide 0c.3 por la presencia de `fix-directives.md`. Sin ese archivo, el ciclo TDD se ejecuta completo, como en una ejecución inicial.
 
@@ -337,7 +321,7 @@ y sustituir **en memoria** `$ENTRADA_STATUS`/`$ENTRADA_SUBSTATUS` por el equival
 
 #### 0c.3 — Detección de modo rework
 
-`$REWORK_MODE = true` **si y solo si** existe el archivo `$STORY_DIR/fix-directives.md`. Es la **única** señal consultada: ni el estado de `story.md`, ni `verify-report.md`, ni `acceptance-report.md` (aunque existan con fallos o `REJECTED`) activan el modo rework. El skill **nunca crea, modifica ni elimina** `fix-directives.md`: sus escritores son `story-code-review`, `story-verify` y `story-acceptance` (ADR-0022).
+`$REWORK_MODE = true` **si y solo si** existe el archivo `$STORY_DIR/fix-directives.md`. Es la **única** señal consultada: ni el estado de `story.md`, ni `verify-report.md` (aunque exista con fallos) activan el modo rework. El skill **nunca crea, modifica ni elimina** `fix-directives.md`: sus escritores son `story-code-review` y `story-verify` (ADR-0025).
 
 **Si `$REWORK_MODE = true`**, leer `fix-directives.md` (solo lectura) y registrar:
 
@@ -345,7 +329,7 @@ y sustituir **en memoria** `$ENTRADA_STATUS`/`$ENTRADA_SUBSTATUS` por el equival
 |---|---|---|
 | `$FIX_DIRECTIVES_PATH` | ruta del archivo | `$STORY_DIR/fix-directives.md` |
 | `$REWORK_ROUND` | campo `round` del frontmatter | entero ≥ 1; si el campo falta o no es un entero ≥ 1 (p. ej. `abc`) ⇒ `1`. **Nunca se escribe de vuelta** al archivo |
-| `$REWORK_ORIGIN` | campo `based-on` del frontmatter | `code-review-report.md` ⇒ `/story-code-review`; `verify-report.md` ⇒ `/story-verify`; `acceptance-report.md` ⇒ `/story-acceptance`. Cualquier otro valor o campo ausente ⇒ `null` + `[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido`, y se continúa. Solo produce la línea `Origen:` de 0c.4: no cambia el modo ni la regla de evidencia (6b), que sigue leyendo solo `Dimensión` |
+| `$REWORK_ORIGIN` | campo `based-on` del frontmatter | `code-review-report.md` ⇒ `/story-code-review`; `verify-report.md` ⇒ `/story-verify`. Cualquier otro valor o campo ausente ⇒ `null` + `[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido`, y se continúa. Solo produce la línea `Origen:` de 0c.4: no cambia el modo ni la regla de evidencia (6b), que sigue leyendo solo `Dimensión` |
 | `$REWORK_MAX_SEVERITY` | campo `max-severity` del frontmatter | texto tal cual; ausente ⇒ `null` |
 | `$REWORK_FINDINGS` | tabla de `## Instrucciones de corrección` | filas cuya columna `#` es numérica; columnas `#`, `Archivo:Línea`, `Dimensión`, `Severidad`, `Hallazgo`, `Acción requerida`. `H` = número de filas. Tabla ausente o ilegible ⇒ `[]` + `[WARN] fix-directives.md sin tabla de hallazgos legible — continuando con 0 hallazgo(s)` |
 | `$WHITELIST` | sección `## Lista blanca de archivos permitidos para modificar` | por cada línea que empieza por `- ` desde el encabezado hasta el siguiente `##`: `{ "path": primera ruta entre acentos graves, "note": texto libre restante de la viñeta }` (p. ej. `note: "hallazgo #2 · **solo lectura**: …"`). Las líneas de texto intermedias sin viñeta (p. ej. `Destino de las acciones requeridas:`) se ignoran, pero las viñetas que las siguen sí cuentan. `W` = número de entradas. La nota se conserva sin interpretarla |
@@ -354,7 +338,7 @@ y sustituir **en memoria** `$ENTRADA_STATUS`/`$ENTRADA_SUBSTATUS` por el equival
 ```
 [WARN] fix-directives.md sin lista blanca — los generators recibirán whitelist vacía
 ```
-**Si la sección existe pero no tiene viñetas** (p. ej. la línea `Vacía: un rechazo de aceptación no tiene archivo de origen…` que escribe `story-acceptance`): `$WHITELIST = []` **sin** `[WARN]`. Una lista vacía no es un error: no hay alcance declarado, y la Consolidación de alcance trata todo archivo existente modificado como fuera de la lista (confirmación en interactivo, registro en `--auto`, ADR-0022).
+**Si la sección existe pero no tiene viñetas:** `$WHITELIST = []` **sin** `[WARN]`. Una lista vacía no es un error: no hay alcance declarado, y la Consolidación de alcance trata todo archivo existente modificado como fuera de la lista (confirmación en interactivo, registro en `--auto`, ADR-0025).
 
 Ningún fallo de parseo de `fix-directives.md` detiene la ejecución: se emite `[WARN]` y se continúa con valores vacíos.
 
@@ -364,7 +348,7 @@ Ningún fallo de parseo de `fix-directives.md` detiene la ejecución: se emite `
 ```
 [WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)
 ```
-El aviso no detiene la ejecución, no cambia el modo y no lee `verify-report.md` ni `acceptance-report.md` para deducir el rework: el ciclo TDD se ejecuta completo, como en una ejecución inicial.
+El aviso no detiene la ejecución, no cambia el modo y no lee `verify-report.md` para deducir el rework: el ciclo TDD se ejecuta completo, como en una ejecución inicial.
 
 En ambos casos inicializar `$OUT_OF_SCOPE_LOG = []` y `$NEW_FILES_LOG = []` (acumuladores de "Procedimiento — Consolidación de alcance"; solo reciben entradas en modo rework).
 
@@ -374,7 +358,7 @@ En ambos casos inicializar `$OUT_OF_SCOPE_LOG = []` y `$NEW_FILES_LOG = []` (acu
 
 Escribir en el frontmatter de `$STORY_DIR/story.md`:
 - Si la entrada es `IMPLEMENT/IN-PROGRESS` (`$ENTRADA_STATUS = IMPLEMENT` **y** `$ENTRADA_SUBSTATUS = IN-PROGRESS`): solo `updated: {YYYY-MM-DD}`
-- En cualquier otra entrada admitida (`PLAN/DONE` o `IMPLEMENT/TODO`, también cuando vienen del valor legado): `status: IMPLEMENT`, `substatus: IN-PROGRESS`, `updated: {YYYY-MM-DD}`
+- En cualquier otra entrada admitida (`PLAN/DONE` o `IMPLEMENT/TODO`): `status: IMPLEMENT`, `substatus: IN-PROGRESS`, `updated: {YYYY-MM-DD}`
 
 Esta es la transición `→ IMPLEMENT/IN-PROGRESS` del Posicionamiento: la historia pasa a implementación en cuanto empieza a trabajarse.
 
@@ -386,9 +370,9 @@ Mostrar el bloque de inicio:
    Modo: {🔁 Modo rework (ronda {N}) — {H} hallazgo(s) bloqueante(s), {W} archivo(s) en lista blanca | ciclo TDD completo}
    Origen: {gate} ({based-on})      ← solo en modo rework
 ```
-- Línea `Estado`: en ejecución inicial `Estado: PLAN/DONE ✓  → IMPLEMENT/IN-PROGRESS`; en rework `Estado: IMPLEMENT/TODO ✓  → IMPLEMENT/IN-PROGRESS`; en reanudación `Estado: IMPLEMENT/IN-PROGRESS ✓  → IMPLEMENT/IN-PROGRESS`. Con el valor legado se muestra el equivalente (`PLAN/DONE` o `IMPLEMENT/TODO`), como si se hubiera leído: el valor leído solo aparece en el aviso de 0c.2.
+- Línea `Estado`: en ejecución inicial `Estado: PLAN/DONE ✓  → IMPLEMENT/IN-PROGRESS`; en rework `Estado: IMPLEMENT/TODO ✓  → IMPLEMENT/IN-PROGRESS`; en reanudación `Estado: IMPLEMENT/IN-PROGRESS ✓  → IMPLEMENT/IN-PROGRESS`.
 - Línea `Modo`: si `$REWORK_MODE = true`, `Modo: 🔁 Modo rework (ronda {N}) — {H} hallazgo(s) bloqueante(s), {W} archivo(s) en lista blanca` (p. ej. `🔁 Modo rework (ronda 1) — 2 hallazgo(s) bloqueante(s), 10 archivo(s) en lista blanca`; con lista blanca vacía, `0 archivo(s) en lista blanca`). Si `$REWORK_MODE = false`, `Modo: ciclo TDD completo` — sin mencionar rework. Este anuncio precede siempre a la Fase RED.
-- Línea `Origen` (solo si `$REWORK_MODE = true`, tras la línea `Modo`): con `$REWORK_ORIGIN = /story-code-review`, `Origen: /story-code-review (code-review-report.md)`; con `/story-verify` o `/story-acceptance`, `Origen: {gate} ({based-on}) — tras /story-code-review, vuelve a pasar {gate}` (p. ej. `Origen: /story-verify (verify-report.md) — tras /story-code-review, vuelve a pasar /story-verify`); con `$REWORK_ORIGIN = null`, `Origen: desconocido`. Fuera del modo rework la línea no se emite.
+- Línea `Origen` (solo si `$REWORK_MODE = true`, tras la línea `Modo`): con `$REWORK_ORIGIN = /story-code-review`, `Origen: /story-code-review (code-review-report.md)`; con `$REWORK_ORIGIN = /story-verify`, `Origen: /story-verify (verify-report.md) — tras /story-code-review, vuelve a pasar /story-verify`; con `$REWORK_ORIGIN = null`, `Origen: desconocido`. Fuera del modo rework la línea no se emite.
 
 > **Detención posterior por configuración inválida:** si los Pasos 1–2 detienen la ejecución (p. ej. `sddf.config.yaml` ausente o skill `required: true` no encontrado), `story.md` queda en `IMPLEMENT/IN-PROGRESS`. Ese estado lo admite el gate en la siguiente ejecución (equivale a un ciclo interrumpido): basta corregir la configuración y volver a ejecutar `/story-implement {story_id}`. Los mensajes de error de los Pasos 1–2 no cambian.
 
@@ -1272,9 +1256,9 @@ Con `kind: docs`, propagar los errores y bloqueos de `story-implement-tasks`; no
 | Historia no encontrada (0c.1) | `❌ No se encontró la historia {story_id} en changes/` | Detener ejecución |
 | Estado de `story.md` no admitido (0c.2) | `❌ La historia {story_id} no está en un estado válido para implementar` | Detener sin modificar archivos (ni `story.md` ni `.tmp/`) ni invocar subagentes |
 | `fix-directives.md` sin sección de lista blanca (0c.3) | `[WARN] fix-directives.md sin lista blanca — los generators recibirán whitelist vacía` | Continuar con `whitelist: []` |
-| `fix-directives.md` con sección de lista blanca sin viñetas (0c.3; p. ej. rechazo de `story-acceptance`) | — (sin aviso: una lista vacía no es un error) | Continuar con `whitelist: []`; la Consolidación de alcance trata todo archivo modificado como fuera de la lista |
+| `fix-directives.md` con sección de lista blanca sin viñetas (0c.3) | — (sin aviso: una lista vacía no es un error) | Continuar con `whitelist: []`; la Consolidación de alcance trata todo archivo modificado como fuera de la lista |
 | `fix-directives.md` con `based-on` ausente o no reconocido (0c.3) | `[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido` | Continuar en modo rework con `Origen: desconocido`; el modo y la regla de evidencia no cambian |
-| Entrada `IMPLEMENT/TODO` sin `fix-directives.md` (0c.3) | `[WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)` | Continuar con el ciclo TDD completo; no se leen `verify-report.md` ni `acceptance-report.md` |
+| Entrada `IMPLEMENT/TODO` sin `fix-directives.md` (0c.3) | `[WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)` | Continuar con el ciclo TDD completo; no se lee `verify-report.md` |
 | `fix-directives.md` con tabla "Instrucciones de corrección" ausente o ilegible (0c.3) | `[WARN] fix-directives.md sin tabla de hallazgos legible — continuando con 0 hallazgo(s)` | Continuar con hallazgos vacíos (`H = 0`) |
 | Detención por configuración inválida tras 0c.4 (Pasos 1–2) | Mismo `❌` del paso correspondiente (p. ej. `❌ sddf.config.yaml no encontrado`) | La historia queda en `IMPLEMENT/IN-PROGRESS`; el gate lo admite en la siguiente ejecución |
 | `sddf.config.yaml` no encontrado | `❌ sddf.config.yaml no encontrado` | Detener ejecución |

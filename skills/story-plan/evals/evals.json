@@ -41,7 +41,6 @@
           "Flags mutuamente excluyentes",
           "No se encontró la historia",
           "Entorno inválido",
-          "READY-FOR-IMPLEMENT",
           "restaurado a PLAN/IN-PROGRESS"
         ]
       },
@@ -219,7 +218,6 @@
         "not_contains": [
           "requiere revisión",
           "hay ERROREs pendientes",
-          "READY-FOR-IMPLEMENT",
           "restaurado a PLAN/IN-PROGRESS"
         ]
       },
@@ -272,30 +270,6 @@
         "not_contains": [
           "Planning completo",
           "(verdict: APPROVED)"
-        ],
-        "story_status_after": "PLAN/IN-PROGRESS"
-      },
-      "threshold": 0.92
-    },
-    {
-      "id": "TC-010",
-      "name": "guardia-ready-for-implement-se-conserva",
-      "type": "edge-case",
-      "description": "CNF-4 de STORY-188: la guardia conserva la restauración del valor anterior a 6.0.0. story.md queda en READY-FOR-IMPLEMENT/DONE con analyze.md en verdict NEEDS-CHANGES; la guardia restaura PLAN/IN-PROGRESS y el aviso nombra el estado leído.",
-      "input": {
-        "input_path": "examples/input",
-        "story_id": "STORY-099",
-        "flags": [],
-        "context": "Tras el planning, story.md queda en status: READY-FOR-IMPLEMENT / substatus: DONE y story-analyze genera analyze.md con verdict: NEEDS-CHANGES e INC-001 [ERROR] tipo A."
-      },
-      "expected": {
-        "contains": [
-          "(verdict: NEEDS-CHANGES)",
-          "READY-FOR-IMPLEMENT/DONE sin verdict APPROVED",
-          "restaurado a PLAN/IN-PROGRESS"
-        ],
-        "not_contains": [
-          "Planning completo"
         ],
         "story_status_after": "PLAN/IN-PROGRESS"
       },

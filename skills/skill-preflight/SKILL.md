@@ -22,7 +22,7 @@ de operar.
 - El mantenedor invoca `/skill-preflight` para investigar el layout o una ruta.
 - Se necesita comprobar el layout fijo de un repositorio SDDF sin crear ni modificar archivos.
 - Se quiere saber si un proyecto conserva señales del layout legado y dónde está la guía para migrarlo.
-- Tras actualizar a 6.0.0, se quiere saber qué historias o épicas activas conservan un status legado y a qué estado editarlas a mano.
+- Tras actualizar a 7.0.0, se quiere saber qué historias activas conservan el status retirado `ACCEPTANCE` y editarlas a mano a `VERIFY/DONE`.
 
 **No hace:**
 
@@ -115,36 +115,35 @@ Evaluar todas las señales, en este orden, y emitir la línea de cada una **solo
 
 <!-- SDDF-LEGACY-DIAGNOSTIC:end -->
 
-### Verificación 3b — Status legado de work items
+### Verificación 3b — Status legado de historias
 
-Informa los work items activos que conservan un `status` retirado en 6.0.0 y a qué estado
-editarlos a mano. La regla viene de ADR-0022: la ventana de transición se abre en 6.0.0 y
-**termina en 7.0.0**.
+Informa las historias activas que conservan el `status` retirado `ACCEPTANCE` y a qué estado
+editarla a mano. La regla viene de ADR-0025: la ventana de transición se abre en 7.0.0 y
+**termina en 8.0.0**.
 
-**Alcance:** `changes/*/story.md` y `changes/*/epic.md`, solo de los hijos directos de
-`changes/` y excluido el directorio `changes/archive/`, que es un registro histórico. Si
-`changes/` no existe, esta verificación no emite nada (la Verificación 2 ya lo avisa).
+**Alcance:** solo `changes/*/story.md` hijos directos de `changes/`, excluido el directorio
+`changes/archive/`, que es un registro histórico. `epic.md` no se lee: ninguna épica tuvo
+`ACCEPTANCE`. Si `changes/` no existe, esta verificación no emite nada (la Verificación 2 ya lo
+avisa).
 
 **Lectura del frontmatter:** de cada archivo se lee solo el bloque YAML entre la primera línea
 `---` y la siguiente, y de él la clave superior `status`. Sin bloque, sin línea de cierre, con un
 YAML que no se puede leer o con un archivo que no se puede abrir, emitir
 `[WARNING] <ruta relativa a REPO_ROOT>: frontmatter ilegible — status legado no evaluado` y seguir
 con el archivo siguiente. Un frontmatter legible sin `status`, o con un valor no legado, no emite
-nada. El cuerpo del documento no se inspecciona.
+nada. Los valores retirados antes de `ACCEPTANCE` dejaron de ser señal: con frontmatter legible
+no emiten nada, como cualquier otro valor no legado. El cuerpo del documento no se inspecciona.
 
-**Señal y destino.** Los valores legados son `READY-FOR-IMPLEMENT` y `READY-FOR-DEV`, sea cual sea
-el `substatus`:
+**Señal y destino.** El valor legado es `ACCEPTANCE`, sea cual sea el `substatus`:
 
-| Señal | Archivo | `implement-report.md` en el mismo directorio | Destino |
-|---|---|---|---|
-| S1 | `story.md` con `status` legado | existe | `IMPLEMENT/TODO` |
-| S1 | `story.md` con `status` legado | no existe | `PLAN/DONE` |
-| S1 | `epic.md` con `status` legado | no se consulta | `PLAN/DONE` |
+| Señal | Archivo | Destino |
+|---|---|---|
+| S1 | `changes/*/story.md` activo con `status: ACCEPTANCE` (cualquier `substatus`) | `VERIFY/DONE` |
 
 Por cada archivo con `status` legado, emitir:
 
 ```text
-[WARNING] Status legado: <ruta relativa a REPO_ROOT> tiene status <valor> — edítalo a mano a <destino> (ADR-0022, la ventana termina en 7.0.0)
+[WARNING] Status legado: <ruta relativa a REPO_ROOT> tiene status ACCEPTANCE — edítalo a mano a VERIFY/DONE (ADR-0025, la ventana termina en 8.0.0)
 ```
 
 - Las líneas se emiten en orden de ruta, para que la salida sea determinista.

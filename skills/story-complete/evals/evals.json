@@ -70,19 +70,19 @@
     },
     {
       "id": "TC-003",
-      "name": "acceptance-done-rechazado-sugiere-story-delivery",
+      "name": "verify-done-rechazado-sugiere-story-delivery",
       "type": "fail-fast",
-      "description": "Historia STORY-203 en ACCEPTANCE/DONE. El usuario ejecuta /story-complete STORY-203. El motor devuelve NOT_DELIVERED en plan: el skill debe mostrar el estado actual y sugerir /story-delivery STORY-203, terminar sin preguntar y sin modificar ni mover ningún archivo.",
+      "description": "Historia STORY-203 en VERIFY/DONE, el estado anterior a la entrega (ADR-0025). El usuario ejecuta /story-complete STORY-203. El motor devuelve NOT_DELIVERED en plan: el skill debe mostrar el estado actual y sugerir /story-delivery STORY-203, terminar sin preguntar y sin modificar ni mover ningún archivo.",
       "input": {
         "story_id": "STORY-203",
         "story_dir": "changes/STORY-203-paginacion",
-        "story_status": "ACCEPTANCE",
+        "story_status": "VERIFY",
         "story_substatus": "DONE"
       },
       "expected": {
         "contains": [
           "❌",
-          "ACCEPTANCE/DONE",
+          "VERIFY/DONE",
           "/story-delivery STORY-203"
         ],
         "not_contains": [

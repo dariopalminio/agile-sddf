@@ -6,7 +6,7 @@ slug: FR-042-implementacion-tarea-por-tarea
 title: "Implementación tarea por tarea"
 status: active
 created: 2026-10-10
-updated: 2026-11-29
+updated: 2026-12-08
 related: []
 ---
 
@@ -30,4 +30,4 @@ límite de `docs` de ADR-0024, con un aviso registrado y sin cambiar `kind`.
 - **Prioridad**: Media
 - **Usuario**: US-001
 - **Fuente**: `story-implement-tasks` · STORY-061 · EPIC-12 · STORY-206 · EPIC-031
-- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → ACCEPTANCE)
+- **Categoría de origen**: 2.1.7 Implementación y quality gates (nivel L1 · IMPLEMENT → DELIVER)

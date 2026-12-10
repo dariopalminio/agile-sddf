@@ -31,7 +31,7 @@ Cualquiera de:
 
 | `status` / `substatus` del `story.md` | Forma |
 |---|---|
-| `IMPLEMENT` + `DONE`, o `CODE-REVIEW`, `VERIFY`, `ACCEPTANCE`, `DELIVER`, `COMPLETED` (cualquier `substatus`) | F3: `- [x] **STORY-NNN** — <Nombre>: <descripción>` |
+| `IMPLEMENT` + `DONE`, o `CODE-REVIEW`, `VERIFY`, `DELIVER`, `COMPLETED` (cualquier `substatus`) | F3: `- [x] **STORY-NNN** — <Nombre>: <descripción>` |
 | Cualquier otro | F2: `- [ ] **STORY-NNN** — <Nombre>: <descripción>` |
 
 F3 sigue el mismo momento en que `story-implement` y `story-implement-tasks` marcan `[x]` al cerrar `IMPLEMENT/DONE`: una historia ya implementada no debe quedar pendiente en el índice.

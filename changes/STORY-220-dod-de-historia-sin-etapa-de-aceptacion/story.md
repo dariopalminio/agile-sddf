@@ -5,11 +5,11 @@ id: STORY-220
 kind: feat
 slug: STORY-220-dod-de-historia-sin-etapa-de-aceptacion
 title: "DoD de historia sin etapa de aceptación"
-status: SPECIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - EPIC-033-retirar-estado-acceptance
   - STORY-217-adr-de-workflow-sin-acceptance
@@ -54,6 +54,13 @@ Entonces ambos muestran el criterio literal que se agrega a dod-story-deliver.md
   Pero dod-story-deliver.md no contiene la nota como línea "- [ ]", ni comentada
 ```
 
+### AC-4 - Cierre del contrato de salida – SMOKE-3 de EPIC-033
+```gherkin
+Dado un dod-story-deliver.md con el criterio "El Product Owner aceptó la historia contra sus criterios de aceptación" y una historia STORY-NNN en VERIFY/DONE
+Cuando el usuario ejecuta /story-delivery STORY-NNN y responde n a ese criterio
+Entonces la entrega queda bloqueada y story.md no cambia
+```
+
 ## Reglas (reglas de negocio) *(si aplica)*
 - **Regla-1:** La nota de aceptación del PO MUST NOT escribirse como línea `- [ ]` dentro de `dod-story-deliver.md`, porque `story-delivery` lee todas las líneas `- [ ]` como criterios. → cubierta por [AC-3]
 - **Regla-2:** `dod-story.js`, `sddf.config.yaml`, los ejemplos `dod-*` de `memory-system` y `test/dod-story.test.js` MUST cambiar en la misma historia. → cubierta por [AC-1] y NFR-1
@@ -74,6 +81,7 @@ Feature origen: STORY-220 — DoD de historia sin etapa de aceptación
 
 - **Dependencia:** se planifica cuando STORY-217 (ADR-0025) esté en `COMPLETED`.
 - **Orden con STORY-219:** la etapa `acceptance` del DoD y el skill `story-acceptance` se retiran en la misma versión, para que ningún skill quede leyendo un guardrail borrado. AC-2 se verifica de punta a punta tras STORY-219, que mueve la precondición de `/story-delivery` a `VERIFY/DONE`. `skills/story-delivery/README.md` lo actualiza solo esta historia, después de STORY-219: la precondición `VERIFY/DONE`, el `--force` y la nota de aceptación del PO.
+- **Orden de VERIFY (SMOKE-3):** `/story-verify STORY-220` se ejecuta con STORY-219 al menos en `VERIFY/DONE`, para que `verify-report.md` registre AC-2 y AC-4 de punta a punta con la precondición `VERIFY/DONE` de `/story-delivery` ya implementada. Ese `verify-report.md` es la evidencia que `/epic-validate --mode manual` toma para SMOKE-3.
 - **Decisión del PO (2026-12-08) — proyectos consumidores con la etapa legada:** se conserva el comportamiento actual, sin código nuevo, igual que el resto del legado de la épica.
   - `memory-system check` sigue informando la clave `acceptance` de `sddf.config.yaml` como «etapa desconocida».
   - `migrate --from=dod-monolithic` sigue dejando la sección `ACCEPTANCE` de un monolítico como `[NO MIGRADO]`.
@@ -81,3 +89,4 @@ Feature origen: STORY-220 — DoD de historia sin etapa de aceptación
 - **Archivo compartido con STORY-222:** `docs/architecture/memory-system.md` lo actualiza STORY-222, no esta historia.
 - **Archivos de cambio:** `docs/guardrails/dod-story-acceptance.md`, `skills/sddf-constitution/assets/dod-story/dod-story-acceptance.md`, `skills/sddf-constitution/SKILL.md`, `skills/sddf-init/SKILL.md`, `skills/sddf-init/assets/sddf.config.yaml.template`, `skills/sddf-init/assets/sddf.config.yaml.example`, `sddf.config.yaml`, `skills/memory-system/scripts/dod-story.js`, `skills/memory-system/references/dod-rules.md`, `skills/memory-system/examples/dod-custom/docs/guardrails/dod-story-checklist.md`, `skills/memory-system/examples/dod-legacy/docs/policies/dod-story.md`, `skills/memory-system/examples/dod-monolithic/docs/guardrails/dod-story-checklist.md`, `test/dod-story.test.js`, `test/sddf-constitution.test.js`, `docs/guardrails/README.md`, `docs/guardrails/dod-story-checklist.md`, `skills/story-delivery/README.md`
 - Cubre **CS-3** de la épica: STORY-220 cierra el retiro de la etapa de DoD de aceptación, y STORY-219 (borrado de `skills/story-acceptance/`) se entrega en la misma versión.
+- Cubre SMOKE-3 de EPIC-033: Aceptación del PO en el DoD de entrega

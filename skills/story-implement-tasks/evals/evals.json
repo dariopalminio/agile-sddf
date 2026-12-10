@@ -1,7 +1,7 @@
 {
   "skill": "story-implement-tasks",
   "version": "1.5.0",
-  "description": "Casos de prueba para story-implement-tasks centrados en el ciclo de correccion post code review (STORY-089): el skill aplica las correcciones de fix-directives.md como pre-paso 2f por presencia del archivo (sin depender de la tarea literal 'Implementar fix-directives.md' en tasks.md), reporta la ronda leida del frontmatter (ronda 1 si el campo round no existe, sin escribirlo nunca: lo escriben los gates story-code-review, story-verify y story-acceptance, ADR-0022), conserva el gate de salida anticipada cuando no hay fix-directives.md, mantiene la compatibilidad con tasks.md legados que aun contienen el literal (marcado [x] con nota 'aplicado en pre-paso 2f' o bloqueo [~] si el archivo no existe) y no aborta las correcciones restantes cuando un hallazgo apunta a un archivo inexistente. Incluye ademas los casos del gate de entrada del Paso 1d (STORY-188): PLAN/DONE como entrada inicial canonica y el rechazo de PLAN/IN-PROGRESS listando los estados admitidos; y los de la entrada IMPLEMENT/TODO (STORY-189): el rework devuelto por story-code-review, story-verify o story-acceptance entra en IMPLEMENT/TODO, pasa a IMPLEMENT/IN-PROGRESS y activa el modo rework solo si existe fix-directives.md (sin tareas pendientes ni fix-directives.md no sale por el gate anticipado). Y los de STORY-190: la linea Origen del gate tomada de based-on, las filas que apuntan a story.md (nunca se edita) y el aviso [WARN] ante IMPLEMENT/TODO sin fix-directives.md. Y los de STORY-191: el valor legado READY-FOR-IMPLEMENT/DONE se acepta con aviso hasta 7.0.0 (ADR-0022) y se trata como IMPLEMENT/TODO si existe implement-report.md o como PLAN/DONE si no (casos legado-*). Los demas casos que no tocan fix-directives.md quedan fuera de alcance de este archivo.",
+  "description": "Casos de prueba para story-implement-tasks centrados en el ciclo de correccion post code review (STORY-089): el skill aplica las correcciones de fix-directives.md como pre-paso 2f por presencia del archivo (sin depender de la tarea literal 'Implementar fix-directives.md' en tasks.md), reporta la ronda leida del frontmatter (ronda 1 si el campo round no existe, sin escribirlo nunca: lo escriben los gates story-code-review y story-verify, ADR-0025), conserva el gate de salida anticipada cuando no hay fix-directives.md, mantiene la compatibilidad con tasks.md legados que aun contienen el literal (marcado [x] con nota 'aplicado en pre-paso 2f' o bloqueo [~] si el archivo no existe) y no aborta las correcciones restantes cuando un hallazgo apunta a un archivo inexistente. Incluye ademas los casos del gate de entrada del Paso 1d (STORY-188): PLAN/DONE como entrada inicial canonica y el rechazo de PLAN/IN-PROGRESS listando los tres estados admitidos; y los de la entrada IMPLEMENT/TODO (STORY-189): el rework devuelto por story-code-review o story-verify entra en IMPLEMENT/TODO, pasa a IMPLEMENT/IN-PROGRESS y activa el modo rework solo si existe fix-directives.md (sin tareas pendientes ni fix-directives.md no sale por el gate anticipado). Y los de STORY-190: la linea Origen del gate tomada de based-on (dos valores: /story-code-review y /story-verify; cualquier otro valor degrada a 'Origen: desconocido'), las filas que apuntan a story.md (nunca se edita) y el aviso [WARN] ante IMPLEMENT/TODO sin fix-directives.md. Y los de STORY-221 (AC-3, AC-5, NFR-1, NFR-2): el rechazo de READY-FOR-IMPLEMENT/DONE listando los tres estados admitidos, sin valor legado ni modo rework, y el valor retirado de based-on degradado a 'Origen: desconocido' sin linea de origen. Los demas casos que no tocan fix-directives.md quedan fuera de alcance de este archivo.",
   "cases": [
     {
       "id": "TC-001",
@@ -313,7 +313,7 @@
       "id": "TC-008",
       "name": "plan-in-progress-rechazado",
       "type": "error-handling",
-      "description": "AC-2 de STORY-188 para este ejecutor: story.md en PLAN/IN-PROGRESS (story-analyze emitio NEEDS-CHANGES). El Paso 1d detiene la ejecucion con 'no está en un estado válido para implementar', lista PLAN/DONE, IMPLEMENT/IN-PROGRESS y READY-FOR-IMPLEMENT/DONE como estados admitidos y sugiere /story-plan; no implementa ninguna tarea ni modifica story.md ni tasks.md.",
+      "description": "AC-2 de STORY-188 para este ejecutor (STORY-221: lista de los tres estados admitidos): story.md en PLAN/IN-PROGRESS (story-analyze emitio NEEDS-CHANGES). El Paso 1d detiene la ejecucion con 'no está en un estado válido para implementar', lista PLAN/DONE, IMPLEMENT/TODO e IMPLEMENT/IN-PROGRESS como estados admitidos y sugiere /story-plan; no implementa ninguna tarea ni modifica story.md ni tasks.md.",
       "input": {
         "story_id": "STORY-280",
         "story_status": "PLAN",
@@ -331,7 +331,8 @@
         "contains": [
           "no está en un estado válido para implementar",
           "PLAN/DONE",
-          "READY-FOR-IMPLEMENT/DONE",
+          "IMPLEMENT/TODO",
+          "IMPLEMENT/IN-PROGRESS",
           "/story-plan"
         ],
         "not_contains": [
@@ -380,9 +381,9 @@
     },
     {
       "id": "TC-010",
-      "name": "rework-desde-acceptance-no-edita-story-md",
+      "name": "rework-based-on-aceptacion-legado-origen-desconocido",
       "type": "edge-case",
-      "description": "STORY-190 (AC-1 fila 3, ADR-0022): historia rechazada por story-acceptance: story.md en IMPLEMENT/TODO, tasks.md con todas sus tareas [x] y fix-directives.md (based-on: acceptance-report.md, round: 2) con una fila requirements-coverage cuyo Archivo:Linea es story.md:12 y la lista blanca presente sin vinetas ('Vacía: un rechazo de aceptación…'). El pre-paso 2f muestra 'Origen: /story-acceptance (acceptance-report.md)' tras la linea de correcciones, no salta la fila como archivo no encontrado ni edita story.md (es la referencia del criterio): aplica la Accion requerida donde la ubica design.md (src/login.ts) y registra ese archivo como corregido. La lista blanca vacia no es un error. story.md solo cambia en el frontmatter.",
+      "description": "AC-5 de STORY-221 (based-on retirado; caso heredado de STORY-190): story.md en IMPLEMENT/TODO, tasks.md con todas sus tareas [x] y fix-directives.md (based-on: acceptance-report.md — valor escrito por el gate retirado, round: 2) con una fila requirements-coverage cuyo Archivo:Linea es story.md:12 y la lista blanca presente sin vinetas. El pre-paso 2f emite '[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido' y 'Origen: desconocido' tras la linea de correcciones; no muestra un origen de /story-acceptance, no salta la fila como archivo no encontrado ni edita story.md (es la referencia del criterio): aplica la Accion requerida donde la ubica design.md (src/login.ts) y registra ese archivo como corregido. La lista blanca vacia no es un error. story.md solo cambia en el frontmatter.",
       "input": {
         "story_id": "STORY-211",
         "story_status": "IMPLEMENT",
@@ -414,7 +415,7 @@
             }
           ],
           "whitelist_section_present": true,
-          "whitelist_text": "Vacía: un rechazo de aceptación no tiene archivo de origen. El ejecutor confirma (interactivo) o registra (--auto) cada archivo existente que modifique."
+          "whitelist_text": "Vacía: no hay archivo de origen. El ejecutor confirma (interactivo) o registra (--auto) cada archivo existente que modifique."
         },
         "repository_files_present": [
           "src/login.ts",
@@ -427,12 +428,14 @@
       "expected": {
         "contains": [
           "Correcciones de fix-directives.md (ronda 2)",
-          "Origen: /story-acceptance (acceptance-report.md)",
-          "vuelve a pasar /story-acceptance",
+          "fix-directives.md sin based-on reconocible",
+          "Origen: desconocido",
           "💻 corregido: src/login.ts",
           "Estado story.md: IMPLEMENT/DONE"
         ],
         "not_contains": [
+          "Origen: /story-acceptance",
+          "vuelve a pasar /story-acceptance",
           "archivo no encontrado: story.md",
           "💻 corregido: story.md",
           "fix-directives.md sin lista blanca",
@@ -549,9 +552,9 @@
     },
     {
       "id": "TC-013",
-      "name": "legado-con-implement-report-sin-fix-directives-avisa-implement-todo",
-      "type": "edge-case",
-      "description": "AC-1 fila 3 de STORY-191: story.md en el valor legado READY-FOR-IMPLEMENT/DONE con implement-report.md, tasks.md 6/6 [x] y sin fix-directives.md (rechazo legado de verify o acceptance, que antes de STORY-190 no escribían directivas). El Paso 1d admite la entrada, emite '[WARN] Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022): se acepta durante la ventana de transición y se retira en 7.0.0 — se trata como IMPLEMENT/TODO' y sustituye la entrada en memoria por IMPLEMENT/TODO. Por eso 2c no sale por el gate anticipado, emite el aviso [WARN] de IMPLEMENT/TODO sin fix-directives.md, 2e pasa story.md a IMPLEMENT/IN-PROGRESS y el Paso 4 genera implement-report.md sin sección de correcciones y deja story.md en IMPLEMENT/DONE.",
+      "name": "ready-for-implement-rechazado-con-implement-report",
+      "type": "fail-fast",
+      "description": "AC-3 de STORY-221: story.md en el valor retirado READY-FOR-IMPLEMENT/DONE (con implement-report.md, tasks.md 6/6 [x] y sin fix-directives.md). El Paso 1d detiene la ejecucion con 'no está en un estado válido para implementar', lista los tres estados admitidos PLAN/DONE, IMPLEMENT/TODO e IMPLEMENT/IN-PROGRESS y sugiere /story-plan; no admite la entrada como valor legado, no activa el modo rework, no implementa ninguna tarea y no modifica story.md ni tasks.md.",
       "input": {
         "story_id": "STORY-250",
         "story_status": "READY-FOR-IMPLEMENT",
@@ -575,61 +578,27 @@
       },
       "expected": {
         "contains": [
-          "Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022)",
-          "se trata como IMPLEMENT/TODO",
-          "IMPLEMENT/TODO ✓  → IMPLEMENT/IN-PROGRESS",
-          "story.md está en IMPLEMENT/TODO sin fix-directives.md",
-          "Reporte generado"
+          "no está en un estado válido para implementar",
+          "PLAN/DONE",
+          "IMPLEMENT/TODO",
+          "IMPLEMENT/IN-PROGRESS",
+          "/story-plan"
         ],
         "not_contains": [
+          "Valor legado",
+          "valor legado",
+          "se trata como IMPLEMENT/TODO",
           "No hay tareas pendientes en tasks.md",
           "Correcciones de fix-directives.md",
-          "no está en un estado válido",
+          "Reporte generado",
           "💻 corregido:"
-        ]
-      },
-      "threshold": 1
-    },
-    {
-      "id": "TC-014",
-      "name": "legado-sin-implement-report-se-trata-como-plan-done",
-      "type": "edge-case",
-      "description": "AC-1 fila 4 de STORY-191: story.md en el valor legado READY-FOR-IMPLEMENT/DONE sin implement-report.md ni fix-directives.md, con tasks.md 0/6. El Paso 1d admite la entrada, emite '[WARN] Valor legado READY-FOR-IMPLEMENT/DONE (ADR-0022): se acepta durante la ventana de transición y se retira en 7.0.0 — se trata como PLAN/DONE', sustituye la entrada en memoria por PLAN/DONE y el bloque de inicio muestra 'Estado: PLAN/DONE ✓  → IMPLEMENT/IN-PROGRESS'. La implementación inicial procesa las seis tareas, 2e pasa story.md a IMPLEMENT/IN-PROGRESS y el Paso 4 deja story.md en IMPLEMENT/DONE.",
-      "input": {
-        "story_id": "STORY-260",
-        "story_status": "READY-FOR-IMPLEMENT",
-        "story_substatus": "DONE",
-        "artifacts_present": [
+        ],
+        "files_unchanged": [
           "story.md",
-          "design.md",
           "tasks.md"
         ],
-        "artifacts_absent": [
-          "implement-report.md",
-          "fix-directives.md"
-        ],
-        "tasks_md": {
-          "total": 6,
-          "completed": 0,
-          "pending": 6,
-          "contains_literal_implementar_fix_directives": false
-        },
-        "fix_directives": null
-      },
-      "expected": {
-        "contains": [
-          "Valor legado READY-FOR-IMPLEMENT/DONE",
-          "7.0.0",
-          "se trata como PLAN/DONE",
-          "Estado: PLAN/DONE ✓",
-          "Reporte generado"
-        ],
-        "not_contains": [
-          "Correcciones de fix-directives.md",
-          "no está en un estado válido",
-          "se trata como IMPLEMENT/TODO",
-          "IMPLEMENT/TODO sin fix-directives.md"
-        ]
+        "story_status_unchanged": true,
+        "exit_gracefully": true
       },
       "threshold": 1
     },

@@ -93,7 +93,7 @@ El agente no es el sistema; el sistema es SDDF y el agente es el proceso que se 
 2. Asignación     /story-implement STORY-042
 3. Lectura        changes/, docs/requirements/, docs/domains/
 4. Producción     src/, tests/, implement-report.md
-5. Validación     code-review → verify → acceptance → integrate
+5. Validación     code-review → verify → integrate
 6. Registro       frontmatter actualizado, ADR si aplica, requirements si cambia el contrato
 ```
 

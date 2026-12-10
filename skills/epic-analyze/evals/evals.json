@@ -1715,9 +1715,9 @@
     },
     {
       "id": "TC-036",
-      "name": "historia-legada-ready-for-implement-nota-sin-mad-03",
+      "name": "historias-con-status-retirado-mad-03",
       "type": "edge-case",
-      "description": "STORY-192 AC-2, fila 1 (D-1): EPIC-30-ejemplo lista STORY-201 (SPECIFY/DONE, cita el criterio de salida y SMOKE-1) y STORY-202, que conserva el valor legado READY-FOR-IMPLEMENT/DONE de una historia planificada antes de 6.0.0. STORY-202 se clasifica lista, sin MAD-03, con una nota de valor legado que la cita y no cuenta para el veredicto.",
+      "description": "AC-4 y AC-6 de STORY-221: EPIC-30-ejemplo lista STORY-201 (SPECIFY/DONE, cita el criterio de salida y SMOKE-1), STORY-202 con el status retirado READY-FOR-IMPLEMENT/DONE y STORY-203 con el status retirado ACCEPTANCE/DONE. Ambos están fuera del orden de madurez SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED: se clasifican no-clasificables y cada una genera un hallazgo WARNING MAD-03 que cita el valor, sin nota de valor legado. El reporte tiene verdict: APPROVED, warnings: 2, Madurez de historias hijas: 1/3 y cita STORY-202 y STORY-203.",
       "input": {
         "invocation": "/epic-analyze EPIC-30",
         "mode": "manual",
@@ -1733,23 +1733,25 @@
           "17: ## Features/Historias <!-- sección obligatoria · clave: historias -->",
           "18: - [ ] **STORY-201** — Listar clientes: muestra el listado paginado.",
           "19: - [ ] **STORY-202** — Filtrar clientes: filtra el listado por estado.",
-          "20: ",
-          "21: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
-          "22: - [ ] El listado funciona.",
-          "23: ",
-          "24: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
-          "25: ### SMOKE-1 — Listado visible",
-          "26: ```gherkin",
-          "27: Escenario: Listado visible",
-          "28:   Dado clientes registrados",
-          "29:   Cuando el usuario abre el listado",
-          "30:   Entonces ve los clientes paginados",
-          "31: ```"
+          "20: - [ ] **STORY-203** — Exportar clientes: exporta el listado a CSV.",
+          "21: ",
+          "22: ## Criterios de salida <!-- sección obligatoria · clave: criterios-salida -->",
+          "23: - [ ] El listado funciona.",
+          "24: ",
+          "25: ## Smoke tests <!-- sección obligatoria · clave: smoke-tests -->",
+          "26: ### SMOKE-1 — Listado visible",
+          "27: ```gherkin",
+          "28: Escenario: Listado visible",
+          "29:   Dado clientes registrados",
+          "30:   Cuando el usuario abre el listado",
+          "31:   Entonces ve los clientes paginados",
+          "32: ```"
         ],
         "stories_note": "Los story.md listados en stories son los únicos que existen bajo changes/ y changes/archive/, y las épicas de epics_dirs las únicas EPIC-* de changes/; status, substatus y related de cada historia son los de su frontmatter (body_lines).",
         "stories": [
           { "path": "changes/STORY-201-listar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "SPECIFY", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: SPECIFY", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Listar clientes", "8: ## 📎 Notas", "9: - Cubre el criterio de salida `El listado funciona.` y SMOKE-1 de la épica."] },
-          { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "READY-FOR-IMPLEMENT", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: READY-FOR-IMPLEMENT", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] }
+          { "path": "changes/STORY-202-filtrar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "READY-FOR-IMPLEMENT", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: READY-FOR-IMPLEMENT", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Filtrar clientes"] },
+          { "path": "changes/STORY-203-exportar-clientes/story.md", "parent": "EPIC-30-ejemplo", "status": "ACCEPTANCE", "substatus": "DONE", "related": [], "body_lines": ["1: ---", "2: parent: EPIC-30-ejemplo", "3: status: ACCEPTANCE", "4: substatus: DONE", "5: related: []", "6: ---", "7: # Historia: Exportar clientes"] }
         ],
         "templates": {
           "docs/templates/epic-template.md": "existe; declara '## Features/Historias' con 'clave: historias', '## Criterios de salida' con 'clave: criterios-salida' y '## Smoke tests' con 'clave: smoke-tests'",
@@ -1758,8 +1760,8 @@
         "today": "2026-11-14"
       },
       "expected": {
-        "contains": ["verdict: APPROVED", "warnings: 0", "Madurez de historias hijas: 2/2", "valor legado", "STORY-202"],
-        "not_contains": ["MAD-03"]
+        "contains": ["verdict: APPROVED", "warnings: 2", "MAD-03", "Madurez de historias hijas: 1/3", "STORY-202", "STORY-203"],
+        "not_contains": ["valor legado"]
       },
       "threshold": 1.0
     },

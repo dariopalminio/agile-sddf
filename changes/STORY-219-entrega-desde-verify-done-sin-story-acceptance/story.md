@@ -5,11 +5,11 @@ id: STORY-219
 kind: feat
 slug: STORY-219-entrega-desde-verify-done-sin-story-acceptance
 title: "Entrega desde VERIFY/DONE sin story-acceptance"
-status: SPECIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - EPIC-033-retirar-estado-acceptance
   - STORY-217-adr-de-workflow-sin-acceptance
@@ -71,10 +71,10 @@ Entonces la evidencia de los smoke tests se toma solo de verify-report.md
 
 ### AC-6 - Escenario alternativo – Historia que modifica sus propias reglas de revisión
 ```gherkin
-Dado una historia STORY-NNN en VERIFY/DONE cuyo code-review-report.md advierte que la historia modifica REVIEW.md o el DoD CODE-REVIEW
-Cuando el usuario ejecuta /story-delivery STORY-NNN
-Entonces story-delivery muestra esa advertencia antes de pedir la confirmación final
-  Y la advertencia de story-code-review remite la decisión a /story-delivery
+Dado una historia STORY-NNN cuyo implement-report.md lista REVIEW.md o el DoD CODE-REVIEW
+Cuando el usuario ejecuta /story-code-review STORY-NNN
+Entonces la advertencia de que la historia modifica las reglas con las que se la revisa remite la decisión a /story-delivery
+  Y el veredicto no cambia por esa advertencia
   Pero ninguna advertencia remite a /story-acceptance
 ```
 
@@ -116,6 +116,7 @@ Feature origen: STORY-219 — Entrega desde VERIFY/DONE sin story-acceptance
 - **Entrega conjunta:** se libera en la misma versión que STORY-220. Retirar el skill sin retirar la etapa `acceptance` del DoD deja a `sddf.config.yaml` y al guardrail apuntando a un skill borrado.
 - **Archivos acoplados por pruebas (notas de la épica):** `verify-validation-contract.js`, §4 de la política, `test/verify-validation-contract.test.js` y la excepción L-4 de STORY-143; `test/fix-directives-template.test.js`, que exige copias idénticas.
 - **Archivos de cambio:** `skills/story-acceptance/SKILL.md`, `skills/story-delivery/SKILL.md`, `skills/story-delivery/evals/evals.json`, `skills/story-verify/SKILL.md`, `skills/story-verify/assets/fix-directives-template.md`, `skills/story-code-review/SKILL.md`, `skills/story-code-review/assets/fix-directives-template.md`, `skills/story-complete/SKILL.md`, `skills/story-complete/evals/evals.json`, `skills/story-testcases/SKILL.md`, `skills/epic-validate/SKILL.md`, `skills/epic-validate/references/story-sources.md`, `skills/epic-validate/evals/evals.json`, `docs/templates/fix-directives-template.md`, `docs/policies/validation-contract-policy.md`, `scripts/verify-validation-contract.js`, `test/verify-validation-contract.test.js`, `test/fix-directives-template.test.js`
+- **AC-6 reformulado (`/story-plan`, 2026-12-08):** decía que `/story-delivery` muestra la advertencia de `code-review-report.md` antes de la confirmación final, lo que contradice ADR-0025 (`/story-delivery` no lee `code-review-report.md`; esa alternativa se rechazó). Por decisión del usuario, AC-6 verifica la advertencia de `story-code-review`, que remite la decisión a `/story-delivery`; la decisión humana se toma en su confirmación final (Regla-4).
 - **Tamaño:** toca 7 `SKILL.md` (con el borrado de `story-acceptance`), por encima del umbral de 5 de ADR-0024. El PO decidió no dividirla (sesión `/story-specify` del 2026-12-08); la línea `Tamaño (ADR-0024)` la escribe el PO.
 - **Archivo compartido con STORY-220:** `skills/story-delivery/README.md` lo actualiza STORY-220, no esta historia (precondición `VERIFY/DONE`, `--force` y nota de aceptación del PO).
 - Cubre SMOKE-1 de EPIC-033: Entrega directa desde VERIFY

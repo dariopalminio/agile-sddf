@@ -8,6 +8,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### BREAKING — Workflow de historia sin ACCEPTANCE (EPIC-033, requiere 7.0.0)
+
+[ADR-0025](docs/decisions/ADR-0025-workflow-de-historia-sin-acceptance.md) reemplaza a ADR-0022. Se retiran sin reemplazo el estado `ACCEPTANCE` y el skill `story-acceptance`. Una historia verificada pasa directo a la entrega: `SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY → DELIVER → COMPLETED`.
+
+- `/story-delivery` acepta `VERIFY/DONE` como única precondición, que `--force` omite, y rechaza `ACCEPTANCE/DONE` sin alias ni cambios en `story.md`. `/story-verify` con `APPROVED` sugiere `/story-delivery`.
+- Se borran `skills/story-acceptance/` y la etapa `acceptance` del DoD de historia: el guardrail `dod-story-acceptance`, su semilla en `sddf-constitution`, la clave de `sddf.config.yaml` y la de las plantillas de `sddf-init`. `dod-story.js` reconoce seis etapas.
+- `fix-directives.md` tiene dos escritores, `story-code-review` y `story-verify`. El contrato de validación pierde la fila de `story-acceptance` y el valor `PENDING`.
+- `/epic-validate --mode manual` toma la evidencia de los smoke tests solo del `verify-report.md` de la historia dueña.
+- El equipo que exige la aceptación del Product Owner la agrega como criterio de `docs/guardrails/dod-story-deliver.md`; lo explican `docs/guardrails/README.md` y el README de `story-delivery`.
+- Se cierra la ventana de `READY-FOR-IMPLEMENT` que abrió ADR-0022: `/story-implement` y `/story-implement-tasks` lo rechazan, y `/epic-analyze` ya no lo trata como valor legado.
+- FR-045 pasa a `deprecated`.
+- Migración manual: cada historia activa en `ACCEPTANCE/*` se edita a mano a `VERIFY/DONE`. `/skill-preflight` emite un `[WARNING]` por cada una hasta 8.0.0 y deja de avisar de `READY-FOR-*`.
+
+<!-- epic-ship:EPIC-033:start -->
+### EPIC-033 — Retirar el estado ACCEPTANCE y el skill story-acceptance
+
+Simplificar el final del pipeline de historia para que una historia verificada pase directo a `DELIVER`.
+
+- **Added** — Entrega desde VERIFY/DONE sin story-acceptance (STORY-219)
+- **Added** — DoD de historia sin etapa de aceptación (STORY-220)
+- **Added** — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE (STORY-221)
+- **Changed** — ADR de workflow sin ACCEPTANCE (STORY-217)
+- **Changed** — Dominio, requisitos y máquina de estados sin ACCEPTANCE (STORY-218)
+- **Changed** — Guías, README y diagramas sin ACCEPTANCE (STORY-222)
+<!-- epic-ship:EPIC-033:end -->
+
 ## [6.2.0] — 2026-12-08
 
 ### Added

@@ -19,8 +19,8 @@ function engine() {
 }
 
 /**
- * Tabla de etapas (D-1, I-11), en el orden canónico SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY →
- * ACCEPTANCE. Un DoD es la condición para cerrar su etapa: protege la transición
+ * Tabla de etapas (D-1, I-11), en el orden canónico SPECIFY → PLAN → IMPLEMENT → CODE-REVIEW → VERIFY.
+ * Un DoD es la condición para cerrar su etapa: protege la transición
  * `<ETAPA>/IN-PROGRESS` → `<ETAPA>/DONE` (`from`/`to`). `status` es la etapa sin substatus: con él se
  * reconocen las secciones del monolítico y se titula cada archivo. `deliver` no es una transición de
  * historia: es el checklist de publicación (en npm, en este framework), que aplica story-delivery.
@@ -34,7 +34,6 @@ const DOD_STAGES = Object.freeze([
   transition('implement', 'IMPLEMENT', 'error', ['story-implement', 'story-implement-tasks']),
   transition('code-review', 'CODE-REVIEW', 'error', ['story-code-review']),
   transition('verify', 'VERIFY', 'error', ['story-verify']),
-  transition('acceptance', 'ACCEPTANCE', 'error', ['story-acceptance']),
   { stage: 'deliver', status: null, from: null, to: null, enforcement: 'error', kind: 'content', appliesTo: 'deliver', skills: ['story-delivery'], optional: true },
 ].map((entry) => Object.freeze({ ...entry, skills: Object.freeze([...entry.skills]) })));
 

@@ -41,7 +41,7 @@ title: "Documentación del Dominio: Gestión de Estados (State Management)"
 * **Transición:** Cambio válido de un `status` a otro, gobernado por un skill, un gate humano o CI/CD.
 * **Gate:** Punto de control (humano o automático) que valida una condición antes de permitir una transición.
 * **WIP Limit:** Límite de work items con `substatus: IN-PROGRESS` por nivel (constitución §9). No se aplica a ninguna cola.
-* **Rework:** Retorno a la etapa de ejecución tras un rechazo en revisión, verificación o aceptación: en Story, `IMPLEMENT/TODO`.
+* **Rework:** Retorno a la etapa de ejecución tras un rechazo en revisión o verificación: en Story, `IMPLEMENT/TODO`.
 * **Pipeline:** Secuencia ordenada de estados que un work item recorre. La secuencia concreta depende del nivel.
 * **Artefacto:** Documento Markdown que materializa el trabajo de un estado (`story.md`, `design.md`, `epic.md`).
 * **Frontmatter:** Bloque YAML al inicio de cada artefacto con `status` y `substatus`.
@@ -102,7 +102,7 @@ Aplican a **todo `WorkItem`**, independientemente de su nivel:
 | DEFINITION | SPECIFY | DEFINE |
 | PLANNING | PLAN | PLAN |
 | EXECUTION | IMPLEMENT | DEVELOP |
-| QUALITY | CODE-REVIEW → VERIFY → ACCEPTANCE | VALIDATE (+ gates opcionales) |
+| QUALITY | CODE-REVIEW → VERIFY | VALIDATE (+ gates opcionales) |
 | RELEASE | DELIVER | SHIP |
 | CLOSURE | COMPLETED | COMPLETED |
 
@@ -128,11 +128,11 @@ Independientemente del nivel, existen cuatro tipos de transición:
 
 ### 5.3 Transiciones de retroceso (rework)
 
-* Ocurren cuando una revisión, verificación o aceptación rechaza el trabajo.
-* El work item regresa a su etapa de ejecución: una historia, a `IMPLEMENT/TODO` desde cualquiera de los tres gates (`story-code-review`, `story-verify`, `story-acceptance`); una épica, a `DEVELOP` con un veredicto distinto de `APPROVED` de `epic-validate`.
+* Ocurren cuando una revisión o una verificación rechaza el trabajo.
+* El work item regresa a su etapa de ejecución: una historia, a `IMPLEMENT/TODO` desde cualquiera de los dos gates (`story-code-review`, `story-verify`); una épica, a `DEVELOP` con un veredicto distinto de `APPROVED` de `epic-validate`.
 * No existe estado ni substatus de rework.
-* El motivo del rechazo se documenta en el reporte del gate (`code-review-report.md`, `verify-report.md`, `acceptance-report.md`), y el gate escribe `fix-directives.md` con `based-on` igual a su reporte.
-* El skill de implementación detecta el rework solo por la existencia de `fix-directives.md` en el directorio de la historia, no por el estado ni por un substatus (ADR-0022, [[workflows-sin-estados-buffer]]).
+* El motivo del rechazo se documenta en el reporte del gate (`code-review-report.md` o `verify-report.md`), y el gate escribe `fix-directives.md` con `based-on` igual a su reporte.
+* El skill de implementación detecta el rework solo por la existencia de `fix-directives.md` en el directorio de la historia, no por el estado ni por un substatus (ADR-0025, [[workflow-de-historia-sin-acceptance]]).
 
 ### 5.4 Transiciones con `BLOCKED`
 
@@ -145,7 +145,7 @@ Independientemente del nivel, existen cuatro tipos de transición:
 * Las historias listas para implementar se obtienen con la consulta: **primero `IMPLEMENT/TODO`, después `PLAN/DONE`**.
 * La cola de listos es una consulta, no un estado, un gate ni un límite WIP.
 * `TODO` significa «pendiente de iniciar» en cualquier estado activo: `IMPLEMENT/TODO` es una historia pendiente de iniciar en `IMPLEMENT` (un rework si existe `fix-directives.md`) y `PLAN/DONE` es una planificación aprobada que nadie empezó a implementar.
-* Fuente: ADR-0022, [[workflows-sin-estados-buffer]].
+* Fuente: ADR-0025, [[workflow-de-historia-sin-acceptance]].
 
 ---
 
@@ -154,10 +154,10 @@ Independientemente del nivel, existen cuatro tipos de transición:
 | Categoría | Descripción | Ejemplos |
 |-----------|-------------|----------|
 | **Gate de calidad automático** | Validación ejecutada por CI/CD (compilación, tests, linters). | CI en el PR, CI post-merge. |
-| **Gate de revisión humana** | Validación de un artefacto por una persona (diseño, seguridad, estándares). | Revisión por pares, aceptación del PO. |
+| **Gate de revisión humana** | Validación de un artefacto por una persona (diseño, seguridad, estándares). | Revisión por pares, confirmación final de `/story-delivery`. |
 | **Gate de formato** | Validación estructural de un artefacto contra un template o esquema. | `epic-format-validation`. |
 | **Gate de capacidad (WIP)** | Control del número máximo de work items en `IN-PROGRESS` por nivel. | Constitución §9. |
-| **Gate de aceptación de negocio** | Confirmación de que el valor de negocio se cumple. | Aceptación del PO en `ACCEPTANCE`. |
+| **Gate de aceptación de negocio** | Confirmación de que el valor de negocio se cumple. | Criterio de aceptación del PO en `dod-story-deliver.md`, si el equipo lo exige. |
 
 > Los gates concretos y sus condiciones específicas se definen en el dominio de cada nivel.
 
@@ -178,7 +178,7 @@ Independientemente del nivel, existen cuatro tipos de transición:
 * **Máquina de estados completa:** [[state-machine]]
 * **Workflow narrativo:** [[specs-and-workflows]]
 * **Principios aplicables:** [[constitution]] (patrones 8, 14; reglas 9 y 15)
-* **Decisión de arquitectura:** [[workflows-sin-estados-buffer]] (ADR-0022) — fuente de los workflows y las transiciones de story y epic; [[workflow-canonico-story-y-epic]] (ADR-0003) — rationale de los nombres de `status` en infinitivo
+* **Decisión de arquitectura:** [[workflow-de-historia-sin-acceptance]] (ADR-0025) — fuente de los workflows y las transiciones de story y epic; [[workflow-canonico-story-y-epic]] (ADR-0003) — rationale de los nombres de `status` en infinitivo
 
 ---
 
@@ -191,7 +191,8 @@ Independientemente del nivel, existen cuatro tipos de transición:
 * [[domain-foundational-docs-lifecycle]] — Ciclo de vida de la documentación fundacional
 * [[constitution]] — Constitución del proyecto
 * [[workflow-canonico-story-y-epic]] — Workflow canónico de story y epic (nombres en infinitivo)
-* [[workflows-sin-estados-buffer]] — ADR-0022: workflows de story y epic, rework en `IMPLEMENT/TODO` y cola de listos como consulta
+* [[workflow-de-historia-sin-acceptance]] — ADR-0025: workflow de historia, rework de dos gates y entrega desde VERIFY/DONE
+* [[workflows-sin-estados-buffer]] — ADR-0022: workflows de story y epic, rework en `IMPLEMENT/TODO` y cola de listos como consulta; reemplazado por ADR-0025
 
 ---
 

@@ -5,11 +5,11 @@ id: STORY-222
 kind: docs
 slug: STORY-222-guias-readme-y-diagramas-sin-acceptance
 title: "Guías, README y diagramas sin ACCEPTANCE"
-status: SPECIFY
+status: DELIVER
 substatus: DONE
 parent: EPIC-033-retirar-estado-acceptance
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 related:
   - EPIC-033-retirar-estado-acceptance
   - STORY-217-adr-de-workflow-sin-acceptance
@@ -45,12 +45,13 @@ Entonces muestran el pipeline VERIFY → DELIVER sin ACCEPTANCE
 ```gherkin
 Dado el repositorio con todas las historias de EPIC-033 implementadas
 Cuando se ejecuta git grep -nE "story-acceptance|ACCEPTANCE/|dod-story-acceptance|acceptance-report" -- skills scripts test docs README.md sddf.config.yaml
-Entonces solo devuelve los ADR históricos, ADR-0025, las entradas de historias archivadas en docs/index.md, el aviso de skill-preflight y los casos de rechazo de los evals
+Entonces solo devuelve registros permitidos: los ADR históricos, ADR-0025, las entradas de historias archivadas en docs/index.md, el aviso de skill-preflight y los casos de rechazo de los evals
+  Y los avisos de legado que citan ADR-0025, el requisito deprecado FR-045, la precondición de story-delivery que rechaza el valor retirado ACCEPTANCE/DONE y las entradas de docs/index.md de los work items activos de EPIC-033
 ```
 
 ### AC-3 - Escenario alternativo – Registros históricos intactos
 ```gherkin
-Dado un ADR aceptado, el CHANGELOG publicado o una historia archivada que mencionan ACCEPTANCE
+Dado un ADR aceptado, el CHANGELOG publicado, una historia archivada o el requisito deprecado FR-045 que mencionan ACCEPTANCE
 Cuando el mantenedor actualiza la documentación
 Entonces esos registros no cambian
   Pero el grep de cierre los admite como registros permitidos
@@ -67,7 +68,7 @@ Entonces los evals.json de los skills modificados usan los estados nuevos
 ```
 
 ## Reglas (reglas de negocio) *(si aplica)*
-- **Regla-1:** Los registros históricos (ADR aceptados, CHANGELOG publicado, historias archivadas con sus `acceptance-report.md`) MUST NOT reescribirse. → cubierta por [AC-3]
+- **Regla-1:** Los registros históricos (ADR aceptados, CHANGELOG publicado, historias archivadas con sus `acceptance-report.md` y el cuerpo del requisito deprecado FR-045) MUST NOT reescribirse. → cubierta por [AC-3]
 - **Regla-2:** `npm run verify:repository` MUST pasar tras actualizar la documentación (enlaces e índice). → cubierta por [AC-1]
 
 ## ⚙️ Criterios no funcionales específicos *(si aplica)*
