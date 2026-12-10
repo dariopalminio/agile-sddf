@@ -3,11 +3,13 @@ type: epic
 id: EPIC-033
 slug: EPIC-033-retirar-estado-acceptance
 title: "Retirar el estado ACCEPTANCE y el skill story-acceptance"
-status: SHIP
-substatus: IN-PROGRESS
+status: COMPLETED
+substatus: DONE
 parent: null
 created: 2026-12-08
 updated: 2026-12-09
+completed: 2026-12-09
+version: 7.0.0
 related: []
 ---
 

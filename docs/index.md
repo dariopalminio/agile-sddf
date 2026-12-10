@@ -156,8 +156,8 @@ Tres capas con jerarquía explícita: la **constitución** es el documento supre
 
 ### Épicas
 
-- [[EPIC-033-retirar-estado-acceptance]] — [epic.md](../changes/EPIC-033-retirar-estado-acceptance/epic.md) — Retirar el estado ACCEPTANCE y el skill story-acceptance
-- [mejora-simplificar-story-acceptance.md](../changes/EPIC-033-retirar-estado-acceptance/mejora-simplificar-story-acceptance.md) — Mejora — Retirar `story-acceptance` y el estado `ACCEPTANCE` ⚠️ sin frontmatter
+- [[EPIC-033-retirar-estado-acceptance]] — [epic.md](../changes/archive/2026-12-09-EPIC-033-retirar-estado-acceptance/epic.md) — Retirar el estado ACCEPTANCE y el skill story-acceptance
+- [mejora-simplificar-story-acceptance.md](../changes/archive/2026-12-09-EPIC-033-retirar-estado-acceptance/mejora-simplificar-story-acceptance.md) — Mejora — Retirar `story-acceptance` y el estado `ACCEPTANCE` ⚠️ sin frontmatter
 
 ### Historias de usuario
 
@@ -167,12 +167,12 @@ Tres capas con jerarquía explícita: la **constitución** es el documento supre
 > enumeran aquí: se leen desde el directorio de la historia. Los templates (`templates/`) tampoco se
 > listan porque sus wikilinks son placeholders.
 
-- [[STORY-217-adr-de-workflow-sin-acceptance]] — [story.md](../changes/STORY-217-adr-de-workflow-sin-acceptance/story.md) — ADR de workflow sin ACCEPTANCE
-- [[STORY-218-dominio-requisitos-y-maquina-de-estados-sin-acceptance]] — [story.md](../changes/STORY-218-dominio-requisitos-y-maquina-de-estados-sin-acceptance/story.md) — Dominio, requisitos y máquina de estados sin ACCEPTANCE
-- [[STORY-219-entrega-desde-verify-done-sin-story-acceptance]] — [story.md](../changes/STORY-219-entrega-desde-verify-done-sin-story-acceptance/story.md) — Entrega desde VERIFY/DONE sin story-acceptance
-- [[STORY-220-dod-de-historia-sin-etapa-de-aceptacion]] — [story.md](../changes/STORY-220-dod-de-historia-sin-etapa-de-aceptacion/story.md) — DoD de historia sin etapa de aceptación
-- [[STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance]] — [story.md](../changes/STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance/story.md) — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE
-- [[STORY-222-guias-readme-y-diagramas-sin-acceptance]] — [story.md](../changes/STORY-222-guias-readme-y-diagramas-sin-acceptance/story.md) — Guías, README y diagramas sin ACCEPTANCE
+- [[STORY-217-adr-de-workflow-sin-acceptance]] — [story.md](../changes/archive/2026-12-09-STORY-217-adr-de-workflow-sin-acceptance/story.md) — ADR de workflow sin ACCEPTANCE
+- [[STORY-218-dominio-requisitos-y-maquina-de-estados-sin-acceptance]] — [story.md](../changes/archive/2026-12-09-STORY-218-dominio-requisitos-y-maquina-de-estados-sin-acceptance/story.md) — Dominio, requisitos y máquina de estados sin ACCEPTANCE
+- [[STORY-219-entrega-desde-verify-done-sin-story-acceptance]] — [story.md](../changes/archive/2026-12-09-STORY-219-entrega-desde-verify-done-sin-story-acceptance/story.md) — Entrega desde VERIFY/DONE sin story-acceptance
+- [[STORY-220-dod-de-historia-sin-etapa-de-aceptacion]] — [story.md](../changes/archive/2026-12-09-STORY-220-dod-de-historia-sin-etapa-de-aceptacion/story.md) — DoD de historia sin etapa de aceptación
+- [[STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance]] — [story.md](../changes/archive/2026-12-09-STORY-221-cierre-de-ready-for-implement-y-aviso-de-acceptance/story.md) — Cierre de READY-FOR-IMPLEMENT y aviso de ACCEPTANCE
+- [[STORY-222-guias-readme-y-diagramas-sin-acceptance]] — [story.md](../changes/archive/2026-12-09-STORY-222-guias-readme-y-diagramas-sin-acceptance/story.md) — Guías, README y diagramas sin ACCEPTANCE
 
 ### Épicas e historias archivadas (archive/)
 
