@@ -5,7 +5,7 @@ id: STORY-223
 kind: chore
 slug: STORY-223-guia-de-redaccion-lean-de-skills-y-reportes
 title: "Guía de redacción lean de skills y reportes"
-status: SPECIFY
+status: PLAN
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
