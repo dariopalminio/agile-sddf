@@ -157,7 +157,7 @@ Escenario: Una historia recorre el pipeline con los skills compactados
 - **Orden sugerido:**
   1. La guía.
   2. `story-design` y `story-analyze`, porque las historias siguientes de esta misma épica leen sus salidas.
-  3. `story-implement-tasks`, que es la vía `kind: docs` de estas historias.
+  3. `story-implement-tasks`, que es la vía de implementación de estas historias (no /story-implement).
   4. `story-code-review` y sus revisores.
   5. `story-verify`.
   6. `story-delivery`.

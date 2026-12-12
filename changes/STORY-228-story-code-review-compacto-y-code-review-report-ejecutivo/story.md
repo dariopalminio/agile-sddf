@@ -5,7 +5,7 @@ id: STORY-228
 kind: chore
 slug: STORY-228-story-code-review-compacto-y-code-review-report-ejecutivo
 title: "story-code-review compacto y code-review-report ejecutivo"
-status: SPECIFY
+status: PLAN
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12

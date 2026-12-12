@@ -5,7 +5,7 @@ id: STORY-226
 kind: chore
 slug: STORY-226-story-implement-tasks-compacto-e-implement-report-ejecutivo
 title: "story-implement-tasks compacto e implement-report ejecutivo"
-status: SPECIFY
+status: PLAN
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
