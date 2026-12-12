@@ -108,7 +108,7 @@ Característica del cuerpo del skill:
 8. El cuerpo sigue la siguiente estructura: Descripción → Entradas → Flujo de trabajo → Salida → Validación
 
 Cada línea de una habilidad debería enseñar algo que Copilot podría interpretar erróneamente o pasar por alto por completo.
-Mantener un cuerpo conciso. Deshazte del volumen moviendo a references/. Un cuerpo de 2000 líneas SKILL.md anula el propósito.
+Mantener un cuerpo conciso. Deshazte del volumen moviendo a references/. Un cuerpo de 2000 líneas SKILL.md anula el propósito. Para recortar texto sin romper anclas, ver [Redacción lean de skills, agentes y reportes](#redaccion-lean-de-skills-agentes-y-reportes).
 
 #### Seguridad en skills
 
@@ -127,6 +127,74 @@ Copilot CLI: /context muestra el uso de la ventana; /skills info <name> confirma
 Los skills son las **habilidades personalizadas o herramientas** que construyes para dárselas a tus agentes. Se definen mediante documentos de texto que actúan como instrucciones continuas para dotar al agente de una especialización deseada, indicándole exactamente cómo debe comportarse o ejecutar una acción exclusiva. Gracias a las skills, los agentes pueden realizar tareas de forma autónoma, como redactar una especificación siguiendo una plantilla, conectarse a aplicaciones externas o aplicar técnicas específicas de escritura.
 
 Assets empaquetados por skill: cada skill incluye su propio subdirectorio `assets/` para portabilidad multi-cliente. Los templates y recursos se copian junto con el skill en la instalación, lo que garantiza que cada skill tenga acceso a sus propios assets sin depender de rutas globales o hardcodeadas.
+
+## Redacción lean de skills, agentes y reportes
+
+Criterio común para recortar texto sin cambiar la conducta de un skill ni los contratos que leen otros.
+
+### Alcance
+
+- `SKILL.md` de cada skill.
+- Agentes locales: `agents/*.agent.md` y `assets/agents/` del skill.
+- Plantillas y reglas de los reportes que escribe un skill.
+
+Objetivo: menos bytes, la misma conducta y los mismos contratos.
+
+### Anclas que se conservan
+
+Un **ancla** es un literal que lee un test, un gate, un eval o un consumidor. Se conserva aunque parezca redundante; el resto de su sección se compacta mientras el literal no cambie.
+
+| Familia | Qué leen | Ejemplo | Lector |
+|---|---|---|---|
+| Tests | Encabezados, mensajes y claves que `test/` busca por texto | el encabezado `## DoD aplicable` | `test/dod-story.test.js` |
+| Gates | Marcadores y frases que validan los scripts de `scripts/` | el marcador `SDDF-FIXED-LAYOUT: v1` | `scripts/verify-fixed-layout.js` |
+| Evals | Literales de `contains`, `not_contains` y `output_contains` | el mensaje `❌ Entrega bloqueada: criterios incumplidos del DoD` | `skills/story-delivery/evals/evals.json` |
+| Consumidores | Secciones, claves y numeración de pasos que leen otros skills y las guías | el encabezado `## Ciclo de corrección — ronda N` de `implement-report.md` | `story-code-review` y `story-verify` |
+
+**Inventario de anclas.** El `design.md` de cada historia de compactación lo registra antes de recortar:
+
+1. Listar los literales candidatos del archivo: encabezados, mensajes, marcadores, claves y números de paso.
+2. Buscar cada uno con `git grep -nF '<literal>' -- test scripts skills docs/guides`.
+3. Registrar las coincidencias fuera del propio archivo en la sección `## Inventario de anclas` del `design.md`, con la tabla `| Ancla | Familia | Lector (archivo:línea) |`.
+
+Lo que figura en la tabla no cambia; lo demás puede eliminarse o reescribirse.
+
+### Qué se elimina
+
+Cada eliminación pasa antes por el inventario de anclas.
+
+- Secciones que repiten el flujo: «Qué hace este skill», «Arquitectura de delegación» y una `## Salida` que repite los pasos.
+- Diagramas de posicionamiento en el pipeline.
+- Trazabilidad histórica que no cambia la conducta: referencias a STORY-NNN, D-N o hashes de commit.
+- Filosofía genérica que el agente ya conoce.
+- La clave `triggers:` del frontmatter.
+- Ejemplos que repiten una regla ya dicha.
+
+### Cómo se reescribe
+
+- Escribir una instrucción por línea.
+- Usar tablas para parámetros, errores y transiciones de estado.
+- Explicar el porqué solo cuando cambia la conducta.
+
+La regla semántica de [gr-skill-creation-checklist](../guardrails/gr-skill-creation-checklist.md) que pide explicar el *porqué* de cada regla combate las directivas sin razón (ALWAYS/NEVER apilados); la redacción lean combate la justificación que no cambia la conducta. Se concilian así: el porqué se conserva cuando sin él el agente podría elegir otra conducta (una excepción, un orden que importa, un riesgo); se elimina cuando solo repite la regla o cuenta su historia.
+
+### Reportes ejecutivos
+
+| # | Regla | Forma |
+|---|---|---|
+| R-1 | Declarar un presupuesto de líneas | Un comentario HTML de una línea, `<!-- Presupuesto: ≤ N líneas -->`, justo después del título de la plantilla (o del frontmatter si no tiene título). Es la forma compatible con la regla G-02 de `scripts/verify-validation-contract.js`. N lo fija la historia que compacta la plantilla. |
+| R-2 | Remitir por ID | Citar `AC-N`, `T-NN`, `C-N`, `D-NN` o `TC-NN` en lugar de copiar texto de `story.md`, `design.md` o `tasks.md`. |
+| R-3 | Detallar solo lo que falla | Hallazgos, bloqueos y criterios incumplidos, con detalle; lo que pasa, en una línea de resumen (p. ej. «12/12 criterios cumplidos»). |
+| R-4 | No pegar la salida de los comandos | Comando, exit code y una línea de resultado. |
+| R-5 | Conservar lo que leen los consumidores | Secciones, claves de frontmatter y encabezados que leen otros skills. En los reportes de validación (`analyze.md`, `code-review-report.md`, `verify-report.md`), `## Veredicto` sigue siendo la primera sección tras el título y empieza por `**Veredicto:**`. |
+
+### Medición
+
+1. Comprobar los finales de línea con `git ls-files --eol <archivo>`: debe mostrar `i/lf w/lf`. Con CRLF las cuentas no son comparables con la línea base.
+2. Medir antes y después:
+   - bytes: `wc -c <archivo>`
+   - líneas: `wc -l <archivo>`
+3. Registrar en el reporte de la historia la tabla antes / después / variación. Meta de referencia (EPIC-034): ≥ 30 % menos de bytes por `SKILL.md`.
 
 ## Modelo de delegación: composición de skills + un solo salto de subagente
 
