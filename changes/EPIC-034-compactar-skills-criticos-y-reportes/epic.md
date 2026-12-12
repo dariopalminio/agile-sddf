@@ -38,7 +38,7 @@ Solo compresión de texto, en cuatro frentes:
 ## Features/Historias
 
 ### Pipeline-Consumo de contexto-Redacción lean:
-- [ ] **STORY-223** — Guía de redacción lean de skills y reportes: sección en `docs/guides/best-practices-for-skills.md` y regla semántica en `docs/guardrails/gr-skill-creation-checklist.md`, con las anclas que se conservan y cómo inventariarlas, qué se elimina, cómo se reescribe (una instrucción por línea; tablas para parámetros, errores y transiciones; el porqué solo cuando cambia la conducta), las reglas de reporte ejecutivo y la medición con `wc -c` y `wc -l` (docs)
+- [x] **STORY-223** — Guía de redacción lean de skills y reportes: sección en `docs/guides/best-practices-for-skills.md` y regla semántica en `docs/guardrails/gr-skill-creation-checklist.md`, con las anclas que se conservan y cómo inventariarlas, qué se elimina, cómo se reescribe (una instrucción por línea; tablas para parámetros, errores y transiciones; el porqué solo cuando cambia la conducta), las reglas de reporte ejecutivo y la medición con `wc -c` y `wc -l` (docs)
 ### Pipeline-Consumo de contexto-Planning compacto:
 - [ ] **STORY-224** — story-design compacto y design.md acotado: SKILL.md comprimido y design.md con presupuesto de líneas, sin repetir story.md ni el template, conservando las secciones que leen los skills posteriores
 - [ ] **STORY-225** — story-analyze compacto y analyze.md ejecutivo: SKILL.md comprimido; analyze.md detalla hallazgos y criterios incumplidos y resume las comprobaciones superadas, conservando lo que leen `story-fix-plan`, `story-plan`, `story-refine` y `epic-analyze`
