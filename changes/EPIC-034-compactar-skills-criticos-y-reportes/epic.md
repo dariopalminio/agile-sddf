@@ -128,6 +128,18 @@ Escenario: Una historia recorre el pipeline con los skills compactados
   | Cinco agentes locales | 749 | 45 660 | ≤ 31 962 |
 
   Los siete SKILL.md suman 381 KB, el 38 % de los bytes de los 42 SKILL.md del repositorio. Con los agentes llegan a 427 KB, unos 115K tokens a 3,7 bytes por token.
+- **Roadmap**:
+  | ID | Story | Depends on |
+  |----|-------|------------|
+  | R1 | STORY-223 | — |
+  | R2 | STORY-224 | R1 |
+  | R3 | STORY-225 | R1 |
+  | R4 | STORY-226 | R1 |
+  | R5 | STORY-228 | R1 |
+  | R6 | STORY-229 | R1 |
+  | R7 | STORY-230 | R1 |
+  | R8 | STORY-231 | R1 |
+  | R9 | STORY-227 | R1, R4 |
 - **Medianas de los reportes** (83 historias archivadas desde el 2026-11-01): `design.md` 29 640 B, `implement-report.md` 11 047 B, `analyze.md` 10 483 B, `code-review-report.md` 9 437 B y `verify-report.md` 5 597 B. `design.md` es la salida más grande y la nombran 12 skills. Dentro de una misma historia, la releen hasta seis skills posteriores.
 - **Anclas de contrato que la compresión conserva.** Cada historia las inventaría en su design.md:
   - Tests: `## DoD aplicable` con solo el DoD de su etapa (`dod-story.test.js`). En `story-code-review`: los encabezados `#### 4a.3.` y `#### 4a.4.`, `$REVIEW_PATH`, los mensajes de lanzamiento con `[n/4]` y las secciones idénticas de los cuatro revisores.
