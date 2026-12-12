@@ -6,7 +6,7 @@ kind: chore
 slug: STORY-229-revisores-de-story-code-review-compactos
 title: "Revisores de story-code-review compactos"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
 updated: 2026-12-12

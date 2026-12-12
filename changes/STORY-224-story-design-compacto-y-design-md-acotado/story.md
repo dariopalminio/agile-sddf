@@ -6,7 +6,7 @@ kind: chore
 slug: STORY-224-story-design-compacto-y-design-md-acotado
 title: "story-design compacto y design.md acotado"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
 updated: 2026-12-12

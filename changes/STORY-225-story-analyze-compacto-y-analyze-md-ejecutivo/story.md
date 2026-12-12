@@ -6,7 +6,7 @@ kind: chore
 slug: STORY-225-story-analyze-compacto-y-analyze-md-ejecutivo
 title: "story-analyze compacto y analyze.md ejecutivo"
 status: SPECIFY
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
 updated: 2026-12-12
