@@ -38,18 +38,18 @@ Solo compresión de texto, en cuatro frentes:
 ## Features/Historias
 
 ### Pipeline-Consumo de contexto-Redacción lean:
-- Guía de redacción lean de skills y reportes: sección en `docs/guides/best-practices-for-skills.md` y regla semántica en `docs/guardrails/gr-skill-creation-checklist.md`, con las anclas que se conservan y cómo inventariarlas, qué se elimina, cómo se reescribe (una instrucción por línea; tablas para parámetros, errores y transiciones; el porqué solo cuando cambia la conducta), las reglas de reporte ejecutivo y la medición con `wc -c` y `wc -l` (docs)
+- [ ] **STORY-223** — Guía de redacción lean de skills y reportes: sección en `docs/guides/best-practices-for-skills.md` y regla semántica en `docs/guardrails/gr-skill-creation-checklist.md`, con las anclas que se conservan y cómo inventariarlas, qué se elimina, cómo se reescribe (una instrucción por línea; tablas para parámetros, errores y transiciones; el porqué solo cuando cambia la conducta), las reglas de reporte ejecutivo y la medición con `wc -c` y `wc -l` (docs)
 ### Pipeline-Consumo de contexto-Planning compacto:
-- story-design compacto y design.md acotado: SKILL.md comprimido y design.md con presupuesto de líneas, sin repetir story.md ni el template, conservando las secciones que leen los skills posteriores
-- story-analyze compacto y analyze.md ejecutivo: SKILL.md comprimido; analyze.md detalla hallazgos y criterios incumplidos y resume las comprobaciones superadas, conservando lo que leen `story-fix-plan`, `story-plan`, `story-refine` y `epic-analyze`
+- [ ] **STORY-224** — story-design compacto y design.md acotado: SKILL.md comprimido y design.md con presupuesto de líneas, sin repetir story.md ni el template, conservando las secciones que leen los skills posteriores
+- [ ] **STORY-225** — story-analyze compacto y analyze.md ejecutivo: SKILL.md comprimido; analyze.md detalla hallazgos y criterios incumplidos y resume las comprobaciones superadas, conservando lo que leen `story-fix-plan`, `story-plan`, `story-refine` y `epic-analyze`
 ### Pipeline-Consumo de contexto-Implementación compacta:
-- story-implement-tasks compacto e implement-report ejecutivo: SKILL.md comprimido; implement-report.md lista las tareas por ID y estado sin copiar tasks.md, conservando lo que leen `story-code-review` y `story-verify`
-- story-implement compacto: SKILL.md comprimido (hoy 1355 líneas) y su implement-report.md de la vía TDD con el mismo criterio; conserva el rework y los contratos con los subagentes (`results.json`, `red-phase-status.json` y `cycle-status.json`)
+- [ ] **STORY-226** — story-implement-tasks compacto e implement-report ejecutivo: SKILL.md comprimido; implement-report.md lista las tareas por ID y estado sin copiar tasks.md, conservando lo que leen `story-code-review` y `story-verify`
+- [ ] **STORY-227** — story-implement compacto: SKILL.md comprimido (hoy 1355 líneas) y su implement-report.md de la vía TDD con el mismo criterio; conserva el rework y los contratos con los subagentes (`results.json`, `red-phase-status.json` y `cycle-status.json`)
 ### Pipeline-Consumo de contexto-Revisión, verificación y entrega compactas:
-- story-code-review compacto y code-review-report ejecutivo: SKILL.md comprimido y con la descripción en 350 caracteres o menos; code-review-report.md con una línea por hallazgo; conserva el árbitro, el rework y las anclas de sus siete archivos de test
-- Revisores de story-code-review compactos: los cuatro `agents/*.agent.md` comprimidos, con sus secciones compartidas idénticas entre sí
-- story-verify compacto y verify-report ejecutivo: SKILL.md y `agents/qa-engineer.agent.md` comprimidos; verify-report.md con el exit code y una línea de resumen por comando, sin pegar su salida
-- story-delivery compacto: SKILL.md comprimido y la descripción de 606 a 350 caracteres o menos, conservando sus frases de invocación
+- [ ] **STORY-228** — story-code-review compacto y code-review-report ejecutivo: SKILL.md comprimido y con la descripción en 350 caracteres o menos; code-review-report.md con una línea por hallazgo; conserva el árbitro, el rework y las anclas de sus siete archivos de test
+- [ ] **STORY-229** — Revisores de story-code-review compactos: los cuatro `agents/*.agent.md` comprimidos, con sus secciones compartidas idénticas entre sí
+- [ ] **STORY-230** — story-verify compacto y verify-report ejecutivo: SKILL.md y `agents/qa-engineer.agent.md` comprimidos; verify-report.md con el exit code y una línea de resumen por comando, sin pegar su salida
+- [ ] **STORY-231** — story-delivery compacto: SKILL.md comprimido y la descripción de 606 a 350 caracteres o menos, conservando sus frases de invocación
 
 ## Criterios de salida
 
