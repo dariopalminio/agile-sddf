@@ -1,10 +1,9 @@
 # Assets — story-analyze
 
-El template canónico del reporte de coherencia se ubica en la ruta estándar de templates del proyecto:
+El skill lee en runtime la plantilla de este directorio (Paso 7):
 
 ```
-docs/templates/analyze-report-template.md
+assets/analyze-report-template.md
 ```
 
-El skill lo lee dinámicamente en runtime. Si no existe, usa `assets/analyze-report-template.md`
-como segundo nivel de fallback antes de recurrir al template embebido en SKILL.md.
+Si falta, el skill usa el esqueleto de fallback de `## Salida` en `SKILL.md`, con los mismos encabezados.

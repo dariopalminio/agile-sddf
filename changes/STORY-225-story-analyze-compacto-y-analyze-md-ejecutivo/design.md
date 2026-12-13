@@ -9,7 +9,7 @@ substatus: IN-PROGRESS
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 story: STORY-225
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 related:
   - STORY-225-story-analyze-compacto-y-analyze-md-ejecutivo
   - EPIC-034-compactar-skills-criticos-y-reportes
@@ -59,6 +59,7 @@ Lo que no esté en esta tabla puede reescribirse o eliminarse (guía lean de STO
 | `Comando de Verificación por Tarea`, `kind: docs — testcases.md no aplica`, `**Tipo:** G`, `T002`, `No aplica — kind: feat` | Eval | `evals.json:217-275` (TC-008 a TC-010) |
 | `❌ Análisis rechazado: una historia kind: docs requiere tasks.md` | Eval | `evals.json:290-292` (TC-011) |
 | `❌` y el elemento excluido en Alineación con la Épica; título `Exclusiones`; `**Tipo:** D` | Eval | `evals.json:311-412` (TC-012 a TC-016) |
+| Los 12 `##` de I-3, `### INC-001 [WARNING]`, las líneas de conteo `✓ 3/3: AC-1 →` y `✓ 20/20 tareas con diseño`; ausentes `<!--`, filas `\| AC-1 \|` y `\| T001 \|` y el texto de los AC de la fixture | Eval | `evals.json:415-456` (TC-017, CR-005) |
 | Frontmatter `verdict`, `updated`; motivo tras `— ` en `**Veredicto:**` | Consumidor | `story-fix-plan/SKILL.md:135`, `story-plan/SKILL.md:350` |
 | `## Inconsistencias Detectadas` con `### INC-NNN [ERROR\|WARNING]` y **Tipo**, **Descripción**, **Archivo afectado**, **Acción requerida** | Consumidor | `story-fix-plan/SKILL.md:149-153` |
 | `## Recomendaciones` como lista; cada ítem que cite `INC-NNN` se adjunta a él | Consumidor | `story-fix-plan/SKILL.md:155`, `:194` |
@@ -202,9 +203,9 @@ Sin abstracciones nuevas: tres archivos Markdown y uno reutilizado. La tabla de 
 | V-1 | Tamaño de C-1 | `git ls-files --eol` = `i/lf w/lf`; `wc -c` ≤ 27 472 | AC-1 |
 | V-2 | Frontmatter de C-1 | `grep -c '^triggers:'` = 0; `description` ≤ 350 caracteres con `node`; las cinco frases de I-1 presentes | AC-1 |
 | V-3 | Anclas | `grep -F` de cada literal del inventario en C-1 y C-2: todos presentes; `### Paso 0` … `### Paso 10`, `### Paso 4b` y `#### Correlación 1` … `7` presentes; `grep -cE 'invoca[^.]*skill-preflight'` = 0 | AC-1, AC-3, Regla-1 |
-| V-4 | Sin regresión | `npm test` y `npm run verify:repository` con exit 0; `git diff --stat -- test/ skills/story-analyze/evals/evals.json` vacío | AC-1 |
+| V-4 | Sin regresión | `npm test` y `npm run verify:repository` con exit 0; `git diff --stat -- test/` vacío; TC-001 a TC-016 de `skills/story-analyze/evals/evals.json` idénticos a `2868f691` (se admiten casos nuevos: CS-6 solo prohíbe cambiar o eliminar los existentes, CR-005) | AC-1 |
 | V-5 | analyze.md más corto | `/story-analyze` sobre la copia de D-06: `wc -c` ≤ 7 263 (70 % de 10 376); `grep -c '^### INC-.*\[ERROR\]'` ≤ 0 (los ERROR de la referencia) | CNF-2 |
-| V-6 | Reporte ejecutivo | En la copia, un componente `C-99` sin tarea (WARNING C) y nueva corrida: `wc -l` ≤ 100; `verify-validation-contract.js --report` exit 0; `INC-001 [WARNING]` con las 4 viñetas; los `##` de I-3 en orden; fuera de `## Resumen Ejecutivo`, ninguna fila `✓` en tablas; `grep -c '<!--'` = 0 | AC-2, Regla-2, Regla-3 |
+| V-6 | Reporte ejecutivo | TC-017 fija la forma como regresión (CR-005). En la copia, un componente `C-99` sin tarea (WARNING C) y nueva corrida: `wc -l` ≤ 100; `verify-validation-contract.js --report` exit 0; `INC-001 [WARNING]` con las 4 viñetas; los `##` de I-3 en orden; fuera de `## Resumen Ejecutivo`, ninguna fila `✓` en tablas; `grep -c '<!--'` = 0 | AC-2, Regla-2, Regla-3 |
 | V-7 | Rechazo intacto | Sin `tasks.md` en la copia: la salida contiene `❌ Análisis rechazado`, `story-testcases` y `story-tasking`; `analyze.md` y `story.md` sin cambios (hash antes/después); el bloque del gate y su fila de errores, idénticos a la línea base (`git diff`) | AC-3, Regla-1 |
 | V-8 | Evals | `npm run test:eval -- story-analyze --only <casos>`, con un camino feliz y un caso de error (CR-002); resultado en verify-report.md | CNF-1 |
 | V-9 | Codificación | C-1 a C-4 en UTF-8 sin BOM ni U+FEFF (comprobación por bytes con `node`) | — |
@@ -228,3 +229,21 @@ Sin abstracciones nuevas: tres archivos Markdown y uno reutilizado. La tabla de 
 - **Descripción**: dos casos fallan ya en la línea base por literales sin tilde que el skill nunca emite: TC-001 (`Cobertura de Criterios de Aceptacion`, `Alineacion Tareas`, `Cobertura Diseno`, `Via de Implementacion Disponible`: tope 10/14 = 0,71 < 0,90) y TC-003 (`Analisis rechazado`: 4/5 < 1). TC-003 es el escenario de AC-3. CS-6 impide cambiar los casos.
 - **Documento afectado**: story.md (CNF-1)
 - **Acción requerida**: el humano elige para CNF-1 un camino feliz sin ese defecto (TC-006 o TC-010) y un error (TC-002 o TC-011). AC-3 se comprueba con V-7. Alinear TC-001 y TC-003 queda para un bug fuera de EPIC-034.
+
+### CR-003
+- **Tipo**: ambigüedad
+- **Descripción**: la Correlación 7 decía «Una tarea válida conserva su comando y esperado en la tabla del reporte», incompatible con I-3, que en `## Comando de Verificación por Tarea` solo detalla las filas `❌`. Es la única frase del Paso 6 que cambia.
+- **Documento afectado**: skills/story-analyze/SKILL.md (Correlación 7)
+- **Acción requerida**: aplicada en la implementación (2026-12-13): «Una tarea válida cuenta en la línea de conteo de la sección del reporte». La detección de G y su severidad no cambian.
+
+### CR-004
+- **Tipo**: ambigüedad
+- **Descripción**: D-01 estimaba ~55 líneas para un `analyze.md` sin hallazgos. En V-6 (copia de STORY-219 con C-99 sembrado: 3 WARNING) el reporte medía 107 líneas: el esqueleto de I-3 ocupa ~75 líneas sin hallazgos y cada `INC` suma ~7.
+- **Documento afectado**: design.md (D-01, I-4.1)
+- **Acción requerida**: aplicada en la implementación (2026-12-13), según Risks («se ajusta la regla de I-4, no el presupuesto»): I-4.1 pasa a «si se supera, acortar textos a una línea y quitar la línea en blanco tras cada encabezado». Con ella, el reporte de V-6 mide 92 líneas.
+
+### CR-005
+- **Tipo**: omisión
+- **Descripción**: AC-2 y Regla-2 cambian a propósito la forma de `analyze.md`, pero ningún caso de `evals.json` la comprobaba: solo V-6, una corrida única sobre una copia efímera. Una edición posterior del Paso 8 o de la plantilla podía volver a poner filas `✓` o copiar los AC sin que fallara ningún eval (hallazgos #1 y #2 de `code-review-report.md`, ronda 1).
+- **Documento afectado**: skills/story-analyze/evals/evals.json, design.md (V-4, inventario), tasks.md (T017)
+- **Acción requerida**: aplicada en el rework (2026-12-13), con aprobación humana: nuevo caso TC-017 sin tocar TC-001 a TC-016; V-4 y T017 pasan a exigir que ningún caso existente cambie, en lugar de que `evals.json` no tenga diff. El `wc -l` del reporte de TC-017 se registra en verify-report.md.
