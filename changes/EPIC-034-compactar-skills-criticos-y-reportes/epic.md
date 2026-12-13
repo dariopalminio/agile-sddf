@@ -49,7 +49,7 @@ Solo compresión de texto, en cuatro frentes:
 - [x] **STORY-228** — story-code-review compacto y code-review-report ejecutivo: SKILL.md comprimido y con la descripción en 350 caracteres o menos; code-review-report.md con una línea por hallazgo; conserva el árbitro, el rework y las anclas de sus siete archivos de test
 - [x] **STORY-229** — Revisores de story-code-review compactos: los cuatro `agents/*.agent.md` comprimidos, con sus secciones compartidas idénticas entre sí
 - [x] **STORY-230** — story-verify compacto y verify-report ejecutivo: SKILL.md y `agents/qa-engineer.agent.md` comprimidos; verify-report.md con el exit code y una línea de resumen por comando, sin pegar su salida
-- [ ] **STORY-231** — story-delivery compacto: SKILL.md comprimido y la descripción de 606 a 350 caracteres o menos, conservando sus frases de invocación
+- [x] **STORY-231** — story-delivery compacto: SKILL.md comprimido y la descripción de 606 a 350 caracteres o menos, conservando sus frases de invocación
 
 ## Criterios de salida
 
