@@ -72,8 +72,9 @@ Lo que no esté en esta tabla puede reescribirse o eliminarse (guía lean de STO
 | C-1 | Contrato del skill compactado | modificar | `skills/story-code-review/SKILL.md` | AC-1, AC-2, AC-4, Regla-1, Regla-2 |
 | C-2 | Contrato de `code-review-report.md` (Paso 5b de C-1) | modificar | `skills/story-code-review/SKILL.md` › `#### 5b.` | AC-3, Regla-3 |
 | C-3 | Plantilla del reporte | modificar | `skills/story-code-review/assets/code-review-report-template.md` | AC-3, Regla-3 |
+| C-4 | Caso de eval de la forma del reporte (TC-051) | añadir | `skills/story-code-review/evals/evals.json` | AC-3 |
 
-Sin cambios: `agents/` (STORY-229), `assets/fix-directives-template.md` (Non-goal; su test exige que sea idéntica a la central), `scripts/`, `evals/`, `examples/`, `README.md` y `test/`. Se reutilizan `scripts/run-evals.js` (`--only`) y `scripts/cli.js install`.
+Sin cambios: `agents/` (STORY-229), `assets/fix-directives-template.md` (Non-goal; su test exige que sea idéntica a la central), `scripts/`, los casos existentes de `evals/evals.json` (se añade solo TC-051, rework ronda 1 aprobado por el humano el 2026-12-13), `examples/`, `README.md` y `test/`. Se reutilizan `scripts/run-evals.js` (`--only`) y `scripts/cli.js install`.
 
 ## Interfaces
 
@@ -228,7 +229,7 @@ Sin abstracciones nuevas: dos archivos Markdown. I-3 e I-4 son tablas que sustit
 | V-5 | Reglas del reporte | 5b contiene las reglas de I-4: una línea por hallazgo, primera frase literal, DoD solo `❌`/`⚠️`, `{{NEXT_ACTION}}`; 4f.2 sigue tomando `Hallazgo` y `Acción requerida` de `$FINDINGS` | AC-3, AC-4 |
 | V-6 | Evals | `npm run test:eval -- story-code-review --only <casos>` con un camino feliz (p. ej. TC-001 o TC-049), un error (p. ej. TC-003 o TC-016) y un rework (p. ej. TC-002 o TC-035); resultado en verify-report.md | AC-3, AC-4, CNF-1 |
 | V-7 | Reporte real | `wc -l` y `wc -c` del `code-review-report.md` de STORY-228, escrito con el skill reinstalado: ≤ 100 líneas, < 9 437 B, `## Veredicto` primera sección, cada fila de hallazgo en una línea | AC-3, CNF-2 |
-| V-8 | Sin regresión | `npm test` y `npm run verify:repository` con exit 0; `git diff --stat -- test/ skills/story-code-review/evals/evals.json skills/story-code-review/assets/fix-directives-template.md` vacío | AC-1, AC-4 |
+| V-8 | Sin regresión | `npm test` y `npm run verify:repository` con exit 0; `git diff --stat -- test/ skills/story-code-review/assets/fix-directives-template.md` vacío y `evals.json` con los casos TC-001 a TC-050 sin cambios y solo TC-051 añadido (AC-3) | AC-1, AC-3, AC-4 |
 | V-9 | Codificación | C-1 y C-3 en UTF-8 sin BOM ni U+FEFF (comprobación por bytes con `node`) | — |
 
 ## Risks / Trade-offs
