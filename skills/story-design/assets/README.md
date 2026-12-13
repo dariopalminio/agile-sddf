@@ -1,9 +1,9 @@
 # Assets — story-design
 
-El template canónico para este skill se ubica en la ruta estándar de templates del proyecto:
+El skill lee en runtime la plantilla de este directorio:
 
 ```
-docs/templates/design-template.md
+assets/design-template.md
 ```
 
-El skill lo lee dinámicamente en runtime. No se duplica aquí para evitar sincronización manual.
+Si falta o `--template` apunta a una ruta inexistente, el skill usa el esqueleto de fallback de `## Salida` en `SKILL.md`, con los mismos encabezados.

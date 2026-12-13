@@ -1,40 +1,67 @@
 ---
 alwaysApply: false
 type: design
-id: STORY-003
-slug: <slug-de-la-story-relacionada-design>
-title: "Design: <título-de-la-story-relacionada>"
-date: 2026-04-22
-status: <ESTADO_INICIAL>
-substatus: IN-PROGRESS
-parent: null
-related:                              
-  - <slug-de-la-story-relacionada>
+id: <STORY-NNN>
+slug: <slug-historia>-design
+title: "Design: <título de la historia>"
+story: <STORY-NNN>
+parent: <EPIC-NNN-slug | null>
+created: <YYYY-MM-DD>
+updated: <YYYY-MM-DD>
+related:
+  - <slug-historia>
 ---
+<!-- Presupuesto: ≤ 200 líneas. Remitir por ID (AC-n, Regla-n, CNF-n); no copiar story.md ni los comentarios de esta plantilla. -->
 
-<!-- Referencias -->
-[[<slug-de-la-story-relacionada>]]
+[[<slug-historia>]]
 
 ## Context
 
-<!-- Background, current state, constraints, stakeholders -->
+<estado verificado: rutas, tamaños, hallazgos> · Alcance: <AC-n, Regla-n, CNF-n>
 
-## Goals / Non-Goals
+## Componentes Afectados
 
-**Goals:**
-<!-- What this design aims to achieve -->
+| # | Componente | Acción | Ubicación | Satisface |
+|---|---|---|---|---|
+| C-1 | <componente> | <crear / modificar / eliminar> | `<ruta>` | <AC-n> |
 
-**Non-Goals:**
-<!-- What is explicitly out of scope (explicitly excludes) -->
+## Interfaces
+
+### I-1 — <nombre> // satisface: <AC-n>
+
+<contrato: firma, formato o esquema de datos>
+
+## Flujos Clave
+
+1. <paso>
+
+## Puntos de Variación y Fallos
+
+| Situación | Comportamiento | Satisface |
+|---|---|---|
+| <situación> | <comportamiento> | <AC-n> |
 
 ## Decisions
 
-<!-- Key  design decisions, technical choices with rationale (why X over Y?). Include alternatives considered for each decision. Good design docs explain the "why" behind technical decisions. -->
+### D-01 — <título> // satisface: <AC-n>
+
+Elegida: <opción y motivo>
+- Alternativa: <opción> — Descartada porque <motivo>
+
+## Decisiones de Complejidad Justificada
+
+<por qué no basta una solución más simple, o «Sin complejidad añadida.»>
+
+## Contratos de Verificación
+
+| # | Criterio | Método | AC |
+|---|---|---|---|
+| V-1 | <criterio> | <método> | <AC-n> |
 
 ## Risks / Trade-offs
 
-<!-- Known risks and trade-offs. Known limitations, things that could go wrong. Format: [Risk] → Mitigation -->
+- [<riesgo>] → <mitigación>
 
-## Open Questions
+## Registro de Cambios (CR)
 
-<!-- Outstanding decisions or unknowns to resolve -->
+Sin CRs detectados.

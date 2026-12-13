@@ -5,78 +5,28 @@ description: >-
   Usar para crear el puente entre criterios de aceptación y código.
   Invocar para "diseño técnico", "generar design", "crear design.md", "story-design"
   o "decisiones técnicas antes de codificar".
-triggers:
-  - "diseño técnico"
-  - "generar design"
-  - "crear design.md"
-  - "story-design"
-  - "arquitectura de la historia"
-  - "decisiones técnicas antes de codificar"
 ---
 
 # Skill: `/story-design`
 
 ## Objetivo
 
-Produce el documento de diseño técnico de una historia de usuario. Su propósito es **modelar el sistema antes de que se escriba el código**, tomando las decisiones técnicas necesarias para que la implementación pueda proceder sin ambigüedades.
-
-El skill no prescribe ninguna metodología de diseño, arquitectura ni patrón. La estructura del documento la define el template leído en tiempo de ejecución. El contenido técnico concreto (lenguajes, frameworks, esquemas, convenciones) se extrae del proyecto — nunca se inventa.
-
-### Posicionamiento
-
-```
-story.md   → What: requisitos, criterios de aceptación, comportamiento esperado
-design.md  → How: arquitectura, componentes, interfaces, decisiones técnicas  ← aquí
-tasks.md   → When: tareas de implementación, orden, seguimiento
-```
-
-**Qué hace este skill:**
-- Genera `design.md` con rutas de archivos concretas a crear o modificar
-- Documenta esquemas de datos en el formato que use el proyecto
-- Define firmas de componentes, interfaces y contratos (nombres, parámetros, tipos de retorno)
-- Documenta flujos de interacción entre componentes para los escenarios principales
-- Registra decisiones técnicas tomadas, alternativas rechazadas y su justificación
-
-**Qué NO hace este skill:**
-- No genera código de implementación (bucles, condicionales, lógica interna) — eso va a `tasks.md`
-- No inventa stack tecnológico ni convenciones — todo se extrae del proyecto existente
-
+Produce `design.md`: las decisiones técnicas que modelan el sistema antes de escribir código.
+La estructura la dicta el template leído en runtime; el contenido técnico (stack, esquemas, convenciones) se extrae del proyecto, nunca se inventa.
 **Regla de suficiencia:** el diseño está terminado cuando un desarrollador puede implementar la historia sin tomar decisiones de arquitectura o diseño adicionales.
-
----
-
-## Entrada
-
-- `story.md` — historia de usuario con criterios de aceptación numerados (AC-1, AC-2 … AC-N)
-- `docs/constitution.md` — stack, convenciones y restricciones técnicas del proyecto (opcional)
-- DoD de la etapa `plan` (`docs/guardrails/dod-story-plan.md`, ver `## DoD aplicable`) — criterios de calidad mínimos (opcional)
-- Archivo de dependencias del proyecto: `package.json`, `requirements.txt`, `go.mod` o `pom.xml` (opcional)
-- Template de diseño: `assets/design-template.md` (opcional, hay fallback interno)
-
----
 
 ## Parámetros
 
-- `{story_id}` — identificador de la historia (ej. `STORY-057`)
-- `{story_path}` — ruta explícita al directorio de la historia (opcional)
-- `--template {path}` — ruta al template de diseño (opcional)
-- `--output {path}` — ruta de salida del documento (opcional)
+| Parámetro | Descripción |
+|---|---|
+| `{story_id}` | ID de la historia (ej. `STORY-057`). Requiere `changes/<STORY-NNN>-<slug>/story.md` con criterios de aceptación numerados (AC-1 … AC-N) |
+| `{story_path}` | Ruta explícita al directorio de la historia (opcional) |
+| `--template {path}` | Ruta al template de diseño (opcional; por defecto `assets/design-template.md`, con fallback interno) |
+| `--output {path}` | Ruta de salida del documento (opcional) |
+| Modo manual | `/story-design {story_id}`: interactivo, muestra el resumen de calidad y pide confirmación antes de cerrar |
+| Modo Agent | Invocado por orquestador: guarda sin confirmación y reporta al orquestador |
 
----
-
-## Precondiciones
-
-- El directorio de la historia existe bajo `changes/`
-- `story.md` existe en el directorio de la historia con criterios de aceptación definidos
-- La raíz de artefactos debe resolverse mediante el contrato local antes de continuar.
-
----
-
-## Dependencias
-
-- Herramientas: ninguna externa requerida
-
----
+Fuentes opcionales: `docs/constitution.md`, el DoD de `## DoD aplicable` y el archivo de dependencias del proyecto. Sin herramientas externas.
 
 ## DoD aplicable
 
@@ -95,28 +45,20 @@ Resolución (primera coincidencia):
 
 Se carga **solo** ese archivo: sus criterios son todas sus líneas `- [ ]`. Se carga como contexto de calidad en el Paso 3 (el diseño contribuye a la etapa PLAN); `story-design` no bloquea por él.
 
-## Modos de ejecución
+## Reglas
 
-- **Manual**: `/story-design {story_id}` — interactivo, muestra resumen de calidad y pide confirmación antes de cerrar
-- **Automático**: invocado por orquestador — guarda directamente sin confirmación y reporta al orquestador
-
----
-
-## Restricciones / Reglas
-
-- El diseño no puede contener código de implementación — solo abstracciones, contratos y esquemas
-- Todo elemento de diseño debe tener trazabilidad explícita a un AC (`// satisface: AC-{n}`)
-- No se diseña nada nuevo sin verificar si ya existe un componente reutilizable en el proyecto
-- Los nombres de componentes deben usar el vocabulario del dominio de la historia (no nombres técnicos genéricos)
-- No hay decisiones aplazadas: toda ambigüedad se resuelve en el diseño o se registra como CR
-- Todo contenido técnico tiene origen trazable en las fuentes del proyecto — nunca se inventa
-- NO modifique ningún archivo existente en el código fuente (estamos en etapa de plan de especificación, no de implementación)
-- NO genere código; este skill solo produce archivos de especificaciones de diseño `.md`.
-- **Encoding**: All generated `.md` files MUST be saved as **UTF-8 without BOM**. 
-  Do not use Latin-1, CP-1252, or any other encoding. 
-  If you see characters like `Ã³` or `ðŸ“–`, that indicates an encoding error — fix it.
-
----
+- Solo abstracciones, contratos y esquemas: nada de código de implementación (va a `tasks.md`).
+- Solo se escriben archivos `.md` de diseño: no se modifica ningún archivo del código fuente ni `story.md`.
+- Todo elemento de diseño anota el AC que satisface: `// satisface: AC-{n}`.
+- Antes de diseñar algo nuevo, se verifica si ya existe un componente reutilizable en el proyecto.
+- Los nombres de componentes usan el vocabulario del dominio de la historia, no nombres técnicos genéricos.
+- No hay decisiones aplazadas: toda ambigüedad se resuelve en el diseño o se registra como CR.
+- Todo contenido técnico tiene origen trazable en las fuentes del proyecto.
+- Presupuesto: `design.md` ≤ 200 líneas. Si el borrador lo supera, se compacta antes de guardar; si no cabe, se registra un CR que sugiere `/story-split` y se guarda dentro del presupuesto.
+- No se copian de `story.md` la narrativa, el Gherkin, las reglas, los CNF ni la lista de fuera de alcance: se remite por ID (`AC-n`, `Regla-n`, `CNF-n`).
+- No se copian los comentarios ni los placeholders del template.
+- Se conservan los encabezados del template y las anotaciones `// satisface: AC-n`: los leen `story-tasking`, `story-testcases`, `story-analyze`, `story-fix-plan` y los skills de implementación.
+- Los `.md` generados se guardan en UTF-8 sin BOM; caracteres como `Ã³` o `ðŸ“–` indican un error de codificación que hay que corregir.
 
 ## Flujo de ejecución
 
@@ -145,7 +87,7 @@ Proporciona el ID (ej. STORY-057) o la ruta completa al directorio.
 
 1. Ruta explícita `{story_path}` si se proporcionó
 2. Glob `changes/{story_id}-*/` — directorio cuyo nombre comienza con el ID
-3. Si no se encuentra ninguno: notificar y detener
+3. Si no se encuentra ninguno, o el directorio no tiene `story.md`: emitir el mensaje de `### Manejo de errores` y detener sin escribir
 
 #### 1c. Resolución del template (primera coincidencia)
 
@@ -173,31 +115,15 @@ El archivo design.md ya existe en: <ruta>
 - `n` / `no modificar`: informar que se saltó y terminar
 - `r` / `regenerar`: continuar
 
----
-
 ### Paso 2 — Leer la historia
 
-Leer el archivo `story.md` del directorio resuelto en el Paso 1.
-
-Extraer y registrar internamente:
-- ID de la historia del frontmatter (`id: STORY-NNN`) → base para frontmatter del diseño
-- Slug del frontmatter
-- Título de la historia
-- **Criterios de aceptación numerados como AC-1, AC-2 … AC-N** — son la referencia de trazabilidad del diseño
-- Condiciones de borde y escenarios alternativos
-- Restricciones explícitas mencionadas
-- Requisitos no funcionales
-
-Si existen casos de prueba asociados a la historia (ej. archivos en el mismo directorio), leerlos también. Los escenarios de prueba señalan qué aspectos necesitan ser diseñados con precisión.
-
----
+Leer `story.md` y registrar: `id`, `slug`, `parent`, título, los AC numerados (referencia de trazabilidad), condiciones de borde y escenarios alternativos, restricciones, reglas y requisitos no funcionales.
+Si hay casos de prueba en el directorio de la historia, leerlos: señalan qué diseñar con precisión.
 
 ### Paso 3 — Extraer contexto técnico del proyecto
 
-Construir el contexto técnico que se usará al generar el diseño. Leer todas las fuentes disponibles:
-
-**Documentos de configuración del proyecto:**
-- `docs/constitution.md` — stack, convenciones, principios técnicos inamovibles, restricciones de diseño
+**Configuración del proyecto:**
+- `docs/constitution.md` — stack, convenciones, principios y restricciones de diseño.
   - Si no existe, buscar la ruta heredada `docs/policies/constitution.md`; si existe, usarla y emitir:
     ```
     ⚠️ policies/constitution.md está deprecado — muévelo a la raíz de docs/ (constitution.md)
@@ -208,7 +134,7 @@ Construir el contexto técnico que se usará al generar el diseño. Leer todas l
        El diseño se generará sin restricciones técnicas explícitas del proyecto.
        Para definir políticas del proyecto, ejecuta /sddf-constitution.
     ```
-- DoD de la etapa `plan` — criterios de calidad mínimos (transition guardrail), resuelto según `## DoD aplicable`
+- DoD de la etapa `plan`, resuelto según `## DoD aplicable`.
   - Si no se resuelve ningún archivo: emitir advertencia y continuar
     ```
     ⚠️ DoD de la etapa plan no encontrado (probado: <rutas>) → crea el archivo o ejecuta /memory-system migrate --from=dod-monolithic
@@ -216,210 +142,84 @@ Construir el contexto técnico que se usará al generar el diseño. Leer todas l
        Para definir la Definition of Done del proyecto, ejecuta /sddf-constitution.
     ```
 
-**Inspección del código existente:**
-- Archivo de dependencias del proyecto: buscar en este orden `package.json`, `requirements.txt`, `go.mod`, `pom.xml` — leer el primero que exista
-- Estructura de directorios del módulo más cercano a la historia — detectar el patrón de organización establecido
-- Implementaciones similares ya existentes — detectar convenciones reales de nomenclatura y patrones aplicados
+**Código existente:**
+- Archivo de dependencias: el primero que exista de `package.json`, `requirements.txt`, `go.mod`, `pom.xml`.
+- Estructura de directorios del módulo más cercano a la historia e implementaciones similares.
 
-Registrar internamente:
-- Stack tecnológico real (lenguajes, frameworks, librerías)
-- Patrón arquitectónico detectado del código (no asumido)
-- Convenciones de nomenclatura de archivos, componentes y funciones
-- Estándares de interfaces del proyecto
-
----
+Registrar: stack real, patrón arquitectónico detectado (no asumido), convenciones de nomenclatura y estándares de interfaces.
 
 ### Paso 3b — Cargar skills complementarios de la fase `plan`
 
-Leer `<REPO_ROOT>/sddf.config.yaml`.
-
-Si el archivo no existe: emitir ⚠️ y continuar con Paso 4.
+Leer `<REPO_ROOT>/sddf.config.yaml`. Si no existe, emitir y continuar con el Paso 4:
 
 ```
 ⚠️ No se encontró sddf.config.yaml
    Se omite la carga de skills complementarios. Continúa con flujo genérico.
 ```
 
-Obtener `skills.plan` (lista de skills complementarios).
+Obtener `skills.plan` (lista de skills complementarios):
+- `type: reference`: leer todos los `.md` de `references_path`, añadirlos al contexto como "Guías de referencia: <nombre-skill>" y emitir `[OK] Contexto enriquecido con referencias de <nombre-skill>`.
+- `type: delegate`: invocarlo con `story.md` como entrada; produce su artefacto (`skill.output`). Si falla con `required: false`, advertir y continuar; con `required: true`, detener con error.
 
-**Para cada skill con `type: reference`:**
-- Leer todos los archivos `.md` en `references_path`
-- Añadirlos al contexto técnico interno como "Guías de referencia: <nombre-skill>"
-- Emitir: `[OK] Contexto enriquecido con referencias de <nombre-skill>`
-
-**Para cada skill con `type: delegate` y `required: false`:**
-- Invocar ese skill pasándole `story.md` como entrada
-- El skill produce su artefacto de output (`skill.output`)
-- Si el delegate falla: emitir advertencia y continuar
-- Si el delegate tiene `required: true`: si falla, detener con error
-
-**Al completar el Paso 3b:**
-- Si algún delegate completó el artefacto que story-design iba a generar (design.md):
-  - Omitir los pasos de generación genérica (Pasos 4–7)
-  - Continuar directamente al Paso 8 (guardar)
-- Si solo hubo references: continuar con Paso 4 usando el contexto enriquecido
-
----
+Si un delegate produjo `design.md`, saltar los Pasos 4–7 e ir al Paso 8. Si solo hubo references, seguir al Paso 4 con el contexto enriquecido.
 
 ### Paso 4 — Leer el template en tiempo de ejecución
 
-Leer el archivo de template resuelto en el Paso 1.
-
-Antes de completarlo, identificar:
-- Todas las secciones y su jerarquía (encabezados `#`, `##`, `###`)
-- Todos los placeholders en formato `{nombre_placeholder}`
-- Filas de ejemplo en tablas (deben reemplazarse con datos reales)
-- Comentarios `<!-- instrucción: ... -->` que indican cómo completar esa sección
-- Secciones condicionales `<!-- if ... -->` que solo aplican bajo ciertas condiciones
-
-> La estructura del documento de salida la dicta el template, no este skill.
-> Si el template tiene 3 secciones, el diseño tiene 3. Si tiene 10, tiene 10.
-
----
+Leer el template del Paso 1 e identificar sus secciones y jerarquía, placeholders (`{...}` o `<...>`), filas de ejemplo de tablas y comentarios de instrucción o condicionales.
+La estructura del documento la dicta el template, no este skill: si tiene 3 secciones, el diseño tiene 3.
 
 ### Paso 5 — Completar el template
 
-Para cada sección y placeholder del template, seguir este procedimiento:
+Por cada sección y placeholder:
 
-1. **Identificar la decisión técnica** que esa sección exige resolver
-2. **Resolver la decisión** combinando los ACs del Paso 2 y el contexto técnico del Paso 3
-3. **Aplicar durante la escritura** los principios de diseño (ver referencia P1–P12 más abajo)
-4. **Anotar trazabilidad (P2)**: añadir `// satisface: AC-{n}` junto a cada componente, interfaz o decisión de diseño
-5. **Marcar lo que no aplica**: usar `N/A — {razón}` en lugar de omitir la sección
+1. Identificar la decisión técnica que exige.
+2. Resolverla con los AC del Paso 2 y el contexto del Paso 3.
+3. Aplicar los principios P1–P12 (tabla del Paso 6) mientras se escribe.
+4. Anotar `// satisface: AC-{n}` en cada componente, interfaz o decisión (P2).
+5. Si una sección no aplica, escribir `N/A — {razón}` en lugar de omitirla.
 
-**Reglas de calidad del contenido generado:**
-- Cada criterio de aceptación (AC-N) tiene al menos un elemento de diseño que lo cubre
-- Los elementos de diseño son concretos: nombres reales, rutas reales, formatos reales del proyecto
-- No hay decisiones aplazadas: si algo es incierto, se decide aquí o se registra como CR (ver Paso 7)
-- Incluir sección "Decisiones de complejidad justificada" para cualquier elección no obvia (P12)
+Además:
+- Cada AC tiene al menos un elemento de diseño que lo cubre.
+- Nombres, rutas y formatos son los reales del proyecto.
+- Lo incierto se decide aquí o se registra como CR (Paso 7).
+- Las elecciones no obvias se justifican en `## Decisiones de Complejidad Justificada` (P12).
+- Se aplican las reglas de presupuesto, remisión por ID, no copia y encabezados de `## Reglas`.
 
 **Frontmatter del documento generado:**
 ```yaml
+alwaysApply: false
 type: design
 id: <STORY-NNN>              # ID de la historia origen
-slug: <slug-historia-design>
+slug: <slug-historia>-design
 title: "Design: <título>"
 story: <STORY-NNN>
+parent: <parent de story.md>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>
 related:
   - <slug-historia>
 ```
 
-#### Referencia de Principios de Diseño (P1–P12)
-
-Al producir `design.md`, verificar y aplicar cada uno de los siguientes principios. Son condiciones de calidad del diseño, no recomendaciones opcionales.
-
-**P1 — Alternativas Consideradas**
-Antes de elegir una solución, considera al menos dos enfoques alternativos.
-- **Qué hacer**: incluir sección "Decisiones de diseño" con alternativas evaluadas y razón del rechazo para cada decisión significativa.
-- **Señal de fallo**: el diseño presenta una única solución sin evidencia de evaluación de alternativas.
-
-**P2 — Trazabilidad Requisito → Diseño**
-Cada elemento de diseño satisface al menos un criterio de aceptación de la historia.
-- **Qué hacer**: anotar `// satisface: AC-{n}` junto a cada componente, interfaz o decisión de diseño.
-- **Señal de fallo**: hay elementos de diseño sin referencia a ningún AC, o hay ACs sin elemento de diseño que los cubra.
-
-**P3 — Reutilización Antes de Crear**
-Antes de diseñar algo nuevo, verificar si existe un componente, patrón o solución reutilizable en el proyecto.
-- **Qué hacer**: inspeccionar el código existente (Paso 3). Si se aplica un patrón conocido, nombrarlo explícitamente.
-- **Señal de fallo**: el diseño crea componentes nuevos sin haber verificado si ya existen equivalentes.
-
-**P4 — Distancia Intelectual Mínima**
-La estructura del diseño debe reflejar el vocabulario del dominio de la historia.
-- **Qué hacer**: si la historia habla de "Pedido", "Línea de pedido", el diseño debe tener componentes con esos nombres.
-- **Señal de fallo**: los nombres de componentes e interfaces no son reconocibles desde el lenguaje de la historia.
-
-**P5 — Uniformidad e Integración**
-Las convenciones del proyecto se respetan y las interfaces entre componentes son explícitas.
-- **Qué hacer**: verificar las convenciones detectadas en el Paso 3. Toda interfaz entre componentes debe estar explícitamente definida — ninguna puede quedar implícita.
-- **Señal de fallo**: nombres que no siguen las convenciones del proyecto, o interfaces asumidas sin documentar.
-
-**P6 — Diseño para el Cambio**
-El diseño anticipa los puntos donde el sistema probablemente cambie.
-- **Qué hacer**: identificar los puntos de variación esperados (ej. "cambio de proveedor de email"). Verificar bajo acoplamiento entre componentes.
-- **Señal de fallo**: componentes que concentran múltiples responsabilidades, o dependencias que hacen costoso cambiar una parte.
-
-**P7 — Degradación Gradual**
-El sistema mantiene funcionalidad parcial cuando un componente o recurso falla.
-- **Qué hacer**: para cada dependencia externa o componente crítico, documentar el comportamiento ante fallo (reintentos, fallback, circuit breaker, etc.).
-- **Señal de fallo**: el diseño asume que todos los componentes y dependencias siempre funcionan correctamente.
-
-**P8 — Diseño ≠ Programación**
-El documento de diseño contiene abstracciones, no código.
-- **Qué hacer**: usar firmas de interfaces, esquemas de datos abstractos, diagramas y contratos. Los detalles de implementación pertenecen a `tasks.md`.
-- **Señal de fallo**: el documento contiene bloques de código con lógica de implementación.
-
-**P9 — Autoevaluación de Calidad**
-Después de generar el diseño, evaluar su calidad estructural antes de guardarlo.
-- **Qué hacer**: verificar ausencia de dependencias cíclicas, que ningún componente tiene más de una razón de cambio, y que las interfaces son estrechas.
-- **Señal de fallo**: no se realizó ninguna evaluación estructural del diseño.
-
-**P10 — Revisión Conceptual Primero**
-Antes de revisar formato o sintaxis, responder las preguntas conceptuales críticas.
-- **Qué hacer**: responder explícitamente: (1) ¿Hay omisiones? (2) ¿Hay ambigüedad? (3) ¿Hay inconsistencia de nombres?
-- **Señal de fallo**: el documento pasa revisión de formato pero tiene omisiones, ambigüedad o inconsistencia conceptual.
-
-**P11 — Minimizar Acoplamiento, Maximizar Cohesión**
-Cada componente hace una sola cosa bien definida y depende de abstracciones, no de implementaciones concretas.
-- **Cohesión**: si puedes describir un componente usando "y" entre responsabilidades, debe dividirse.
-- **Acoplamiento**: las dependencias entre componentes deben apuntar a contratos (API, firma, protocolo), no a detalles internos.
-- **Señal de fallo**: un componente con múltiples responsabilidades no relacionadas, o un componente que conoce los detalles internos de otro.
-
-**P12 — Simplicidad (KISS, YAGNI)**
-Cada elemento, abstracción o mecanismo debe justificarse por una necesidad actual, no por especulación futura.
-- **Qué hacer**: incluir sección "Decisiones de complejidad justificada" explicando por qué una solución más simple no era suficiente.
-- **Señales de fallo**: jerarquías con un solo hijo concreto, patrones de diseño aplicados donde bastaba un condicional, capas que solo delegan al siguiente nivel.
-
----
-
 ### Paso 6 — Checklist de principios
 
-Ejecutar la siguiente checklist sobre el borrador generado en el Paso 5. Corregir el documento antes de continuar si algún ítem falla.
+Recorrer esta tabla sobre el borrador del Paso 5, empezando por P10 (lo conceptual antes que el formato). Por cada fila que falle: corregir el diseño, o registrar un CR si no puede resolverse sin retroalimentar a la historia.
 
-**Revisión conceptual primero (P10):**
-- [ ] ¿Todos los criterios de aceptación (AC-N) tienen cobertura en el diseño?
-- [ ] ¿Algún componente hace dos cosas no relacionadas?
-- [ ] ¿El mismo concepto aparece nombrado de más de una forma?
-
-**Trazabilidad (P2):**
-- [ ] Cada componente, interfaz y decisión tiene anotado el AC que satisface
-
-**Alternativas consideradas (P1):**
-- [ ] El documento incluye al menos 2 alternativas rechazadas con justificación por cada decisión significativa
-
-**Vocabulario de dominio (P4):**
-- [ ] Los nombres de componentes e interfaces son reconocibles desde el lenguaje de la historia
-
-**Uniformidad e integración (P5):**
-- [ ] Todas las interfaces entre componentes están explícitamente definidas
-- [ ] Los nombres siguen las convenciones detectadas en el Paso 3
-
-**Diseño para el cambio (P6):**
-- [ ] Se identifican y documentan los puntos de variación esperados
-
-**Degradación gradual (P7):**
-- [ ] Para cada dependencia externa o componente crítico, se documenta el comportamiento ante fallo
-
-**Diseño ≠ programación (P8):**
-- [ ] El documento no contiene bloques de código con lógica de implementación
-
-**Autoevaluación estructural (P9):**
-- [ ] Sin dependencias cíclicas entre componentes
-- [ ] Sin componentes con múltiples responsabilidades no relacionadas
-- [ ] Las interfaces son estrechas (responsabilidad única, pocos parámetros)
-
-**Cohesión y acoplamiento (P11):**
-- [ ] Cada componente puede describirse sin usar "y" entre responsabilidades
-- [ ] Cada dependencia entre componentes apunta a una abstracción, no a una implementación concreta
-
-Por cada ítem que falle: corregir el diseño, o registrar como CR si no puede resolverse sin retroalimentar a la historia.
-
----
+| Principio | Se comprueba que | Señal de fallo |
+|---|---|---|
+| P1 Alternativas consideradas | Cada decisión significativa tiene al menos 2 alternativas descartadas con su motivo | Una única solución sin alternativas evaluadas |
+| P2 Trazabilidad requisito → diseño | Todo AC tiene un elemento de diseño y cada componente, interfaz y decisión anota el AC que satisface | Elementos sin AC, o AC sin elemento que lo cubra |
+| P3 Reutilización antes de crear | Se inspeccionó el código (Paso 3) y se nombra el patrón o componente reutilizado | Componentes nuevos sin verificar si existen equivalentes |
+| P4 Distancia intelectual mínima | Los nombres de componentes e interfaces son reconocibles desde el lenguaje de la historia | Nombres técnicos genéricos ajenos al dominio |
+| P5 Uniformidad e integración | Toda interfaz entre componentes está definida y los nombres siguen las convenciones del Paso 3 | Interfaces implícitas o nombres fuera de convención |
+| P6 Diseño para el cambio | Se documentan los puntos de variación esperados (p. ej. cambio de proveedor) con bajo acoplamiento | Componentes con varias responsabilidades o dependencias costosas de cambiar |
+| P7 Degradación gradual | Cada dependencia externa o componente crítico tiene comportamiento ante fallo (reintentos, fallback, circuit breaker…) | Se asume que todo funciona siempre |
+| P8 Diseño ≠ programación | Solo hay firmas, esquemas abstractos, diagramas y contratos | Bloques de código con lógica de implementación |
+| P9 Autoevaluación de calidad | Sin dependencias cíclicas, una razón de cambio por componente e interfaces estrechas (pocos parámetros) | No se evaluó la estructura del diseño |
+| P10 Revisión conceptual primero | ¿Todos los AC tienen cobertura? ¿Algún componente hace dos cosas no relacionadas? ¿Un mismo concepto tiene varios nombres? | Pasa el formato con omisiones, ambigüedad o nombres inconsistentes |
+| P11 Bajo acoplamiento, alta cohesión | Cada componente se describe sin «y» entre responsabilidades y sus dependencias apuntan a contratos, no a implementaciones | Responsabilidades no relacionadas o conocimiento de los internos de otro componente |
+| P12 Simplicidad (KISS, YAGNI) | Cada abstracción responde a una necesidad actual y su complejidad está justificada | Jerarquías de un solo hijo, patrones donde bastaba un condicional, capas que solo delegan |
 
 ### Paso 7 — Detectar inconsistencias (retroalimentación ascendente)
-
-Si durante los pasos anteriores se detecta alguna de las siguientes condiciones:
 
 | Condición | Acción |
 |---|---|
@@ -428,7 +228,7 @@ Si durante los pasos anteriores se detecta alguna de las siguientes condiciones:
 | Dependencia técnica no documentada en la historia | Registrar CR y notificar |
 | Se descubren componentes reutilizables que evitan crear nuevos | Simplificar diseño y registrar CR |
 
-Proceso: añadir sección `## Registro de Cambios (CR)` al documento con esta estructura para cada hallazgo:
+Cada hallazgo va en `## Registro de Cambios (CR)` con esta estructura:
 
 ```
 ### CR-001
@@ -441,17 +241,10 @@ Proceso: añadir sección `## Registro de Cambios (CR)` al documento con esta es
 En modo manual: notificar al usuario y esperar instrucción antes de guardar.
 En modo Agent: guardar con los CRs incluidos y reportar al orquestador.
 
----
-
 ### Paso 8 — Guardar el documento
 
-Guardar el documento completado en la ruta de salida resuelta en el Paso 1.
-
-Si el directorio no existe, crearlo.
-
-Si el documento supera las 1000 líneas, notificar al usuario que considere dividirlo.
-
----
+Guardar en la ruta de salida del Paso 1, creando el directorio si no existe.
+Antes de guardar, aplicar el presupuesto de `## Reglas`: compactar si supera 200 líneas; si no cabe, registrar el CR que sugiere `/story-split` y guardar dentro del presupuesto.
 
 ### Paso 9 — Confirmación interactiva (solo modo manual)
 
@@ -479,8 +272,6 @@ Mostrar al usuario:
 
 Preguntar: "¿La solución técnica refleja correctamente la historia? ¿Necesita ajustes?"
 
----
-
 ### Manejo de errores
 
 | Condición | Mensaje | Acción |
@@ -491,71 +282,48 @@ Preguntar: "¿La solución técnica refleja correctamente la historia? ¿Necesit
 | `constitution.md` ausente | `⚠️ No se encontró constitution.md` | Advertir y continuar |
 | DoD de la etapa plan ausente | `⚠️ DoD de la etapa plan no encontrado …` | Advertir y continuar |
 
----
-
 ## Salida
 
-- `{directorio_historia}/design.md` — documento de diseño técnico generado o actualizado
-- Estado del workitem: sin cambio (el skill no actualiza el frontmatter de `story.md`)
+- `{directorio_historia}/design.md` — documento de diseño técnico generado o actualizado.
+- Estado del workitem: sin cambio (el skill no actualiza el frontmatter de `story.md`).
 
 ### Template de Fallback
 
-Usar solo si no se encontró ningún template externo en el Paso 1:
+Usar solo si no se encontró ningún template externo en el Paso 1. Frontmatter: el del Paso 5. Mismos encabezados y formas que `assets/design-template.md`:
 
 ```markdown
----
-type: design
-id: {story_id}
-slug: {story_slug}
-title: "Design: {story_title}"
-story: {story_id}
-created: {date}
-updated: {date}
----
+[[<slug-historia>]]
 
-# Diseño Técnico: {story_title}
-
-## Contexto
-
-{context}
+## Context
+<estado verificado: rutas, tamaños, hallazgos> · Alcance: <AC-n, Regla-n, CNF-n>
 
 ## Componentes Afectados
-
-| Componente | Acción | Ubicación | AC que satisface |
-|---|---|---|---|
-| {component} | crear / modificar / eliminar | {path} | AC-{n} |
+| # | Componente | Acción | Ubicación | Satisface |
+| C-1 | <componente> | <crear / modificar / eliminar> | `<ruta>` | <AC-n> |
 
 ## Interfaces
-
-| Interfaz | Contrato | AC que satisface |
-|---|---|---|
-| {interface} | {contract} | AC-{n} |
-
-## Esquema de Datos
-
-{data_schema}
+### I-1 — <nombre> // satisface: <AC-n>
 
 ## Flujos Clave
+1. <paso>
 
-{key_flows}
+## Puntos de Variación y Fallos
+| Situación | Comportamiento | Satisface |
 
-## Decisiones Técnicas
-
-| Decisión | Opción elegida | Alternativas rechazadas | Justificación |
-|---|---|---|---|
-| {decision} | {choice} | {rejected} | {rationale} |
+## Decisions
+### D-01 — <título> // satisface: <AC-n>
+Elegida: <opción y motivo>
+- Alternativa: <opción> — Descartada porque <motivo>
 
 ## Decisiones de Complejidad Justificada
 
-{complexity_decisions}
-
 ## Contratos de Verificación
+| # | Criterio | Método | AC |
+| V-1 | <criterio> | <método> | <AC-n> |
 
-| # | Criterio | Método de verificación | AC origen |
-|---|---|---|---|
-| 1 | {criterion} | {method} | AC-{n} |
+## Risks / Trade-offs
+- [<riesgo>] → <mitigación>
 
 ## Registro de Cambios (CR)
-
-<!-- Completar solo si se detectaron inconsistencias en el Paso 7. Si no hay CRs, escribir: Sin CRs detectados. -->
+Sin CRs detectados.
 ```
