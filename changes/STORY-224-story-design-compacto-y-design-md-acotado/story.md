@@ -5,11 +5,11 @@ id: STORY-224
 kind: chore
 slug: STORY-224-story-design-compacto-y-design-md-acotado
 title: "story-design compacto y design.md acotado"
-status: CODE-REVIEW
+status: VERIFY
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 related:
   - EPIC-034-compactar-skills-criticos-y-reportes
   - STORY-223-guia-de-redaccion-lean-de-skills-y-reportes
