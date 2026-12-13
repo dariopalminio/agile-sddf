@@ -5,11 +5,11 @@ id: STORY-229
 kind: chore
 slug: STORY-229-revisores-de-story-code-review-compactos
 title: "Revisores de story-code-review compactos"
-status: PLAN
+status: CODE-REVIEW
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 related:
   - EPIC-034-compactar-skills-criticos-y-reportes
   - STORY-223-guia-de-redaccion-lean-de-skills-y-reportes
