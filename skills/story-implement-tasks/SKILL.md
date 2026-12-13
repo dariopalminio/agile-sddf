@@ -5,107 +5,24 @@ description: >-
   Usar después de story-plan para completar el flujo SDD.
   Invocar para "story-implement-tasks", "implementar historia", "codificar historia",
   "TDD historia" o "implementar tareas".
-triggers:
-  - story-implement-tasks
-  - /story-implement-tasks-tasks
-  - implementar historia
-  - generar código de la historia
-  - implementar tareas
-  - codificar historia
-  - programar historia
-  - TDD historia
-  - ejecutar story-implement-tasks
 ---
 
 ## Objetivo
 
-Implementa una historia SDD tarea por tarea siguiendo TDD, o aplica cambios con comandos de verificación de solo lectura cuando `kind: docs` (ADR-0024). Su propósito es **cerrar el ciclo completo de Spec-Driven Development** transformando los artefactos de planning (`story.md`, `design.md`, `tasks.md`) en código de producción con tests, trazabilidad completa y visibilidad de progreso en tiempo real.
-
-**Qué hace este skill:**
-- Lee los tres artefactos de planning como entrada
-- Verifica precondiciones antes de implementar (fail-fast ante artefactos faltantes)
-- Aplica las correcciones de `fix-directives.md` cuando el archivo existe (rework tras `story-code-review` o `story-verify`, pre-paso 2f), sin depender de una tarea en `tasks.md`, y anuncia el gate de origen desde su `based-on`
-- Con `kind: docs`, aplica tareas, ejecuta sus comandos de verificación y registra resultados; al salir del límite vuelve a TDD sin cambiar `kind`
-- Implementa cada tarea pendiente de otros tipos en orden TDD: test fallido → código mínimo → refactor si aplica
-- Detecta tareas con componentes no definidos y las marca como bloqueadas sin detener el pipeline
-- Actualiza `tasks.md` en tiempo real al completar o bloquear cada tarea
-- Genera `implement-report.md` con trazabilidad completa al finalizar
-
-**Qué NO hace este skill:**
-- Reimplementar la lógica de `story-design`, `story-tasking` ni `story-analyze`
-- Ejecutar los tests generados (responsabilidad del desarrollador); sí ejecuta los comandos de verificación de solo lectura con `kind: docs`
-- Gestionar dependencias externas ni hacer rollback de código generado
-- Corregir inconsistencias entre artefactos (eso es trabajo de `story-analyze`)
-
-### Posicionamiento
-
-```
-[story.md: PLAN/DONE]                   ← precondición inicial: planificación aprobada por story-analyze (viene de story-plan/story-analyze)
-[story.md: IMPLEMENT/TODO]              ← rework devuelto por story-code-review o story-verify
-                                          (señal de correcciones: fix-directives.md presente)
-[story.md: IMPLEMENT/IN-PROGRESS]    ← precondición reanudación: tras DoD-ERRORs o ciclo interrumpido
-     ↓
-story-implement  → Entry point de la implementación: ejecuta TDD tarea por tarea  ← aquí
-     │   Al iniciar: story.md → IMPLEMENT/IN-PROGRESS
-     │   Al finalizar: story.md → IMPLEMENT/DONE + epic.md checklist actualizado
-     ↓
-[story.md: IMPLEMENT/DONE]
-──────────────────────────────────────────────────────────────────────────────────────
-story.md          → What: requisitos, criterios de aceptación, comportamiento esperado
-design.md         → How: arquitectura, componentes, interfaces, decisiones técnicas
-tasks.md          → When: tareas de implementación, orden, seguimiento
-implement-report.md → Done: código generado, estado por tarea, bloqueos documentados ← aquí
-story-plan        → Entry point del planning: orquesta design → tasking → analyze
-story-implement   → Entry point de la implementación: ejecuta TDD tarea por tarea  ← aquí
-```
-
----
-
-## Entrada
-
-| Artefacto | Ubicación | Requerido |
-|---|---|---|
-| `story.md` | `changes/<STORY-NNN>-<slug>/story.md` | ✓ obligatorio |
-| `design.md` | `changes/<STORY-NNN>-<slug>/design.md` | ✓ obligatorio |
-| `tasks.md` | `changes/<STORY-NNN>-<slug>/tasks.md` | ✓ obligatorio |
-| `fix-directives.md` | `changes/<STORY-NNN>-<slug>/fix-directives.md` | opcional — señal de rework escrita por `story-code-review` o `story-verify` (veredicto `NEEDS-CHANGES`, ADR-0025); su presencia dispara el pre-paso 2f; `round` y `based-on` los escribe el gate (este skill solo los lee) |
-| DoD de la etapa `implement` | `docs/guardrails/dod-story-implement.md` (ver `## DoD aplicable`) | opcional |
-
----
+Implementa con TDD (test fallido → código mínimo → refactor) las tareas pendientes de `tasks.md` según `story.md` y `design.md`, y cierra con `implement-report.md` e `IMPLEMENT/DONE`.
+Con `kind: docs` (ADR-0024) aplica cada tarea y ejecuta su comando de verificación de solo lectura en lugar de TDD.
+Con `fix-directives.md` aplica antes sus correcciones (pre-paso 2f).
+No ejecuta los tests generados, no corrige los artefactos de planning ni hace rollback.
 
 ## Parámetros
 
-| Parámetro | Tipo | Descripción |
-|---|---|---|
-| `{story_id}` | posicional | ID de la historia (ej. `STORY-059`) |
-| `{story_path}` | posicional opcional | Ruta explícita al directorio; sobreescribe la resolución por glob |
-
-Si no se proporciona ningún argumento, el skill lo solicita interactivamente.
-
----
-
-## Precondiciones
-
-El frontmatter de `story.md` debe cumplir alguna de las siguientes condiciones antes de ejecutar:
-
-| Condición | status | substatus | Descripción |
-|---|---|---|---|
-| Ejecución inicial | `PLAN` | `DONE` | planificación aprobada por story-analyze (story-plan / story-analyze) |
-| Rework | `IMPLEMENT` | `TODO` | rework devuelto por story-code-review o story-verify (señal de correcciones: `fix-directives.md`) |
-| Reanudación | `IMPLEMENT` | `IN-PROGRESS` | reanudación tras DoD-ERRORs o ciclo interrumpido |
-
-Cualquier otro estado detiene la ejecución con error descriptivo.
-
----
-
-## Dependencias
-
-| Skill / Herramienta | Rol |
+| Parámetro / entrada | Descripción |
 |---|---|
-| Contrato de layout fijo | Resuelve `REPO_ROOT` y usa `changes/`, `docs/templates/` y `docs/guardrails/` (ADR-0023) antes de cualquier operación. |
-| `story-code-review` | Skill downstream que consume `implement-report.md` para revisar la implementación |
-
----
+| `{story_id}` | ID de la historia (ej. `STORY-059`); sin argumentos, se pide (1a) |
+| `{story_path}` | Opcional: ruta explícita al directorio; sobreescribe el glob |
+| Modo manual / Agent | `/story-implement-tasks {story_id}` muestra progreso por tarea; invocado por un orquestador, reporta al final y no pregunta en 2d |
+| `story.md`, `design.md`, `tasks.md` | Obligatorios, en `changes/<STORY-NNN>-<slug>/` |
+| `fix-directives.md` | Opcional, solo lectura: rework escrito por `story-code-review` o `story-verify` (ADR-0025) |
 
 ## DoD aplicable
 
@@ -124,16 +41,32 @@ Resolución (primera coincidencia):
 
 Se carga **solo** ese archivo: sus criterios son todas sus líneas `- [ ]`. Es el quality gate antes de escribir `IMPLEMENT/DONE`.
 
-## Modos de ejecución
+## Reglas
 
-| Modo | Invocación | Comportamiento |
+### Estados
+
+| Momento | status | substatus |
 |---|---|---|
-| Manual | `/story-implement-tasks {story_id}` | Interactivo, muestra progreso en tiempo real por tarea |
-| Agent | Invocado por orquestador | Automático, reporta resultado al finalizar |
+| Entrada: planificación aprobada por story-analyze | `PLAN` | `DONE` |
+| Entrada: rework de story-code-review o story-verify | `IMPLEMENT` | `TODO` |
+| Entrada: reanudación tras DoD-ERRORs o ciclo interrumpido | `IMPLEMENT` | `IN-PROGRESS` |
+| Antes de la primera tarea (2e) | `IMPLEMENT` | `IN-PROGRESS` |
+| Tras `implement-report.md`, si 4b lo permite | `IMPLEMENT` | `DONE` |
 
----
+### Comportamiento
 
-## Restricciones / Reglas
+- Marcar cada tarea `[x]` o `[~]` en `tasks.md` al completarla o bloquearla, nunca en batch.
+- El rework lo dispara la existencia de `fix-directives.md`; nunca escribir en ese archivo.
+- No sobrescribir artefactos de planning válidos.
+- Con `kind: docs`, solo 3.0 desmarca `[x]` → `[ ]`; nunca escribir `kind`.
+
+### Redacción de implement-report.md
+
+1. Presupuesto ≤ 100 líneas: si se supera, acortar `## Notas` y las evidencias del DoD; nunca omitir una fila de tarea, verificación o corrección.
+2. Remitir a las tareas por ID; no copiar su descripción de `tasks.md` ni los AC.
+3. Detallar solo tareas bloqueadas o pendientes, verificaciones fallidas y criterios DoD `⚠️`/`❌`; lo superado, en conteos.
+4. No pegar la salida de los comandos: comando, exit code y una línea de resultado.
+5. No añadir secciones fuera del contrato del Paso 4a ni copiar sus comentarios.
 
 ### Vía ligera (kind: docs, ADR-0024)
 
@@ -166,27 +99,6 @@ En este skill, un comando no ejecutable tiene `Estado = ❌` y deja la tarea pen
 ⚠️ [T003] cambia skills/<skill>/SKILL.md, fuera del límite de kind: docs (ADR-0024) — se aplica TDD desde T003; story.md conserva kind: docs (el ejecutor no lo cambia): corrígelo a mano si la historia no es docs
 ```
 
-### Ciclo de vida de estados
-
-| Evento | status | substatus |
-|--------|--------|-----------|
-| Precondición inicial (ejecución nueva) | `PLAN` | `DONE` |
-| Precondición rework (devuelta por un gate con `NEEDS-CHANGES`) | `IMPLEMENT` | `TODO` |
-| Precondición reanudación (parcialmente implementada) | `IMPLEMENT` | `IN-PROGRESS` |
-| Antes de la primera tarea (Paso 2) | `IMPLEMENT` | `IN-PROGRESS` |
-| Después de generar `implement-report.md` (Paso 4) | `IMPLEMENT` | `DONE` |
-
-### Reglas de comportamiento
-
-- **Fail-fast en artefactos faltantes:** si falta cualquiera de los tres artefactos obligatorios, detener la ejecución antes de implementar cualquier tarea.
-- **Re-comprobación docs:** solo 3.0 puede desmarcar `[x]` → `[ ]` cuando su comando falla. Los ejecutores nunca escriben `kind`.
-- **Actualización incremental de tasks.md:** marcar cada tarea como `[x]` o `[~]` inmediatamente al completarla o bloquearla, nunca en batch al final.
-- **No bloquear el pipeline por tareas con componentes no definidos:** marcar como `[~]` y continuar con la siguiente tarea.
-- **Gate de tareas completadas:** fuera de `kind: docs`, si `N_pendientes = 0` y `N_completadas > 0` y no existe `fix-directives.md` y la entrada no es `IMPLEMENT/TODO`, detener la ejecución sin modificar ningún archivo. Con `docs`, continuar por 3.0 para volver a comprobar las completadas. Si `fix-directives.md` existe, el flujo continúa para aplicar las correcciones (pre-paso 2f). Si la entrada es `IMPLEMENT/TODO`, el flujo continúa hasta el Paso 4 para devolver la historia a `IMPLEMENT/DONE`, sujeto a sus gates.
-- **Correcciones por presencia de `fix-directives.md`:** el disparador es la existencia del archivo, no una tarea en `tasks.md`. Este skill nunca escribe en `fix-directives.md` (escritores: `story-code-review` y `story-verify`, ADR-0025).
-- **No reimplementar artefactos de planning:** si los artefactos ya existen y son válidos, no sobrescribirlos.
-- **Transición de estado bloqueada por DoD-ERRORs:** si hay criterios DoD con `❌`, el frontmatter permanece en `IMPLEMENT/IN-PROGRESS`.
-
 ---
 
 ## Flujo de ejecución
@@ -208,10 +120,7 @@ El diagnóstico de entorno se solicita explícitamente con `/skill-preflight`; e
 
 #### 1a. Argumentos aceptados
 
-- `{story_id}` — identificador de la historia (ej. `STORY-059`)
-- `{story_path}` — ruta explícita al directorio de la historia (opcional, sobreescribe la resolución por glob)
-
-Si no se proporcionó ningún argumento, preguntar:
+Sin argumentos, preguntar:
 ```
 ¿Qué historia deseas implementar?
 Proporciona el ID (ej. STORY-059) o la ruta completa al directorio.
@@ -235,7 +144,7 @@ Proporciona el ID (ej. STORY-059) o la ruta completa al directorio.
 
 #### 1c. Verificar existencia de artefactos de planning
 
-Verificar que el directorio resuelto contiene los tres artefactos requeridos:
+Si falta alguno, mostrar su bloque y detener **sin implementar ninguna tarea**.
 
 **Si falta `story.md`:**
 ```
@@ -261,24 +170,10 @@ La implementación requiere el plan de tareas de la historia.
 Sugerencia: ejecuta /story-plan {story_id} para generar los artefactos de planning.
 ```
 
-Si alguno de los tres artefactos falta, detener la ejecución **sin implementar ninguna tarea**.
-
 #### 1d. Verificar precondición de estado
 
-Leer el frontmatter de `story.md`, registrar `$STORY_KIND` (sin inferirlo) y verificar que se cumple alguna de las siguientes condiciones:
+Registrar `$STORY_KIND` (sin inferirlo), `$ENTRADA_STATUS` y `$ENTRADA_SUBSTATUS` del frontmatter de `story.md`. Sin `status`/`substatus`, tratar como `SPECIFY/TODO`. Un par que no sea una entrada de `### Estados` se rechaza:
 
-```
-Precondición válida si:
-  (status: PLAN                 AND substatus: DONE)        ← planificación aprobada por story-analyze
-  OR
-  (status: IMPLEMENT            AND substatus: TODO)        ← rework devuelto por story-code-review o story-verify (señal de correcciones: fix-directives.md)
-  OR
-  (status: IMPLEMENT            AND substatus: IN-PROGRESS) ← reanudación tras DoD-ERRORs o ciclo interrumpido
-```
-
-Cualquier otro par se rechaza.
-
-**Si la precondición NO se cumple:**
 ```
 ❌ La historia <story_id> no está en un estado válido para implementar.
 
@@ -294,13 +189,7 @@ Cualquier otro par se rechaza.
 ```
 Detener la ejecución **sin implementar ninguna tarea**.
 
-**Si `status`/`substatus` no existen en el frontmatter**, tratar como `SPECIFY/TODO` y aplicar el mismo error anterior.
-
-Registrar internamente:
-- `$ENTRADA_STATUS`: el valor de `status` leído del frontmatter
-- `$ENTRADA_SUBSTATUS`: el valor de `substatus` leído del frontmatter (necesario porque `IMPLEMENT/TODO` e `IMPLEMENT/IN-PROGRESS` comparten `status`)
-
-La entrada `IMPLEMENT/TODO` indica que un gate posterior devolvió la historia, pero **no** activa por sí sola las correcciones: el pre-paso 2f lo dispara solo la presencia de `fix-directives.md`.
+`IMPLEMENT/TODO` **no** activa por sí sola las correcciones: 2f lo dispara solo `fix-directives.md`.
 
 Mostrar confirmación de inicio:
 ```
@@ -312,8 +201,6 @@ Mostrar confirmación de inicio:
    Estado: IMPLEMENT/IN-PROGRESS ✓        (si la entrada es IMPLEMENT/IN-PROGRESS)
 ```
 
----
-
 Solo con `$STORY_KIND = docs`, añadir al bloque de inicio:
 
 ```text
@@ -324,55 +211,28 @@ Solo con `$STORY_KIND = docs`, añadir al bloque de inicio:
 
 #### 2a. Leer story.md y extraer criterios de aceptación
 
-Leer `story.md` del directorio resuelto.
-
-Extraer y registrar internamente:
-- `story_id` del frontmatter
-- `story_title` (título de la historia)
-- **Criterios de aceptación numerados como AC-1, AC-2 … AC-N** — fuente de verdad del comportamiento esperado
-
-Construir la tabla interna de ACs:
-```
-AC-1: <descripción>
-AC-2: <descripción>
-...
-```
+Registrar `story_id`, `story_title` y los criterios AC-1 … AC-N (fuente de verdad del comportamiento).
 
 #### 2b. Leer design.md y extraer componentes definidos
 
-Leer `design.md` del directorio resuelto.
-
-Extraer y registrar internamente:
-- **Componentes afectados**: nombres de componentes de la sección "Componentes Afectados" o equivalente
-- **Interfaces definidas**: nombre e información de contrato
-- **Rutas de archivos** asociadas a cada componente (si están documentadas)
-
-Construir la lista interna de componentes definidos:
-```
-[ComponenteA, ComponenteB, InterfazX, ...]
-```
+Registrar los componentes afectados, las interfaces con su contrato y sus rutas de archivo.
 
 #### 2c. Leer tasks.md, detectar modo y verificar fix-directives.md
 
-Leer `tasks.md` del directorio resuelto.
-
-Extraer:
-- Lista de tareas con patrón `- [ ] T\d+` o `- [ ] \d+\.\d+` — tareas pendientes
-- Lista de tareas con patrón `- [x] T\d+` o `- [x] \d+\.\d+` — tareas ya completadas (no procesar)
-- IDs de tareas y sus descripciones completas
-- Agrupaciones por sección `##` como contexto de área técnica
+Extraer las tareas pendientes (`- [ ] T\d+` o `- [ ] \d+\.\d+`), las completadas (`- [x] …`, no se procesan), su ID, descripción y sección `##` (área técnica).
 
 Solo con `$STORY_KIND = docs`, extraer comando y esperado de cada tarea según la regla 1 del texto común, conservando ID, línea y referencias de AC. Inicializar `$VERIF_ROWS = []`, `$VERIF_FALLIDAS = []` y `$VIA = ligera`.
 
 Solo con `$STORY_KIND = docs`, si existe `implement-report.md`, leer antes de sobrescribirlo su sección exacta `## Salida de la vía ligera` y la línea `**Tarea:**` (también dentro de una viñeta). Heredar la tarea, archivos y aviso: las tareas desde ese ID siguen el recorrido completo y el reporte nuevo conserva la salida con `**Detección:** heredada`. Mostrar `ℹ️ Salida de la vía ligera heredada de implement-report.md — se aplica TDD desde <ID>`.
 
-Calcular y registrar internamente:
-- `N_completadas` = número de tareas `[x]`
-- `N_pendientes` = número de tareas `[ ]`
-- `fix_directives_existe` = `true` si `$STORY_DIR/fix-directives.md` existe, `false` si no
-- `modo` = `inicial` si `N_completadas = 0`; `reanudación` si `N_completadas > 0`
+Calcular `N_completadas` (`[x]`), `N_pendientes` (`[ ]`), `fix_directives_existe` (`$STORY_DIR/fix-directives.md` existe) y `modo` (`inicial` si `N_completadas = 0`; si no, `reanudación`).
 
-**Gate de salida anticipada (AC-3 de STORY-067):** fuera de `kind: docs`, si `N_pendientes = 0` AND `N_completadas > 0` AND `fix_directives_existe = false` AND la entrada no es `IMPLEMENT/TODO`, mostrar el siguiente mensaje y terminar **sin modificar ningún archivo**:
+| Condición | Camino |
+|---|---|
+| Fuera de `docs`, `N_pendientes = 0`, `N_completadas > 0`, sin `fix-directives.md` y entrada distinta de `IMPLEMENT/TODO` | Mostrar el bloque de abajo y terminar **sin modificar ningún archivo** |
+| `$STORY_KIND = docs` | Continuar hasta 3.0 aunque no haya pendientes, para volver a comprobar las completadas |
+| `fix_directives_existe = true` | Rework: 2d → 2e → 2f → Paso 3 → Paso 4; fuera de `docs`, sin pendientes, directo al Paso 4 |
+| Entrada `IMPLEMENT/TODO` | 2d → 2e → 2f si hay `fix-directives.md` → Paso 3 (bucle solo si quedan pendientes) → Paso 4, que puede volver a `IMPLEMENT/DONE`. Sin `fix-directives.md`, `$FIX_DIRECTIVES_APPLIED = false`: sin correcciones ni ronda en resumen y reporte |
 
 ```
 ℹ️  No hay tareas pendientes en tasks.md — todas están completadas.
@@ -380,21 +240,13 @@ Calcular y registrar internamente:
    Sugerencia: ejecuta /story-code-review <story_id> si la historia está en IMPLEMENT.
 ```
 
-**Con `$STORY_KIND = docs`**, el gate NO aplica: continuar hasta 3.0 incluso sin pendientes, para volver a comprobar tareas completadas.
-
-**Si `fix_directives_existe = true`** el gate NO aplica aunque no haya tareas pendientes: la historia está en rework (STORY-089) y el flujo continúa 2d → 2e → 2f (aplicar correcciones) → Paso 3 → Paso 4. Con `docs`, ejecutar siempre 3.0 y después el bucle si quedan pendientes. Fuera de `docs`, con `N_pendientes = 0` se pasa directamente al Paso 4.
-
-**Si la entrada es `IMPLEMENT/TODO`** (`$ENTRADA_STATUS = IMPLEMENT` y `$ENTRADA_SUBSTATUS = TODO`) el gate tampoco aplica, aunque no haya tareas pendientes ni `fix-directives.md`: un gate posterior devolvió la historia y puede volver a `IMPLEMENT/DONE` si satisface los gates de cierre. El flujo es 2d → 2e (`IMPLEMENT/IN-PROGRESS`) → 2f solo si `fix_directives_existe = true` → Paso 3 (3.0 siempre con `docs`, bucle solo si quedan pendientes) → Paso 4. Sin `fix-directives.md`, `$FIX_DIRECTIVES_APPLIED = false`: el resumen y `implement-report.md` no muestran correcciones ni ronda.
-
-**Aviso de `IMPLEMENT/TODO` sin directivas:** si `fix_directives_existe = false` y la entrada es `IMPLEMENT/TODO` (`$ENTRADA_STATUS = IMPLEMENT` y `$ENTRADA_SUBSTATUS = TODO`), emitir:
+Con entrada `IMPLEMENT/TODO` sin `fix-directives.md`, avisar sin detener ni leer `verify-report.md`:
 
 ```
 [WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)
 ```
 
-El aviso no detiene la ejecución ni cambia el camino descrito arriba, y no lee `verify-report.md` para deducir el rework.
-
-**Si `modo = reanudación`** (y `N_pendientes > 0`), mostrar el siguiente resumen antes de la primera tarea:
+Con `modo = reanudación` y `N_pendientes > 0`, mostrar antes de la primera tarea:
 
 ```
 🔁 Modo reanudación detectado
@@ -405,7 +257,7 @@ El aviso no detiene la ejecución ni cambia el camino descrito arriba, y no lee 
 
 #### 2d. Verificar tamaño de la historia
 
-Si el número de tareas pendientes supera 20, mostrar advertencia y pedir confirmación:
+Con más de 20 tareas pendientes, mostrar y pedir confirmación:
 ```
 ⚠️ Esta historia tiene <N> tareas pendientes.
 
@@ -417,8 +269,7 @@ Recomendación: divide la historia con /story-split antes de continuar.
 ¿Deseas continuar de todas formas? (s/n)
 ```
 
-Si el usuario responde `n`, detener la ejecución.
-Si el usuario responde `s` o si la invocación es en modo Agent, continuar.
+`n` detiene la ejecución; `s` o el modo Agent continúan.
 
 Mostrar resumen de carga:
 ```
@@ -431,23 +282,15 @@ Mostrar resumen de carga:
 
 #### 2e. Actualizar frontmatter a IMPLEMENT/IN-PROGRESS (si no está ya en ese estado)
 
-Antes de ejecutar la primera tarea, verificar el estado de entrada registrado en `$ENTRADA_STATUS` y `$ENTRADA_SUBSTATUS`:
-
-- Si la entrada es `IMPLEMENT/IN-PROGRESS` (`$ENTRADA_STATUS = IMPLEMENT` **y** `$ENTRADA_SUBSTATUS = IN-PROGRESS`): **omitir la escritura** — el estado ya es correcto, no se realiza ninguna modificación al archivo.
-- En cualquier otra entrada admitida (`PLAN/DONE` o `IMPLEMENT/TODO`): actualizar el frontmatter de `story.md`:
-  - `status: IMPLEMENT`
-  - `substatus: IN-PROGRESS`
-
-Esta verificación debe ocurrir antes de procesar cualquier tarea del Paso 3.
+Antes del Paso 3, con entrada `PLAN/DONE` o `IMPLEMENT/TODO`, escribir `status: IMPLEMENT` y `substatus: IN-PROGRESS` en `story.md`; con `IMPLEMENT/IN-PROGRESS`, **omitir la escritura**.
 
 #### 2f. Aplicar correcciones de fix-directives.md (pre-paso de rework)
 
-**Condición:** ejecutar este sub-paso **una sola vez** y únicamente si `fix_directives_existe = true` (calculado en 2c). Si el archivo no existe, omitir el sub-paso sin mensaje y registrar `$FIX_DIRECTIVES_APPLIED = false`.
+Una sola vez y solo si `fix_directives_existe = true`; si no, omitirlo sin mensaje con `$FIX_DIRECTIVES_APPLIED = false`.
 
 **2f.1 — Leer la ronda y el origen:**
-Leer el campo `round` del frontmatter de `$STORY_DIR/fix-directives.md`. Si el campo no existe o no es un entero ≥ 1, usar `1` como valor por defecto (archivo legado). Registrar como `$FIX_ROUND`. **NUNCA escribir ni completar `round` en `fix-directives.md`**: lo escriben los gates (`story-code-review` y `story-verify`, ADR-0025); este skill solo lo lee.
-
-Leer el campo `based-on` del frontmatter y registrar `$REWORK_ORIGIN`: `code-review-report.md` ⇒ `/story-code-review`; `verify-report.md` ⇒ `/story-verify`. Cualquier otro valor o campo ausente ⇒ `$REWORK_ORIGIN = null` y emitir `[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido`; se continúa. El origen solo produce la línea `Origen:`: no cambia la condición de rework (`fix_directives_existe`) ni cómo se aplican las filas.
+- `round` → `$FIX_ROUND`; ausente o no entero ≥ 1 ⇒ `1`. **NUNCA escribir ni completar `round` en `fix-directives.md`**: lo escriben los gates.
+- `based-on` → `$REWORK_ORIGIN`: `code-review-report.md` ⇒ `/story-code-review`; `verify-report.md` ⇒ `/story-verify`; otro valor o ausente ⇒ `null`, emitir `[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido` y continuar. El origen solo cambia la línea `Origen:`.
 
 Mostrar:
 ```
@@ -459,33 +302,27 @@ Mostrar:
 - Con `$REWORK_ORIGIN = null`: `   Origen: desconocido`.
 
 **2f.2 — Leer y aplicar correcciones:**
-Leer `fix-directives.md` y extraer la tabla "Instrucciones de corrección" (columnas: `#`, `Archivo:Línea`, `Dimensión`, `Severidad`, `Hallazgo`, `Acción requerida`) y la sección "Lista blanca de archivos permitidos para modificar". Si la tabla no es legible o falta la sección de lista blanca, aplicar la degradación descrita en "Manejo de errores" (nunca detener la ejecución por ello). Una sección de lista blanca **presente sin viñetas** no es un error ni emite aviso: no hay alcance declarado, y cada archivo existente que se modifique se registra en `$FIX_CORRECTED`.
+Leer la tabla "Instrucciones de corrección" (`#`, `Archivo:Línea`, `Dimensión`, `Severidad`, `Hallazgo`, `Acción requerida`) y la sección "Lista blanca de archivos permitidos para modificar"; si faltan, degradar según `### Manejo de errores`, nunca detener. Una lista blanca sin viñetas no es un error.
 
-Para cada fila de la tabla:
-1. Extraer `archivo` y `línea` de la columna `Archivo:Línea` (texto antes y después del último `:`)
-   - **Fila sin archivo destino:** si `archivo` es `story.md` (o la ruta de `story.md` de la historia) o la columna es `—`, la fila no designa un archivo a editar: `story.md` es la referencia del criterio y **nunca se modifica**. No se salta como «archivo no encontrado»: aplicar la `Acción requerida` en el código donde la ubica `design.md` (componentes e interfaces del criterio) y registrar en `$FIX_CORRECTED` el archivo realmente modificado; continuar con la siguiente fila
-2. Verificar que el archivo existe en el repositorio
-   - Si el archivo no existe: mostrar `⚠️ archivo no encontrado: <ruta>`, registrarlo en la lista interna `$FIX_SKIPPED` y continuar con la siguiente corrección **sin abortar las correcciones restantes**
-3. Aplicar la corrección indicada en `Acción requerida` en el archivo y línea especificados, limitando los cambios a la lista blanca
-4. Mostrar: `💻 corregido: <ruta>` y registrar la ruta en la lista interna `$FIX_CORRECTED`
+Para cada fila:
+1. Separar `archivo` y `línea` en el último `:`. Si `archivo` es `story.md` o la columna es `—`, `story.md` **nunca se modifica** y no es «archivo no encontrado»: aplicar la `Acción requerida` donde la ubica `design.md` y registrar el archivo modificado en `$FIX_CORRECTED`.
+2. Si el archivo no existe: mostrar `⚠️ archivo no encontrado: <ruta>`, añadirlo a `$FIX_SKIPPED` y seguir **sin abortar las correcciones restantes**.
+3. Aplicar la `Acción requerida` dentro de la lista blanca, mostrar `💻 corregido: <ruta>` y añadirla a `$FIX_CORRECTED`.
 
-**2f.3 — Registrar resultado:**
-Al terminar todas las filas (incluso si alguna fue omitida por archivo inexistente), registrar `$FIX_DIRECTIVES_APPLIED = true`. Este sub-paso **no modifica `tasks.md`** (no añade, marca ni elimina tareas) **ni `fix-directives.md`**; el archivo lo elimina `story-code-review` al aprobar.
+**2f.3 — Registrar resultado:** `$FIX_DIRECTIVES_APPLIED = true`. 2f **no modifica `tasks.md` ni `fix-directives.md`**.
 
 #### 2g. Cargar criterios DoD IMPLEMENT
 
-Resolver el DoD de la etapa `implement` según `## DoD aplicable` (config → convención).
-
-**Si no se resuelve ningún archivo:**
+Resolver el DoD según `## DoD aplicable`. Sin archivo:
 ```
 ⚠️ DoD de la etapa implement no encontrado (probado: <rutas>) → crea el archivo o ejecuta /memory-system migrate --from=dod-monolithic
    Se omitirá la validación DoD IMPLEMENT
 ```
-Registrar internamente `$DOD_IMPLEMENT_CRITERIA = []` y continuar.
+Registrar `$DOD_IMPLEMENT_CRITERIA = []` y continuar.
 
-**Si el archivo existe:** extraer todas sus líneas `- [ ] <texto>` y `- [x] <texto>` como lista de criterios planos; registrar internamente como `$DOD_IMPLEMENT_CRITERIA` y registrar su `enforcement` (`error` bloquea `IMPLEMENT/DONE`; `warn` solo informa).
+Si existe: sus líneas `- [ ]` y `- [x]` son `$DOD_IMPLEMENT_CRITERIA`; registrar su `enforcement`.
 
-Mostrar resumen de carga DoD:
+Mostrar:
 ```
 📋 DoD IMPLEMENT: <N> criterios cargados desde <ruta>      (si encontrado)
 📋 DoD IMPLEMENT: ⚠️ no disponible — se omitirá la validación  (si no encontrado)
@@ -503,16 +340,11 @@ Tomar la instantánea inicial `git status --porcelain` antes de aplicar tareas. 
 
 Recalcular pendientes después de 3.0. Mantener las filas actuales de tareas ya completadas y bloqueadas, para que el reporte cubra todas las tareas en su orden.
 
-Para cada tarea pendiente (en el orden en que aparecen en `tasks.md`):
+Para cada tarea pendiente, en el orden de `tasks.md`:
 
 #### 3a. Pre-check de componentes
 
-Antes de implementar la tarea, verificar si los componentes mencionados en la descripción de la tarea están presentes en la lista de componentes de `design.md`.
-
-Estrategia de matching:
-1. Buscar nombres de componentes del diseño en el texto de la descripción de la tarea
-2. Si la tarea pertenece a un grupo `##` cuyo nombre coincide con un componente del diseño, considerar implícitamente cubierta
-3. Si la descripción de la tarea no menciona ningún componente conocido, considerar implementable (no bloquear por ambigüedad de naming)
+Buscar en la descripción de la tarea los componentes de 2b. Si su grupo `##` coincide con uno, está cubierta; si no menciona ninguno conocido, es implementable (no bloquear por ambigüedad de naming).
 
 #### 3a.1 Límite de kind: docs — detección previa
 
@@ -526,93 +358,44 @@ Si una ruta está fuera del límite, emitir el aviso fijo y registrar detección
 
 #### 3b. Si componente no definido → Bloquear tarea
 
-Si la búsqueda detecta que la tarea menciona explícitamente un componente que **no existe** en `design.md`:
-
-Marcar la tarea en `tasks.md` de inmediato:
-```
-- [~] T001: <descripción>
-```
-
-Registrar en la lista interna de bloqueos:
-```
-T001: Componente "<nombre>" no encontrado en design.md — requiere aclaración
-```
-
-Mostrar:
+Si la tarea menciona explícitamente un componente que **no existe** en `design.md`, marcarla `- [~] T001: <descripción>`, registrar `T001: Componente "<nombre>" no encontrado en design.md — requiere aclaración` y mostrar:
 ```
 [T001] ⚠️ bloqueada — componente "<nombre>" no definido en design.md
 ```
 
-Con `$STORY_KIND = docs`, registrar su fila sin ejecutar el comando: obtenido `— (tarea bloqueada)`, estado `⚠️ bloqueada`. Conserva la semántica actual: no bloquea `IMPLEMENT/DONE`.
-
-Continuar con la siguiente tarea sin detener el pipeline.
+Con `docs`, registrar su fila sin ejecutar el comando: obtenido `— (tarea bloqueada)`, estado `⚠️ bloqueada`; no bloquea `IMPLEMENT/DONE`. Continuar con la siguiente tarea sin detener el pipeline.
 
 #### 3c. Si tarea es implementable → Detección de tarea legada o Ciclo TDD
 
-Mostrar:
-```
-[T001] → implementando…
-```
+Mostrar `[T001] → implementando…`.
 
-Con `$STORY_KIND = docs` y `$VIA = ligera`, ir a 3c.L en lugar de TDD-1…TDD-3. Con `$VIA = completa`, ejecutar TDD y después 3c.V si hay comando válido. Con otro `kind`, conservar el recorrido actual sin ejecutar comandos de verificación.
+Con `docs` y `$VIA = ligera`, ir a 3c.L en lugar de TDD. Con `$VIA = completa`, TDD y después 3c.V si hay comando válido. Con otro `kind`, TDD sin comandos de verificación.
 
-**Detección de tarea legada (compatibilidad hacia atrás):** al inicio del ciclo, antes del TDD estándar, evaluar la descripción de la tarea:
+**Tarea legada:** si `descripción.trim().toLowerCase()` es `"implementar fix-directives.md"`, no ejecutar TDD ni reaplicar las correcciones:
 
-```
-si descripción_tarea.trim().toLowerCase() == "implementar fix-directives.md":
-  NO ejecutar el ciclo TDD ni volver a aplicar las correcciones (ya se aplicaron en el pre-paso 2f)
-  si $FIX_DIRECTIVES_APPLIED = true:
-    ir al Paso 3d y marcar la tarea [x] con la nota "aplicado en pre-paso 2f"
-  sino (fix-directives.md no existe en $STORY_DIR):
-    marcar la tarea [~] en tasks.md con la razón "fix-directives.md no encontrado en <$STORY_DIR>"
-    mostrar: [T] ⚠️ bloqueada — fix-directives.md no encontrado en <ruta>
-    continuar con la siguiente tarea sin error fatal
-sino:
-  ejecutar ciclo TDD estándar (Paso TDD-1, TDD-2, TDD-3)
-```
-
-Formato de marcado en `tasks.md` para la tarea legada:
-```
-- [x] Implementar fix-directives.md — aplicado en pre-paso 2f
-- [~] Implementar fix-directives.md — fix-directives.md no encontrado en <$STORY_DIR>
-```
-
-> **Nota de diseño (D-3, actualizada por STORY-089):** el disparador de las correcciones es la **presencia** de `fix-directives.md` en el directorio de la historia (pre-paso 2f), no una tarea en `tasks.md`. El literal `"implementar fix-directives.md"` (normalizado con trim + lowercase) solo se reconoce para no procesar como ciclo TDD estándar las líneas legadas que `story-code-review` escribía en `tasks.md` antes de STORY-089; nunca vuelve a aplicar las correcciones. Si la línea legada difiere del literal (typo, traducción manual), se procesa como ciclo TDD estándar — degradación controlada sin error fatal. Esta rama desaparece cuando no queden `tasks.md` legados.
-
----
+| Caso | Acción en `tasks.md` |
+|---|---|
+| `$FIX_DIRECTIVES_APPLIED = true` | `- [x] Implementar fix-directives.md — aplicado en pre-paso 2f` (3d) |
+| Sin `fix-directives.md` en `$STORY_DIR` | `- [~] Implementar fix-directives.md — fix-directives.md no encontrado en <$STORY_DIR>`, mostrar `[T] ⚠️ bloqueada — fix-directives.md no encontrado en <ruta>` y continuar sin error fatal |
+| Otra descripción (incluidas variantes del literal) | TDD estándar |
 
 **Paso TDD-1: Generar test fallido**
 
-Leer el AC correspondiente de la lista interna. Determinar el AC relevante para la tarea buscando referencias a `AC-N` en la descripción de la tarea o inferiendo por el contexto de la sección `##`.
-
-Generar un archivo de test que:
-- Importa / referencia los componentes que la tarea debe crear o modificar
-- Verifica el comportamiento esperado descrito en el AC correspondiente
-- Está escrito en el lenguaje y framework del proyecto (inferir de archivos existentes; si no hay referencia, usar el lenguaje más probable dado el stack en `constitution.md` o en el repo)
-- Fallará inicialmente porque el código de producción aún no existe
-
-Mostrar la ruta del test generado:
+Generar un test del AC de la tarea (su `AC-N` o el de su sección `##`) sobre los componentes que crea o modifica, en el lenguaje y framework del proyecto, que falle inicialmente. Mostrar:
 ```
 [T001]   📝 test: <ruta/del/test>
 ```
 
 **Paso TDD-2: Generar código de producción mínimo**
 
-Generar el código de producción mínimo necesario para:
-- Satisfacer el test generado en TDD-1
-- Respetar el contrato de interfaz definido en `design.md`
-- Seguir las convenciones de código de `constitution.md`
-
-No sobre-ingeniería: el código debe hacer pasar el test, nada más.
-
-Mostrar la(s) ruta(s) de los archivos de producción generados:
+Código mínimo que hace pasar el test, respetando las interfaces de `design.md` y `constitution.md`. Mostrar:
 ```
 [T001]   💻 código: <ruta/del/archivo>
 ```
 
 **Paso TDD-3: Refactorizar (si aplica)**
 
-Si el código generado tiene duplicaciones obvias, nombres poco claros, o puede simplificarse sin cambiar el comportamiento, aplicar refactor mínimo. No refactorizar por convención si el código ya es claro.
+Refactor mínimo solo ante duplicación obvia o nombres poco claros, sin cambiar el comportamiento.
 
 #### 3c.L Aplicar la tarea por la vía ligera (kind: docs)
 
@@ -630,12 +413,7 @@ Con `$VIA = ligera` y sin comando válido, registrar `❌`. Tras una salida (`$V
 
 #### 3d. Marcar tarea completada en tasks.md
 
-Inmediatamente al completar los pasos TDD, actualizar `tasks.md`:
-```
-- [x] T001: <descripción>
-```
-
-La actualización es por tarea, no en batch al final. Con `$STORY_KIND = docs`, marcar `[x]` solo con `✓` de 3c.V. Con `❌` (incluida una línea inválida o un comando no ejecutable), mantener `[ ]`, añadir el ID a `$VERIF_FALLIDAS`, mostrar `[T002] ❌ verificación sin el resultado esperado — la tarea queda pendiente` y continuar. La excepción es una tarea del recorrido completo sin comando válido: se marca por TDD como hoy; una tarea bloqueada conserva `[~]`.
+Marcar de inmediato `- [x] T001: <descripción>`. Con `docs`, solo con `✓` de 3c.V; con `❌` (también línea inválida o comando no ejecutable), mantener `[ ]`, añadir el ID a `$VERIF_FALLIDAS`, mostrar `[T002] ❌ verificación sin el resultado esperado — la tarea queda pendiente` y continuar. Una tarea del recorrido completo sin comando válido se marca por TDD; una bloqueada conserva `[~]`.
 
 #### 3e. Mostrar progreso
 
@@ -647,156 +425,33 @@ La actualización es por tarea, no en batch al final. Con `$STORY_KIND = docs`, 
 
 ### Paso 4 — Generar Reporte Final y Actualizar Estado
 
-Al finalizar el procesamiento de todas las tareas (completadas + bloqueadas + pendientes por verificación fallida), ejecutar los siguientes pasos en orden. Fuera de `docs`, el rework sin pendientes puede llegar directamente desde 2f (o sin 2f si no hay `fix-directives.md`). Con `docs`, pasar siempre por 3.0 antes del cierre.
+Tras todas las tareas, ejecutar en orden 4a, 4g, 4b, 4c y 4e.
 
 #### 4a. Generar `implement-report.md`
 
-Generar `implement-report.md` en el directorio de la historia.
+<!-- Presupuesto: ≤ 100 líneas. Remitir por ID (T-NN, AC-n, C-n); no copiar tasks.md, story.md ni design.md; no pegar salida de comandos. -->
 
-El reporte **no se actualiza incrementalmente**: se genera como artefacto de cierre al finalizar todas las tareas. En la vía ligera, la columna `Archivos generados` de la tabla de estado lista los archivos cambiados. Las secciones de verificación y salida de abajo son condicionales.
+Escribir `implement-report.md` al final (no incremental) según `### Redacción de implement-report.md`. Secciones en este orden; solo estas:
 
-**Nota condicional (regla canónica para la sección de tests):**
-- Con `kind: docs` sin salida (y sin salida heredada): no emitir el título «Nota sobre los Tests Generados» ni su contenido. Emitir en su lugar, sin título, exactamente: `Vía ligera (kind: docs, ADR-0024): no se generaron tests; la evidencia es la tabla «Verificación por tarea».`
-- Con `kind: docs` con salida o salida heredada, o con otro `kind`: conservar el título y el contenido de la sección «Nota sobre los Tests Generados» del template (hay tests desde la tarea de salida o del ciclo TDD).
-
-**Estructura del reporte:**
-
-```markdown
----
-type: implement-report
-id: <STORY-NNN>
-slug: <story_id>-implement-report
-title: "Implement Report: <story_title>"
-story: <STORY-NNN>
-created: <YYYY-MM-DD>
-updated: <YYYY-MM-DD>
----
-
-# Reporte de Implementación: <story_title>
-
-## Resumen
-
-| Métrica | Valor |
-|---|---|
-| Historia | <STORY-NNN> |
-| Total de tareas | <N> |
-| Tareas completadas | <N_completadas_en_esta_ejecución> |
-| Tareas bloqueadas | <N_bloqueadas> |
-| Tareas omitidas (ya completadas antes) | <N_completadas> |
-| Fecha de implementación | <YYYY-MM-DD> |
-
-**Estado:** ✅ Implementación completa / ⚠️ Implementación completada con tareas pendientes de aclaración
-
----
-
-## Tabla de Estado por Tarea
-
-Si `N_completadas > 0` (modo reanudación), incluir primero las tareas previas:
-
-| ID | Descripción | Estado | Archivos generados |
-|---|---|---|---|
-| T001 | <descripción tarea previa [x]> | ✓ completado (ejecución anterior) | — |
-| T002 | <descripción tarea nueva [x]> | ✓ completado | `ruta/test.ts`, `ruta/codigo.ts` |
-| T003 | <descripción tarea bloqueada> | ⚠️ requiere aclaración | — |
-
-Si `N_completadas = 0` (ejecución inicial), omitir las filas de "ejecución anterior".
-
----
-
-## Verificación por tarea
-
-<!-- Solo con $STORY_KIND = docs. Una fila por tarea, en su orden; omitir esta sección y su título para otros kind. -->
-
-| Tarea | Comando | Esperado | Obtenido | Estado |
-|---|---|---|---|---|
-| <ID> | `<comando>` | <esperado> | <obtenido> | <✓ / ❌ / ⚠️ bloqueada / —> |
-
-**Cobertura por criterio:** AC-1 → T001 ✓, T003 ✓ · AC-2 → T002 ❌ · AC-3 → —
-**Resultado:** <N_ok>/<N> comandos con el resultado esperado
-
-Construir la cobertura con todos los AC de story.md y las referencias entre paréntesis o `// AC-n` de las tareas. Los AC sin tarea llevan `—`. Es evidencia por escenario para la revisión.
-
-## Salida de la vía ligera
-
-<!-- Solo con kind: docs si hubo salida o fue heredada; incluir también el aviso fijo. -->
-
-- **Tarea:** <ID>
-- **Archivos fuera del límite:** <rutas>
-- **Detección:** <previa / al aplicarla (el test se generó después del cambio) / heredada>
-- **kind:** se conserva docs — corrígelo a mano en story.md si la historia no es docs
-
-## Correcciones de fix-directives.md (ronda <N>)
-
-<!-- Solo si $FIX_DIRECTIVES_APPLIED = true (pre-paso 2f); <N> = $FIX_ROUND -->
-
-| # | Archivo:Línea | Severidad | Resultado |
-|---|---|---|---|
-| 1 | src/auth.ts:42 | HIGH | 💻 corregido: src/auth.ts |
-| 2 | src/legacy/removed.ts:10 | MEDIUM | ⚠️ archivo no encontrado: src/legacy/removed.ts (omitido) |
-
-**Archivos corregidos:** <lista de $FIX_CORRECTED>
-**Hallazgos omitidos por archivo inexistente:** <lista de $FIX_SKIPPED, o "ninguno">
-
----
-
-## Tareas Bloqueadas
-
-<!-- Solo si hay tareas en [~] -->
-
-| Tarea | Razón del bloqueo | Acción recomendada |
+| Sección | Condición | Forma |
 |---|---|---|
-| T002 | Componente "X" no encontrado en design.md | Definir "X" en design.md y re-ejecutar /story-implement-tasks |
-
----
-
-## Cumplimiento DoD — Fase IMPLEMENT
-
-<!-- Completar con resultados del sub-paso 4g -->
-
-**Si `$DOD_IMPLEMENT_CRITERIA` está vacío:**
-```
-⚠️ DoD IMPLEMENT no encontrado — se omitió la validación.
-   Verifica que existe el DoD de la etapa implement (ver `## DoD aplicable`).
-```
-
-**Si hay criterios evaluados**, incluir la siguiente tabla con los resultados del sub-paso 4g:
-
-| # | Criterio | Estado | Evidencia / Justificación |
-|---|---|---|---|
-| 1 | <criterio del DoD> | ✓ / ❌ / ⚠️ | <descripción breve de la evidencia> |
-
-**Resumen:** N/Total criterios ✓
-
----
-
-## Nota sobre los Tests Generados
-
-<!-- Solo en recorrido TDD: kind distinto de docs, o kind: docs con salida o salida heredada. Con kind: docs sin salida (y sin herencia) omitir esta sección y su título, y emitir en su lugar, sin título, exactamente: Vía ligera (kind: docs, ADR-0024): no se generaron tests; la evidencia es la tabla «Verificación por tarea». -->
-
-Los tests generados deben ejecutarse manualmente con el runner del proyecto.
-Este skill genera el código pero no ejecuta ni verifica que los tests pasen.
-
-Pasos recomendados:
-1. Ejecutar el suite de tests del proyecto
-2. Si algún test falla, revisar el código generado y ajustar manualmente
-3. Consultar `design.md` para verificar que la implementación respeta las interfaces definidas
-```
+| Frontmatter | siempre | `type: implement-report`, `id: <STORY-NNN>`, `slug: <story_id>-implement-report`, `title: "Implement Report: <story_title>"`, `story`, `created`, `updated` |
+| `# Reporte de Implementación: <story_title>` | siempre | sin el comentario de presupuesto |
+| `## Resumen` | siempre | `\| Métrica \| Valor \|`: Historia, Total de tareas, Tareas completadas (en esta ejecución), Tareas bloqueadas, Tareas omitidas (ya completadas antes), Fecha de implementación; luego `**Estado:** ✅ Implementación completa` o `**Estado:** ⚠️ Implementación completada con tareas pendientes de aclaración` |
+| `## Tabla de Estado por Tarea` | siempre | `\| ID \| Estado \| Archivos generados \|`, una fila por tarea en su orden; estado `✓ completado`, `✓ completado (ejecución anterior)`, `⚠️ requiere aclaración` o `pendiente` (`[ ]` tras verificación fallida); rutas entre backticks separadas por `, `, o `—`; en la vía ligera, los archivos cambiados |
+| `## Verificación por tarea` | solo `kind: docs` | `\| Tarea \| Comando \| Esperado \| Obtenido \| Estado \|`, una fila por tarea (regla 5 del texto común); estado `✓`, `❌`, `⚠️ bloqueada` o `—`. Luego `**Cobertura por criterio:** AC-1 → T001 ✓, T003 ✓ · AC-2 → T002 ❌ · AC-3 → —` (todos los AC; referencias entre paréntesis o `// AC-n`) y `**Resultado:** <N_ok>/<N> comandos con el resultado esperado` |
+| `## Salida de la vía ligera` | `docs` con salida o heredada | aviso fijo y viñetas `**Tarea:** <ID>`, `**Archivos fuera del límite:** <rutas>`, `**Detección:** <previa / al aplicarla (el test se generó después del cambio) / heredada>`, `**kind:** se conserva docs — corrígelo a mano en story.md si la historia no es docs` |
+| `## Correcciones de fix-directives.md (ronda <N>)` | `$FIX_DIRECTIVES_APPLIED = true`; `<N> = $FIX_ROUND` | `\| # \| Archivo:Línea \| Severidad \| Resultado \|` sin copiar `Hallazgo`; resultado `💻 corregido: <ruta>` o `⚠️ archivo no encontrado: <ruta> (omitido)`. Luego `**Archivos corregidos:** <$FIX_CORRECTED>` y `**Hallazgos omitidos por archivo inexistente:** <$FIX_SKIPPED, o "ninguno">` |
+| `## Tareas Bloqueadas` | hay tareas `[~]` | `\| Tarea \| Razón del bloqueo \| Acción recomendada \|` (p. ej. `Definir "X" en design.md y re-ejecutar /story-implement-tasks`) |
+| `## Cumplimiento DoD — Fase IMPLEMENT` | siempre | `**Resumen:** <N_dod_ok>/<Total> criterios ✓` y `\| # \| Criterio \| Estado \| Evidencia / Justificación \|` solo con filas `⚠️`/`❌`. Sin DoD: `⚠️ DoD IMPLEMENT no encontrado — se omitió la validación.` y ``   Verifica que existe el DoD de la etapa implement (ver `## DoD aplicable`).`` |
+| `## Nota sobre los Tests Generados` | recorrido TDD: otro `kind`, o `docs` con salida o heredada | `Los tests generados deben ejecutarse manualmente con el runner del proyecto.` y `Este skill genera el código pero no ejecuta ni verifica que los tests pasen.` |
+| Oración sin título | `docs` sin salida ni herencia | `Vía ligera (kind: docs, ADR-0024): no se generaron tests; la evidencia es la tabla «Verificación por tarea».` |
+| `⚠️ Checklist de épica no actualizado: <razón>` | 4c no actualizó la épica | una línea |
+| `## Notas` | opcional | ≤ 5 viñetas: desviaciones del plan y comandos como `` `<comando>` → exit <N>, <resultado en una línea> `` |
 
 #### 4g. Evaluar criterios DoD IMPLEMENT
 
-**Si `$DOD_IMPLEMENT_CRITERIA` está vacío** (no se cargó la sección DoD en el paso 2g):
-- Registrar `$DOD_RESULT = []` y `$DOD_BLOQUEADO = false`
-- Completar la sección "Cumplimiento DoD — Fase IMPLEMENT" en `implement-report.md` con el aviso de sección no encontrada
-- Continuar sin bloquear la transición de estado
-
-**Si `$DOD_IMPLEMENT_CRITERIA` tiene criterios:**
-
-Para cada criterio, evaluar semánticamente contra:
-- Contenido de `tasks.md` (tareas completadas con `[x]`)
-- Tabla de estado en `implement-report.md` (archivos generados por tarea)
-- Código generado durante la implementación
-
-Clasificar cada criterio como:
+Sin criterios: `$DOD_BLOQUEADO = false` y aviso en el reporte. Con criterios, evaluar cada uno contra `tasks.md`, la tabla de estado y el código generado:
 - `✓` — evidencia clara de cumplimiento presente en los artefactos
 - `❌` — evidencia clara de incumplimiento (ej. tarea de código ignorada, criterio explícitamente violado)
 - `⚠️` — evidencia insuficiente, criterio requiere ejecución externa, o no evaluable desde los artefactos
@@ -805,38 +460,22 @@ Clasificar cada criterio como:
 
 **Con `$STORY_KIND = docs`:** un criterio sobre pruebas o escenarios que pasan toma la tabla de verificación como evidencia: `✓` si todas sus filas son `✓`, `❌` si alguna es `❌`, `⚠️` en otro caso. Criterios sobre evals, `skill-master` o `package.json`: `⚠️ no aplica — kind: docs (ADR-0024)`.
 
-**Otros criterios de ejecución de tests o CI:** clasificar como `⚠️` con evidencia: `"Requiere ejecución de tests — no evaluable por story-implement"`.
+**Otros criterios de ejecución de tests o CI:** `⚠️` con evidencia `"Requiere ejecución de tests — no evaluable por story-implement"`.
 
-Registrar internamente `$DOD_RESULT` (tabla de criterio | resultado | evidencia).
-
-Calcular:
-- `N_dod_ok` = criterios con `✓`
-- `N_dod_warning` = criterios con `⚠️`
-- `N_dod_error` = criterios con `❌`
-- `$DOD_BLOQUEADO` = `true` si `N_dod_error > 0`; `false` en caso contrario
-
-Completar la sección "Cumplimiento DoD — Fase IMPLEMENT" en `implement-report.md` con la tabla resultante y la línea de resumen `**Resumen:** N_dod_ok/Total criterios ✓`.
+Contar `N_dod_ok` (`✓`) y `N_dod_error` (`❌`); `$DOD_BLOQUEADO = true` si `N_dod_error > 0`.
 
 #### 4b. Actualizar frontmatter a IMPLEMENT/DONE (condicional según DoD)
 
-Calcular `$VERIF_BLOQUEADA = ($STORY_KIND = docs AND $VERIF_FALLIDAS no vacía)`. Este gate se aplica aunque el DoD no exista o sea reemplazado por el proyecto.
-
-Si `$VERIF_BLOQUEADA = true`, mantener `IMPLEMENT/IN-PROGRESS` y mostrar:
+Calcular `$VERIF_BLOQUEADA = ($STORY_KIND = docs AND $VERIF_FALLIDAS no vacía)`. Este gate se aplica aunque el DoD no exista o sea reemplazado por el proyecto. Si es `true`, mostrar:
 
 ```text
 ⚠️ Transición a IMPLEMENT/DONE bloqueada: <N> tarea(s) sin el resultado esperado en «Verificación por tarea» (<IDs>)
 ```
 
-**Si `$DOD_BLOQUEADO = false` y `$VERIF_BLOQUEADA = false`** (sin DoD-ERRORs ni comandos fallidos):
-- Actualizar el frontmatter de `story.md`:
-  - `status: IMPLEMENT`
-  - `substatus: DONE`
-
-**Si `$DOD_BLOQUEADO = true` o `$VERIF_BLOQUEADA = true`**:
-- NO actualizar el frontmatter — `story.md` permanece en `IMPLEMENT/IN-PROGRESS`
-- Mostrar al usuario los criterios DoD fallidos:
+- **Si `$DOD_BLOQUEADO = false` y `$VERIF_BLOQUEADA = false`:** escribir en `story.md` `status: IMPLEMENT` y `substatus: DONE`.
+- **Si `$DOD_BLOQUEADO = true` o `$VERIF_BLOQUEADA = true`:** NO actualizar el frontmatter (`story.md` permanece en `IMPLEMENT/IN-PROGRESS`). Si `$DOD_BLOQUEADO`, mostrar:
   ```
-  ⚠️ Transición a IMPLEMENT bloqueada por DoD-ERRORs:   (solo si $DOD_BLOQUEADO)
+  ⚠️ Transición a IMPLEMENT bloqueada por DoD-ERRORs:
 
   <lista de criterios con ❌ y su evidencia>
 
@@ -845,34 +484,19 @@ Si `$VERIF_BLOQUEADA = true`, mantener `IMPLEMENT/IN-PROGRESS` y mostrar:
 
 #### 4c. Actualizar checklist de la épica padre
 
-Solo tras la transición efectiva a `IMPLEMENT/DONE`, leer el campo `parent` del frontmatter de `story.md` (ej. `EPIC-12-story-sdd-workflow`).
+Solo tras la transición efectiva a `IMPLEMENT/DONE`, buscar `changes/<parent>/epic.md` con el `parent` de `story.md`; si no existe y `parent` es solo `EPIC-NNN`, Glob `changes/<parent>-*/epic.md` (primera coincidencia). No se consulta `changes/archive/`.
 
-Buscar el archivo `epic.md` correspondiente en `changes/<parent>/epic.md`; si no existe y `parent` es solo `EPIC-NNN`, Glob `changes/<parent>-*/epic.md` (primera coincidencia). No se consulta `changes/archive/`.
-
-**Si se encuentra `epic.md`** (transición F2 → F3 de la historia; formatos en `domain-epic-lifecycle` §9):
-- Resolver del template de épica (`docs/templates/epic-template.md`; si no existe, el seed `$CLI_ROOT/skills/epic-creation/assets/epic-template.md`) el **título** de la sección cuyo marcador declara `clave: historias` (las secciones se localizan por clave, nunca por un título fijo; contrato en `domain-epic-lifecycle` §9).
-- Si el template no declara esa clave o la épica no tiene un encabezado `## <título>`: emitir `[WARN] epic.md sin la sección "<título>" → si se creó con una versión anterior del template: /memory-system migrate --from=epic-template-v1; omitiendo actualización` y continuar (no bloquea el cierre de la historia).
-- **Solo dentro de esa sección**, localizar la línea de **nivel superior** (empieza por `- `) que contenga el token exacto `**{story_id}**` en negrita (`**STORY-103**` no casa `**STORY-1030**`; menciones en otras secciones no cuentan)
-- Cambiar `- [ ]` por `- [x]` solo en esa línea y actualizar `updated:` del frontmatter de la épica
+**Si se encuentra `epic.md`** (formatos en `domain-epic-lifecycle` §9):
+- Resolver del template de épica (`docs/templates/epic-template.md`; si no existe, el seed `$CLI_ROOT/skills/epic-creation/assets/epic-template.md`) el **título** de la sección cuyo marcador declara `clave: historias` (nunca un título fijo).
+- Si el template no declara esa clave o la épica no tiene un encabezado `## <título>`: emitir `[WARN] epic.md sin la sección "<título>" → si se creó con una versión anterior del template: /memory-system migrate --from=epic-template-v1; omitiendo actualización` y continuar sin bloquear.
+- **Solo dentro de esa sección**, en la línea de **nivel superior** (`- `) con el token exacto `**{story_id}**` (`**STORY-103**` no casa `**STORY-1030**`), cambiar `- [ ]` por `- [x]` y actualizar `updated:` de la épica.
 - Registrar: `Checklist de épica: ✓ actualizado en <ruta>/epic.md`
 
-**Si NO se encuentra `epic.md` o la historia no está en esa sección:**
-- Emitir WARNING en consola: `⚠️ No se pudo actualizar el checklist de la épica: <razón>`
-- Agregar en `implement-report.md` una sección de advertencia:
-  ```
-  ⚠️ Checklist de épica no actualizado: <razón>
-  ```
-- Continuar sin bloquear — la transición a `IMPLEMENT/DONE` ya fue aplicada
+**Si NO se encuentra `epic.md` o la historia no está en esa sección:** emitir `⚠️ No se pudo actualizar el checklist de la épica: <razón>`, añadir al reporte `⚠️ Checklist de épica no actualizado: <razón>` y continuar sin bloquear.
 
 #### 4d. Secciones condicionales
 
-Con `kind: docs` incluir «Verificación por tarea» siempre; «Salida de la vía ligera» solo si hubo salida o se heredó. Para otros `kind`, omitir ambas secciones y sus títulos.
-
-La sección «Nota sobre los Tests Generados» se rige por la nota condicional de 4a: solo en recorrido TDD (otro `kind`, o `docs` con salida o salida heredada); con `docs` sin salida, omitir el título y el contenido, y emitir la oración de vía ligera.
-
-Incluir la sección `## Correcciones de fix-directives.md (ronda N)` **solo si `$FIX_DIRECTIVES_APPLIED = true`**, con `N = $FIX_ROUND`, la lista de archivos corregidos (`$FIX_CORRECTED`) y los hallazgos omitidos por archivo inexistente (`$FIX_SKIPPED`).
-
-Incluir la sección "Tareas Bloqueadas" **solo si hay al menos una tarea con estado `- [~]`**. Listar cada tarea bloqueada con su razón de bloqueo y la acción recomendada para desbloquearla.
+Las fija la columna Condición del contrato de 4a.
 
 #### 4e. Estado final del reporte
 
@@ -893,32 +517,31 @@ Revisa la sección "Tareas Bloqueadas" en implement-report.md para los detalles.
 
 #### 4f. Nota sobre los tests
 
-Aplicar la nota condicional de 4a: en recorrido TDD (otro `kind` o salida del límite) la sección del reporte incluye «Los tests generados deben ejecutarse manualmente con el runner del proyecto.»; con `docs` sin salida no se emite la sección (título ni contenido), solo la oración de vía ligera de 4a.
+La rigen las filas «Nota sobre los Tests Generados» y «Oración de vía ligera» del contrato de 4a.
 
 ### Manejo de errores
 
 | Condición | Mensaje | Acción |
-| `docs` sin git accesible | `[WARN] Sin control de versiones — el límite de kind: docs se comprueba solo con las rutas declaradas de cada tarea` | Solo detección previa, sin detener |
-| Comando no ejecutable | `no ejecutable: <motivo>` | Fila ❌, tarea pendiente, bloquear IMPLEMENT/DONE |
-| Tarea docs sin Verificación: válida | `sin línea Verificación: válida` | Fila ❌ en vía ligera; en completa, sin comando, completar por TDD |
-| Salida del límite docs | Aviso fijo con tarea y archivos | TDD desde esa tarea, conservar kind y registrar salida |
 |---|---|---|
-| Entorno inválido (preflight) | `✗ Entorno inválido` | Detener inmediatamente. No generar archivos |
 | Historia no encontrada | `❌ No se encontró la historia {story_id} en changes/` | Detener. Sugerir `/epic-generate-stories` |
 | Ruta explícita fuera de changes/ | `❌ La ruta {story_path} no es una historia de changes/ (se esperaba changes/STORY-NNN-<slug>/)` | Detener sin escribir ningún archivo |
 | `story.md`, `design.md` o `tasks.md` ausente | `❌ No se encontró <artefacto> en: <ruta>` | Detener sin implementar ninguna tarea |
 | Estado de `story.md` no válido | `❌ La historia <story_id> no está en un estado válido para implementar.` | Detener sin implementar ninguna tarea |
 | Sin tareas pendientes y sin `fix-directives.md` (entrada distinta de `IMPLEMENT/TODO`) | `ℹ️  No hay tareas pendientes en tasks.md — todas están completadas.` | Terminar sin modificar ningún archivo (gate 2c). Con entrada `IMPLEMENT/TODO` el gate no aplica: 2e → Paso 4 sin anunciar correcciones |
+| Entrada `IMPLEMENT/TODO` sin `fix-directives.md` (2c) | `[WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)` | Continuar por el camino de la entrada `IMPLEMENT/TODO` (2c); no se lee `verify-report.md` |
 | `fix-directives.md` presente con `round` ausente o no entero ≥ 1 | — (sin advertencia: archivo legado) | `$FIX_ROUND = 1` y continuar; nunca escribir `round` |
+| `fix-directives.md` con `based-on` ausente o no reconocido (2f.1) | `[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido` | Continuar con `Origen: desconocido`; la aplicación de las correcciones no cambia |
 | `fix-directives.md` presente sin tabla "Instrucciones de corrección" legible | `[WARN] fix-directives.md sin tabla de correcciones legible — correcciones omitidas` | Advertir, `$FIX_DIRECTIVES_APPLIED = false` y continuar con el bucle de tareas |
+| `fix-directives.md` presente sin la sección "Lista blanca de archivos permitidos para modificar" | `[WARN] fix-directives.md sin lista blanca — se aplican las correcciones solo en los archivos de la columna Archivo:Línea` | Advertir y continuar aplicando las correcciones |
 | `fix-directives.md` con la sección "Lista blanca de archivos permitidos para modificar" presente sin viñetas | — (sin aviso: una lista vacía no es un error) | Aplicar las correcciones y registrar en `$FIX_CORRECTED` cada archivo existente modificado |
 | Fila con `Archivo:Línea` en `story.md` o `—` (pre-paso 2f) | — | No es «archivo no encontrado»: aplicar la `Acción requerida` donde la ubica `design.md`; `story.md` nunca se modifica |
-| `fix-directives.md` con `based-on` ausente o no reconocido (2f.1) | `[WARN] fix-directives.md sin based-on reconocible — origen del rework desconocido` | Continuar con `Origen: desconocido`; la aplicación de las correcciones no cambia |
-| Entrada `IMPLEMENT/TODO` sin `fix-directives.md` (2c) | `[WARN] story.md está en IMPLEMENT/TODO sin fix-directives.md — se continúa sin modo rework (la única señal de rework es fix-directives.md)` | Continuar por el camino de la entrada `IMPLEMENT/TODO` (2c); no se lee `verify-report.md` |
-| `fix-directives.md` presente sin la sección "Lista blanca de archivos permitidos para modificar" | `[WARN] fix-directives.md sin lista blanca — se aplican las correcciones solo en los archivos de la columna Archivo:Línea` | Advertir y continuar aplicando las correcciones |
 | Hallazgo con archivo inexistente (pre-paso 2f) | `⚠️ archivo no encontrado: <ruta>` | Registrar en `$FIX_SKIPPED` y continuar con el siguiente hallazgo |
 | Tarea legada `Implementar fix-directives.md` sin `fix-directives.md` en `$STORY_DIR` | `[T] ⚠️ bloqueada — fix-directives.md no encontrado en <ruta>` | Marcar `[~]` en `tasks.md` y continuar sin error fatal |
 | Tarea con componente no definido en `design.md` | `[T] ⚠️ bloqueada — componente "<nombre>" no definido en design.md` | Marcar `[~]` y continuar |
+| `docs` sin git accesible | `[WARN] Sin control de versiones — el límite de kind: docs se comprueba solo con las rutas declaradas de cada tarea` | Solo detección previa, sin detener |
+| Comando no ejecutable | `no ejecutable: <motivo>` | Fila ❌, tarea pendiente, bloquear IMPLEMENT/DONE |
+| Tarea docs sin Verificación: válida | `sin línea Verificación: válida` | Fila ❌ en vía ligera; en completa, sin comando, completar por TDD |
+| Salida del límite docs | Aviso fijo con tarea y archivos | TDD desde esa tarea, conservar kind y registrar salida |
 | DoD de la etapa implement ausente | `⚠️ DoD de la etapa implement no encontrado …` | Advertir y continuar sin validación DoD |
 | Épica padre no encontrada | `⚠️ No se pudo actualizar el checklist de la épica: <razón>` | Advertir y continuar; la transición de estado ya fue aplicada |
 
@@ -928,16 +551,9 @@ Aplicar la nota condicional de 4a: en recorrido TDD (otro `kind` o salida del l�
 
 ### Artefactos generados
 
-| Artefacto | Ruta | Descripción |
-|---|---|---|
-| `implement-report.md` | `changes/<STORY-NNN>-<slug>/implement-report.md` | Reporte con estado por tarea, DoD y trazabilidad |
-| `story.md` (actualizado) | mismo directorio | Frontmatter → `IMPLEMENT/DONE` (o `IMPLEMENT/IN-PROGRESS` si hay DoD-ERRORs) |
-| `tasks.md` (actualizado) | mismo directorio | Tareas marcadas `[x]` (completadas) o `[~]` (bloqueadas) |
-| `epic.md` (actualizado) | `changes/<parent>/epic.md` | Checklist con `[x]` para la historia completada (si existe) |
-| Verificación por tarea | `implement-report.md` (solo docs) | Comandos, esperados, obtenidos, estado y cobertura por AC |
-| Salida de la vía ligera | `implement-report.md` (solo si hubo salida o herencia) | Tarea, archivos, detección y kind conservado |
-| Archivos de test | según stack del proyecto (no se generan con docs sin salida) | Tests generados por ciclo TDD (uno por tarea completada) |
-| Archivos de producción | según stack del proyecto | Código de producción generado por ciclo TDD |
+- `implement-report.md`, según el contrato de 4a.
+- `story.md` → `IMPLEMENT/DONE` (o `IMPLEMENT/IN-PROGRESS` si 4b lo bloquea); `tasks.md` con `[x]` o `[~]`; `epic.md` con `[x]`, si existe.
+- Tests y código de producción del ciclo TDD (sin tests con `docs` sin salida).
 
 ### Resumen para el usuario
 
