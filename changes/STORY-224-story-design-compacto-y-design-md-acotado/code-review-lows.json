@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "generated": "2026-12-13",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-design/evals/evals.json:128-150",
+      "description": "TC-006 no comprueba el presupuesto de ≤ 200 líneas; la description sugiere que sí",
+      "hash": "b074a8b4e415edd4"
+    },
+    {
+      "id": "L2",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-design/evals/evals.json:128-151",
+      "description": "Presupuesto de líneas de AC-2 depende solo de E2E-002; registrar wc -l en story-verify",
+      "hash": "25e8887c1a0d826b"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-224-story-design-compacto-y-design-md-acotado/testcases.md:36-36",
+      "description": "IT-001 espera evals.json sin cambios y da código 1 tras TC-006",
+      "hash": "01202e532cca0e96"
+    },
+    {
+      "id": "L4",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-224-story-design-compacto-y-design-md-acotado/testcases.md:41-42",
+      "description": "TC-006 no figura en la tabla de testcases.md (EV-001/EV-002)",
+      "hash": "fd7058d17372b1a0"
+    },
+    {
+      "id": "L5",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-224-story-design-compacto-y-design-md-acotado/testcases.md:56-65",
+      "description": "Checklist Test Cases Progress sigue todo en [ ]",
+      "hash": "1c20da61b4feb026"
+    },
+    {
+      "id": "L6",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-224-story-design-compacto-y-design-md-acotado/design.md:214-214",
+      "description": "V-4 exige evals.json sin cambios; da código 1 tras TC-006",
+      "hash": "2b2f4abd48964750"
+    }
+  ]
+}

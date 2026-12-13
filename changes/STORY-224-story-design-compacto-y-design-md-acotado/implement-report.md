@@ -16,12 +16,30 @@ updated: 2026-12-12
 |---|---|
 | Historia | STORY-224 |
 | Total de tareas | 20 |
-| Tareas completadas | 20 |
+| Tareas completadas | 0 (rework: solo correcciones de fix-directives.md) |
 | Tareas bloqueadas | 0 |
-| Tareas omitidas (ya completadas antes) | 0 |
+| Tareas omitidas (ya completadas antes) | 20 |
 | Fecha de implementación | 2026-12-12 |
 
 **Estado:** ✅ Implementación completa
+
+## Correcciones de fix-directives.md (ronda 1)
+
+Origen: `/story-code-review` (`code-review-report.md`).
+
+| # | Archivo:Línea | Severidad | Resultado |
+|---|---|---|---|
+| 1 | skills/story-design/evals/evals.json:6-35 | MEDIUM | 💻 corregido: skills/story-design/evals/evals.json |
+
+- Se añadió **TC-006** (`happy-path-design-acotado-sin-copias-de-story`) sobre `.claude/skills/story-design/examples/input/story.md`, con la misma ruta que TC-001. En `contains` tiene `## Puntos de Variación y Fallos`, `## Decisions` y `satisface: AC-`. En `not_contains` tiene `` ```gherkin ``, `**Como**` y `<!--`. El umbral es 0.90.
+- TC-001 a TC-005 no cambian: `git diff --numstat` da `24 0` (solo líneas añadidas).
+- La tarea T014 tenía la verificación `git diff --quiet -- test skills/story-design/evals/evals.json` → código 0. Ahora devuelve código 1 porque se añadió un caso. Es una consecuencia intencionada de la corrección: CS-6 solo prohíbe cambiar o eliminar casos existentes, y `test/` sigue sin cambios.
+- `node scripts/verify-eval-inventory.js` → código 0 (42 skills, 0 excepciones). `evals.json` está en UTF-8 sin BOM y en LF.
+- `npm test` dio 625/625. La primera corrida de `npm run verify:repository` falló solo en `S097-UT-011` (presupuesto de 5 s: tardó 5,63 s, una prueba de rendimiento que no tiene relación con este cambio). La segunda corrida dio código 0 con 625/625.
+- TC-006 no se ejecutó, porque es un eval con LLM: lo corre el humano junto con los casos de CNF-1.
+
+**Archivos corregidos:** `skills/story-design/evals/evals.json`
+**Hallazgos omitidos por archivo inexistente:** ninguno
 
 ---
 
@@ -108,7 +126,7 @@ Se le preguntó al humano el 2026-12-12. Él elige los casos y corre `npm run te
 | 12 | gr-ai-security-checklist | ✓ | No hay entradas externas nuevas ni cambios en la delegación |
 | 13 | gr-code-security-checklist | ✓ | No hay código |
 | 14 | gr-skill-creation-checklist | ✓ | Frontmatter solo con `name`/`description` (`>-`, 278 caracteres) y 329 líneas. El fallback nombra los encabezados por D-04. |
-| 15 | Skills críticos con evals | ✓ | `skills/story-design/evals/evals.json` sin cambios |
+| 15 | Skills críticos con evals | ✓ | `skills/story-design/evals/evals.json` gana TC-006, que cubre el presupuesto sin copias de story.md y los encabezados nuevos (ronda 1). TC-001 a TC-005 no cambian. |
 | 16 | Casos de prueba ejecutados | ✓ | Las pruebas deterministas pasan; los evals con LLM los corre el humano, como permite el criterio |
 | 17 | tasks.md con todo `[x]` | ✓ | 20/20 |
 | 18 | README/docs de contratos actualizados | ✓ | `assets/README.md` remite a la plantilla real; el contrato vive en C-2 |
@@ -128,5 +146,5 @@ Se le preguntó al humano el 2026-12-12. Él elige los casos y corre `npm run te
 No se generaron tests: la historia es `kind: chore`, y AC-1 y CS-6 prohíben cambiar `test/` (D-07). La evidencia son los comandos de verificación de cada tarea, que se ejecutaron todos con el resultado esperado.
 
 Pasos recomendados:
-1. Correr los evals de CNF-1 que elija el humano (TC-004 o TC-001, y TC-003).
+1. Correr los evals de CNF-1 que elija el humano (TC-004 o TC-001, y TC-003) y el nuevo TC-006.
 2. Ejecutar `/story-code-review STORY-224`.
