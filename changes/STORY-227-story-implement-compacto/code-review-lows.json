@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "generated": "2026-12-13",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-implement/evals/evals.json:5137-5292",
+      "description": "TC-056 no afirma el presupuesto de ≤ 100 líneas de AC-3 ni la ausencia de salida pegada",
+      "hash": "299232be040db8a2"
+    },
+    {
+      "id": "L2",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-227-story-implement-compacto/design.md:226-226",
+      "description": "V-8 de design.md exige evals.json sin cambios y ningún CR registra TC-056",
+      "hash": "56415bf0025aba10"
+    }
+  ]
+}

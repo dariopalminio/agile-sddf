@@ -44,7 +44,7 @@ Solo compresión de texto, en cuatro frentes:
 - [x] **STORY-225** — story-analyze compacto y analyze.md ejecutivo: SKILL.md comprimido; analyze.md detalla hallazgos y criterios incumplidos y resume las comprobaciones superadas, conservando lo que leen `story-fix-plan`, `story-plan`, `story-refine` y `epic-analyze`
 ### Pipeline-Consumo de contexto-Implementación compacta:
 - [x] **STORY-226** — story-implement-tasks compacto e implement-report ejecutivo: SKILL.md comprimido; implement-report.md lista las tareas por ID y estado sin copiar tasks.md, conservando lo que leen `story-code-review` y `story-verify`
-- [ ] **STORY-227** — story-implement compacto: SKILL.md comprimido (hoy 1355 líneas) y su implement-report.md de la vía TDD con el mismo criterio; conserva el rework y los contratos con los subagentes (`results.json`, `red-phase-status.json` y `cycle-status.json`)
+- [x] **STORY-227** — story-implement compacto: SKILL.md comprimido (hoy 1355 líneas) y su implement-report.md de la vía TDD con el mismo criterio; conserva el rework y los contratos con los subagentes (`results.json`, `red-phase-status.json` y `cycle-status.json`)
 ### Pipeline-Consumo de contexto-Revisión, verificación y entrega compactas:
 - [ ] **STORY-228** — story-code-review compacto y code-review-report ejecutivo: SKILL.md comprimido y con la descripción en 350 caracteres o menos; code-review-report.md con una línea por hallazgo; conserva el árbitro, el rework y las anclas de sus siete archivos de test
 - [ ] **STORY-229** — Revisores de story-code-review compactos: los cuatro `agents/*.agent.md` comprimidos, con sus secciones compartidas idénticas entre sí
