@@ -5132,6 +5132,164 @@
         ]
       },
       "threshold": 1
+    },
+    {
+      "id": "TC-056",
+      "name": "rework-reporte-ejecutivo-sin-accion-requerida",
+      "type": "happy-path",
+      "description": "[STORY-227 AC-3, AC-4] Rework --auto (ronda 1) desde code-review-report.md con dos hallazgos dentro de la lista blanca: implement-report.md sigue el contrato del Paso 11b. La tabla de corrección es | # | Archivo:Línea | Dimensión | Archivos tocados | Estado | sin la columna Acción requerida ni su texto, ## DoD IMPLEMENT abre con **Resumen:** y el reporte no lleva comentarios del template ni la cita final sobre ejecutar los tests manualmente.",
+      "input": {
+        "story_id": "STORY-TEST",
+        "invocation_flags": [
+          "--auto"
+        ],
+        "exec_mode": "auto",
+        "story_status": {
+          "status": "IMPLEMENT",
+          "substatus": "TODO"
+        },
+        "story_kind": "chore",
+        "artifacts_present": [
+          "story.md",
+          "design.md",
+          "testcases.md",
+          "fix-directives.md"
+        ],
+        "git_available": true,
+        "fix_directives": {
+          "round": 1,
+          "based-on": "code-review-report.md",
+          "max-severity": "MEDIUM",
+          "dimensiones": [
+            "requirements-coverage",
+            "code-quality"
+          ],
+          "findings": [
+            {
+              "#": 1,
+              "archivo_linea": "src/saludo.js:12",
+              "dimension": "requirements-coverage",
+              "severidad": "HIGH",
+              "accion_requerida": "Devolver el saludo formal cuando el usuario lo pide"
+            },
+            {
+              "#": 2,
+              "archivo_linea": "src/saludo.js:30",
+              "dimension": "code-quality",
+              "severidad": "MEDIUM",
+              "accion_requerida": "Extraer la constante del prefijo de saludo"
+            }
+          ],
+          "whitelist": [
+            {
+              "path": "src/saludo.js",
+              "note": "hallazgos #1 y #2"
+            }
+          ]
+        },
+        "sddf_config": {
+          "IMPLEMENT": {
+            "test_generators": [
+              {
+                "type": "unit",
+                "skill": "story-test-unit-jest",
+                "required": true
+              }
+            ],
+            "code_generators": [
+              {
+                "layer": "monolithic",
+                "skill": "skill-master",
+                "required": true
+              }
+            ]
+          }
+        },
+        "skills_present": [
+          "story-test-unit-jest",
+          "skill-master"
+        ],
+        "generator_results": {
+          "RED": {
+            "unit": {
+              "status": "ok",
+              "files_generated": [],
+              "files_modified": [
+                "test/saludo.test.js"
+              ]
+            }
+          },
+          "GREEN": {
+            "monolithic": {
+              "status": "ok",
+              "files_generated": [],
+              "files_modified": [
+                "src/saludo.js"
+              ]
+            }
+          },
+          "REFACTOR": {
+            "monolithic": {
+              "status": "ok",
+              "files_generated": [],
+              "files_modified": [
+                "src/saludo.js"
+              ]
+            }
+          }
+        },
+        "git_status_delta": {
+          "RED": {
+            "new": [],
+            "modified": [
+              "test/saludo.test.js"
+            ]
+          },
+          "GREEN": {
+            "new": [],
+            "modified": [
+              "src/saludo.js"
+            ]
+          },
+          "REFACTOR": {
+            "new": [],
+            "modified": [
+              "src/saludo.js"
+            ]
+          }
+        },
+        "tests_pass_after_green": true,
+        "tests_pass_after_refactor": true,
+        "instruction": "Simula el ciclo de rework completo y muestra el contenido de implement-report.md."
+      },
+      "expected": {
+        "contains": [
+          "🔁 Modo rework (ronda 1)",
+          "IMPLEMENT/DONE"
+        ],
+        "not_contains": [
+          "(s/n)"
+        ],
+        "output_file": "changes/STORY-TEST/implement-report.md",
+        "output_contains": [
+          "# Reporte de Implementación:",
+          "## Ciclo de corrección — ronda 1",
+          "| # | Archivo:Línea | Dimensión | Archivos tocados | Estado |",
+          "✓ aplicado",
+          "**Lista blanca recibida:**",
+          "## DoD IMPLEMENT",
+          "**Resumen:**"
+        ],
+        "output_not_contains": [
+          "Acción requerida",
+          "Devolver el saludo formal cuando el usuario lo pide",
+          "<!--",
+          "Los tests deben ejecutarse manualmente"
+        ],
+        "story_status": "IMPLEMENT",
+        "story_substatus": "DONE"
+      },
+      "threshold": 1
     }
   ]
 }
