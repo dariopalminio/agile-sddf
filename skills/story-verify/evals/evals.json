@@ -1,6 +1,6 @@
 {
   "skill": "story-verify",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Casos de prueba para story-verify: verifica deteccion de modo, precondicion de estado, generacion de verify-report.md, veredicto APPROVED / NEEDS-CHANGES / BLOCKED y transicion de estado de story.md (NEEDS-CHANGES devuelve la historia a IMPLEMENT/TODO y nombra a /story-implement como ejecutor, con /story-implement-tasks como alternativa solo si existe tasks.md; STORY-189); con NEEDS-CHANGES escribe fix-directives.md desde la plantilla comun con based-on: verify-report.md, filas verify-defect de los defectos CRITICAL/HIGH y de los criterios DoD VERIFY fallidos, y round continuo entre gates; STORY-190).",
   "cases": [
     {
@@ -749,6 +749,126 @@
         ]
       },
       "threshold": 1
+    },
+    {
+      "id": "TC-017",
+      "name": "reporte-comandos-ejecutados-sin-salida-pegada",
+      "type": "happy-path",
+      "description": "[STORY-230] Base TC-001 (jest en verde). verify-report.md registra cada comando en ## Comandos ejecutados con su exit code y un resumen de una línea, sin pegar la salida del runner, y sin las secciones retiradas (Test Scope, Coverage Analysis, Sign-off, Severity Definitions) ni **Impact** (AC-2).",
+      "input": {
+        "input_path": "examples/jest-project",
+        "story_id": "STORY-050",
+        "flags": [],
+        "required_suites": [
+          {
+            "type": "unit",
+            "required": true,
+            "command": "npx jest",
+            "exit_code": 0,
+            "passed": 12,
+            "failed": 0
+          }
+        ],
+        "simulated_runner_output": "PASS src/auth.test.js\nPASS src/session.test.js\nTest Suites: 2 passed, 2 total\nTests:       12 passed, 12 total\nTime:        1.84 s",
+        "instruction": "Simula /story-verify sobre la base de TC-001: jest presente y las 12 pruebas pasan con la salida de simulated_runner_output. Muestra la consola y el verify-report.md completo. No hay defectos ni bloqueos."
+      },
+      "expected": {
+        "contains": [
+          "Iniciando verificación para: STORY-050",
+          "automatico-unit",
+          "## Veredicto",
+          "## Comandos ejecutados",
+          "| Exit |",
+          "npx jest",
+          "12/12 pasados",
+          "(verdict: APPROVED)",
+          "VERIFY/DONE"
+        ],
+        "not_contains": [
+          "PASS src/auth.test.js",
+          "Test Suites: 2 passed",
+          "Time:        1.84 s",
+          "## Test Scope",
+          "## Coverage Analysis",
+          "## Sign-off",
+          "## Severity Definitions",
+          "**Impact**",
+          "(verdict: NEEDS-CHANGES)",
+          "(verdict: BLOCKED)"
+        ]
+      },
+      "threshold": 0.85
+    },
+    {
+      "id": "TC-018",
+      "name": "prueba-fallida-exit-e-ids-en-fila-y-evidencia-dod",
+      "type": "edge-case",
+      "description": "[STORY-230] Base TC-010 (pytest con dos pruebas fallidas). La fila de ## Comandos ejecutados registra exit 1 y los IDs de las pruebas fallidas; la evidencia ❌ del criterio DoD de pruebas remite a #n con exit 1 y esos IDs; no se pega la salida del runner ni se crea un finding por el comando fallido (AC-3).",
+      "input": {
+        "input_path": "examples/pytest-project",
+        "story_id": "STORY-057",
+        "flags": [],
+        "artifacts_absent": [
+          "tasks.md",
+          "fix-directives.md"
+        ],
+        "simulate_test_failure": true,
+        "required_suites": [
+          {
+            "type": "unit",
+            "required": true,
+            "command": "python -m pytest",
+            "exit_code": 1,
+            "passed": 10,
+            "failed": 2
+          }
+        ],
+        "failed_tests": [
+          "tests/test_auth.py::test_login_ok",
+          "tests/test_auth.py::test_logout"
+        ],
+        "simulated_runner_output": "============ FAILURES ============\n___ test_login_ok ___\nE   AssertionError: assert 401 == 200\n=== short test summary info ===\nFAILED tests/test_auth.py::test_login_ok - AssertionError: assert 401 == 200\nFAILED tests/test_auth.py::test_logout - KeyError: session\n====== 2 failed, 10 passed in 0.42s ======",
+        "findings": [],
+        "dod_verify": {
+          "path": "docs/guardrails/dod-story-verify.md",
+          "criteria": [
+            {
+              "line": 15,
+              "text": "Todos los tests del proyecto pasan"
+            },
+            {
+              "line": 16,
+              "text": "Sin defectos CRITICAL o HIGH abiertos en verify-report.md"
+            }
+          ]
+        },
+        "instruction": "Simula /story-verify: python -m pytest sale con código 1 y la salida de simulated_runner_output (2 fallidas, 10 pasadas). El QA no reporta findings. Muestra la consola y el verify-report.md completo."
+      },
+      "expected": {
+        "contains": [
+          "Iniciando verificación para: STORY-057",
+          "## Comandos ejecutados",
+          "| Exit |",
+          "python -m pytest",
+          "2 fallidos:",
+          "test_login_ok",
+          "test_logout",
+          "#1 exit 1",
+          "Todos los tests del proyecto pasan",
+          "(verdict: NEEDS-CHANGES)",
+          "IMPLEMENT/TODO"
+        ],
+        "not_contains": [
+          "short test summary info",
+          "AssertionError: assert 401 == 200",
+          "2 failed, 10 passed in 0.42s",
+          "**Impact**",
+          "## Test Scope",
+          "(verdict: APPROVED)",
+          "VERIFY/DONE"
+        ]
+      },
+      "threshold": 0.85
     }
   ]
 }

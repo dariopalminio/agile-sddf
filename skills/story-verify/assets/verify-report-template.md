@@ -13,6 +13,7 @@ updated: {date}
 ---
 
 # Test Report: {story_title}
+<!-- Presupuesto: ≤ 100 líneas sin contar ## Historial de Ejecuciones Anteriores. Una línea por comando con su exit code y un resumen; no pegar salida de comandos; remitir por ID (AC-n, T-NN, TC-NN); detallar solo hallazgos, bloqueos y criterios no cumplidos. -->
 
 ## Veredicto
 
@@ -24,10 +25,6 @@ updated: {date}
 
 | Metric | Value |
 |--------|-------|
-| Story | {story_id} |
-| Date | {date} |
-| Mode | {mode} |
-| DoD Version | {dod_version} |
 | Total Tests | {total_tests} |
 | Passed | {passed} |
 | Failed | {failed} |
@@ -35,13 +32,9 @@ updated: {date}
 | Coverage | {coverage} |
 | Comandos de verificación | {verif_summary} |
 
-## Test Scope
+## Comandos ejecutados
 
-- {unit_tests_check} Unit tests
-- {integration_tests_check} Integration tests
-- {e2e_tests_check} E2E tests
-- {performance_tests_check} Performance tests
-- {security_tests_check} Security tests
+{executed_commands}
 
 ## Comandos de verificación
 
@@ -50,10 +43,6 @@ updated: {date}
 ## Findings
 
 {findings_by_severity}
-
-## Coverage Analysis
-
-{coverage_analysis}
 
 ## DoD VERIFY Criteria
 
@@ -66,21 +55,6 @@ updated: {date}
 ## Recommendations
 
 {recommendations}
-
-## Sign-off
-
-- {sign_off_critical} All critical issues addressed
-- {sign_off_coverage} Coverage meets threshold (80%)
-- {sign_off_performance} Performance meets SLA
-
-## Severity Definitions
-
-| Severity | Criteria |
-|----------|----------|
-| **CRITICAL** | Security vulnerability, data loss, system crash |
-| **HIGH** | Major functionality broken, severe performance |
-| **MEDIUM** | Feature partially working, workaround exists |
-| **LOW** | Minor issue, cosmetic, edge case |
 
 ## Historial de Ejecuciones Anteriores
 

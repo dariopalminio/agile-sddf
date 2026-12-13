@@ -5,63 +5,36 @@ description: >-
   Usar después de story-code-review y antes de story-delivery.
   Invocar para "story-verify", "verificar historia", "ejecutar pruebas",
   "fase VERIFY" o "validar criterios de prueba".
-triggers:
-  - story-verify
-  - /story-verify
-  - verificar historia
-  - ejecutar pruebas de historia
-  - fase VERIFY
 ---
 
 # Skill: `/story-verify`
 
 ## Objetivo
 
-Orquesta la fase VERIFY del pipeline SDD: detecta el modo de ejecución (delegado, automatico-e2e, automatico-unit, manual), ejecuta o guía las pruebas, evalúa los criterios del DoD VERIFY, genera `verify-report.md` con un veredicto (`APPROVED` | `NEEDS-CHANGES` | `BLOCKED`) y actualiza el frontmatter de `story.md`. Con `kind: docs`, vuelve a ejecutar los comandos de `tasks.md` como evidencia adicional de solo lectura, además de las suites `required: true` y el DoD VERIFY.
-
-## Posicionamiento
-
-```
-[story.md: CODE-REVIEW/DONE]          ← viene de story-code-review
-[story.md: VERIFY/BLOCKED]           ← reintento tras resolver un bloqueo
-     ↓
-story-verify    ← aquí
-     │   Al iniciar: story.md → VERIFY/IN-PROGRESS
-     │   APPROVED: → VERIFY/DONE
-     │   NEEDS-CHANGES: → IMPLEMENT/TODO (retoma /story-implement; /story-implement-tasks si existe tasks.md)
-     │       + fix-directives.md (based-on: verify-report.md, round N) = señal de rework
-     │   BLOCKED: → VERIFY/BLOCKED
-     │   Si estado incorrecto: → error, sin cambio
-     ↓
-[story.md: VERIFY/DONE]
-     ↓
-/story-delivery   → entrega (DoD de entrega y confirmación humana)
-```
-
-## Entrada
-
-- `changes/<STORY-NNN>-<slug>/story.md` — historia a verificar (precondición de estado)
-- DoD de la etapa `verify` (`docs/guardrails/dod-story-verify.md`, ver `## DoD aplicable`) — opcional; usa fallback genérico si no existe
-- `<REPO_ROOT>/sddf.config.yaml` — configuración de pruebas del proyecto (opcional; si existe y contiene tests `required: true`, tiene prioridad sobre la detección automática)
-- Archivos de configuración de test en el directorio del proyecto (`pytest.ini`, `jest.config.*`, `playwright.config.*`, etc.) — para detección de modo automático (fallback cuando sddf.config.yaml no existe)
-- `.tmp/story-verify/{story_id}/qa-input.json` / `qa-output.json` — canal de comunicación con el agente QA (solo modo manual)
-- `assets/verify-report-template.md` — template del reporte
-- `docs/templates/fix-directives-template.md` — plantilla común de `fix-directives.md` (solo con `NEEDS-CHANGES`); si no existe, la semilla `assets/fix-directives-template.md`
-- `changes/<STORY-NNN>-<slug>/fix-directives.md` e `implement-report.md` — opcionales, solo lectura: fuentes de la ronda previa (Paso 6h.1)
+Fase VERIFY: detecta el modo, ejecuta o guía las pruebas, evalúa el DoD VERIFY, escribe `verify-report.md` con un veredicto (`APPROVED` | `NEEDS-CHANGES` | `BLOCKED`) y actualiza `story.md`. Con `kind: docs` reejecuta además los comandos de `tasks.md`.
 
 ## Parámetros
 
-- `--story <ID>` o primer argumento posicional: ID de la historia a verificar
-- `--mode manual`: forzar modo interactivo aunque existan tests automáticos
-- `--mode auto`: forzar ejecución automática; sin tests configurados emite veredicto `BLOCKED`
-- `--dry-run`: simula la ejecución sin escribir archivos ni ejecutar tests
-- `--verbose`: muestra salida completa de los comandos de prueba
+| Parámetro | Efecto |
+|---|---|
+| `{story_id}` / `--story <ID>` | Historia; sin argumento, 1a la pregunta |
+| `{story_path}` | Ruta explícita; sobrescribe el glob |
+| `--mode manual` | Modo interactivo aunque haya tests automáticos |
+| `--mode auto` | Ejecución automática; sin pruebas, `BLOCKED` |
+| `--dry-run` | Simula sin ejecutar ni escribir (Paso 2) |
+| `--verbose` | Salida de los comandos solo en consola |
 
-## Dependencias
-
-- Agentes: [`agents/qa-engineer.agent.md`] (modo manual y e2e-assessment)
-- Herramientas de testing (según modo detectado): `pytest`, `jest`, `vitest`, `go test`, `npx playwright`, `npx cypress`, `npx cucumber-js`
-- Archivos de entrada: DoD de la etapa `verify` (ver `## DoD aplicable`), `assets/verify-report-template.md`, plantilla de `fix-directives.md` (`docs/templates/fix-directives-template.md` → semilla `assets/fix-directives-template.md`)
+| Artefacto | Uso | Paso |
+|---|---|---|
+| `story.md` | Estado, `kind`, escenarios | 1d, 6 |
+| DoD (`## DoD aplicable`) | Criterios VERIFY | 3 |
+| `sddf.config.yaml` | Pruebas `required: true` | 4 |
+| Configuración de tests | Detección del modo | 5 |
+| `.tmp/story-verify/{story_id}/` | Canal con `agents/qa-engineer.agent.md` | 6 |
+| `tasks.md` | Comandos (solo docs) | 6 |
+| `assets/verify-report-template.md` | Plantilla del reporte | 6b |
+| `fix-directives.md`, `implement-report.md` previos | Ronda previa (lectura) | 6h.1 |
+| `docs/templates/fix-directives-template.md` → semilla `assets/fix-directives-template.md` | Plantilla de directivas | 6h.3 |
 
 ## DoD aplicable
 
@@ -80,38 +53,30 @@ Resolución (primera coincidencia):
 
 Se carga **solo** ese archivo: sus criterios son todas sus líneas `- [ ]`. Es el quality gate del Paso 3 antes de escribir `VERIFY/DONE`.
 
-## Modos de ejecución
+## Reglas
 
-| Modo | Condición de activación | Prioridad |
-|---|---|---|
-| **config-driven** | `sddf.config.yaml` existe con al menos un test `required: true` en la sección `verify` | 0 (máxima) |
-| **delegado** | Existe un skill con "test"/"testing" en `$CLI_ROOT/skills/` | 1 |
-| **automatico-e2e** | Se detecta `playwright.config.*`, `cypress.config.*` o `features/*.feature` | 2 |
-| **automatico-unit** | Se detecta `pytest.ini`, `jest.config.*`, `vitest.config.*`, `go.mod`+`*_test.go`, etc. | 3 |
-| **manual** | Ninguna configuración de tests detectada | 4 (fallback) |
+| Entrada admitida | Al iniciar | APPROVED | NEEDS-CHANGES | BLOCKED |
+|---|---|---|---|---|
+| `CODE-REVIEW/DONE`, `IMPLEMENT/DONE`, `VERIFY/BLOCKED` (reintento) | `VERIFY/IN-PROGRESS` | `VERIFY/DONE` | `IMPLEMENT/TODO` + `fix-directives.md` (`based-on: verify-report.md`, ronda N) | `VERIFY/BLOCKED` |
 
-- **Manual** (`/story-verify <id>`): interactivo, pide confirmación antes de actualizar archivos.
-- **Automático**: invocado por otro skill o con `--mode auto` — no pide confirmación.
-- Override: `--mode manual` o `--mode auto` sobreescribe la detección automática.
+- Escribe solo `verify-report.md`, `fix-directives.md` (6h) y el frontmatter de `story.md`; no modifica código, no genera tests, no revisa código ni despliega.
+- Idempotente: sobrescribe `verify-report.md` conservando el historial (6a, 6f). Los criterios VERIFY se leen del DoD en runtime.
+- Manual (`/story-verify <id>`) pide confirmación antes de escribir; automático (otro skill o `--mode auto`), no.
+- `.md` en UTF-8 sin BOM (`Ã³` indica error de encoding).
+- Tras el Paso 2, todo camino escribe `verify-report.md` (una prueba no ejecutable da `BLOCKED`); antes del Paso 2 y con `--dry-run`, no.
 
-## Restricciones / Reglas
+Reglas de redacción de `verify-report.md` (6c):
 
-- **No modifica código fuente:** solo escribe `verify-report.md`, `fix-directives.md` (solo con `NEEDS-CHANGES`, Paso 6h) y el frontmatter de `story.md`.
-- **No genera tests:** la generación de tests es responsabilidad de `story-implement-tasks`.
-- **No revisa código:** eso corresponde a `story-code-review`.
-- **No despliega:** el despliegue corresponde a `story-deploy`.
-- **Idempotente:** ejecutable múltiples veces; sobreescribe `verify-report.md` preservando el historial de ejecuciones anteriores.
-- **Precondición de estado:** solo ejecuta si `story.md` tiene `CODE-REVIEW/DONE`, `IMPLEMENT/DONE` o `VERIFY/BLOCKED` (reintento); cualquier otro estado detiene la ejecución con error descriptivo sin modificar archivos.
-- **DoD dinámico:** los criterios VERIFY se leen en runtime desde el DoD; nunca están hardcodeados en el skill.
-- NO modifique ningún archivo existente en el código fuente (estamos verificando la implementación, no implementando los artefactos técnicos)
-- NO genere código; estamos verificando la implementación, no implementando los artefactos técnicos
-- **Encoding**: All generated `.md` files MUST be saved as **UTF-8 without BOM**. 
-  Do not use Latin-1, CP-1252, or any other encoding. 
-  If you see characters like `Ã³` or `ðŸ“–`, that indicates an encoding error — fix it.
+1. Presupuesto ≤ 100 líneas sin contar `## Historial de Ejecuciones Anteriores`: se acortan evidencias y recomendaciones; nunca se omite un finding, una fila de comando, una fila DoD ni una línea de bloqueo.
+2. Remitir por `AC-n`, `T-NN`, `TC-NN` y `#n`; no copiar texto de los artefactos de la historia.
+3. No pegar salida de comandos en ninguna sección, tampoco con `--verbose`.
+4. No copiar al reporte los comentarios de la plantilla ni añadir secciones fuera de ella. El historial anterior se conserva tal cual.
+
+Un comando con exit distinto de 0 y resultados no crea un finding: el fallo va en su fila de `## Comandos ejecutados` (exit y pruebas que fallan) y en la evidencia `❌` del criterio DoD de pruebas, que 6h.2 convierte en fila `verify-defect`. Cada evidencia DoD es una línea que remite a `#n` de `## Comandos ejecutados` (`#2 exit 1: 2 fallidos: test_login_ok, test_logout`) o a una sección.
 
 ### Comandos de verificación (kind: docs, ADR-0024)
 
-Cada invocación lee `kind` de `story.md`; solo el literal `docs` ejecuta los comandos de solo lectura de `tasks.md` como evidencia adicional. Otro valor o campo ausente mantiene la verificación por pruebas, sin ejecutar esos comandos. No generar tests, no modificar tareas ni cambiar `kind`; conservar las suites `required: true` y el DoD VERIFY.
+Solo el literal `kind: docs` de `story.md` ejecuta los comandos de solo lectura de `tasks.md`, como evidencia adicional a las suites `required: true` y el DoD VERIFY. No generar tests, no modificar tareas ni cambiar `kind`.
 
 <!-- ADR-0024: texto común (story-implement-tasks, story-verify) -->
 1. **Lectura.** En cada línea de tarea (`- [ ]`, `- [x]` o `- [~]` seguida de un ID), extraer comando y esperado con el patrón de STORY-205: `Verificación: \x60[^\x60]+\x60 → (\d+|≥ \d+|código \d+|"[^"]+")\s*$` (`\x60` es el backtick). Sin coincidencia no ejecutar nada: `Obtenido = sin línea Verificación: válida`, `Estado = ❌`.
@@ -130,7 +95,7 @@ Cada invocación lee `kind` de `story.md`; solo el literal `docs` ejecuta los co
 5. **Registro.** Una fila `| <ID> | <comando entre backticks> | <esperado> | <obtenido> | <estado> |`, con esperado tal como está en `tasks.md`. Escapar los `|` del comando o del obtenido como `\|`; obtenido va en una sola línea de 80 caracteres como máximo, truncado con `…`.
 <!-- /ADR-0024: texto común -->
 
-Aquí la regla 4 registra un bloqueo en `$BLOCKED_EXECUTIONS` con origen `<ID> (verificación)` y motivo concreto, sin defecto. Los resultados fallidos y comandos ausentes generan los defectos HIGH de 6d.
+Aquí la regla 4 registra un bloqueo en `$BLOCKED_EXECUTIONS` con origen `<ID> (verificación)` y motivo concreto, sin defecto; los resultados fallidos y los comandos ausentes generan los defectos HIGH de 6d.
 
 ## Flujo de ejecución
 
@@ -146,38 +111,22 @@ Resuelve `CLI_ROOT` (directorio de skills del runtime) solo para buscar el skill
 
 El diagnóstico de entorno se solicita explícitamente con `/skill-preflight`; este workflow no lo invoca en su hot path.
 
-
 ### Paso 1 — Resolver historia y verificar precondiciones
 
 #### 1a. Resolver el story_id
 
-Aceptar como argumento:
-- `{story_id}` — identificador de la historia (ej. `STORY-050`)
-- `{story_path}` — ruta explícita al directorio de la historia (sobreescribe la resolución por glob)
-- `--story <ID>` — forma larga del flag
-
-Si no se proporcionó ningún argumento:
-```
-¿Qué historia deseas verificar?
-Proporciona el ID (ej. STORY-050) o la ruta completa al directorio.
-```
+Argumentos: `{story_id}`, `{story_path}` o `--story <ID>`. Sin ninguno, preguntar `¿Qué historia deseas verificar?` / `Proporciona el ID (ej. STORY-050) o la ruta completa al directorio.`
 
 #### 1b. Resolver el directorio de la historia
 
-1. Ruta explícita `{story_path}` si se proporcionó: se acepta solo si, normalizada y relativa a `REPO_ROOT`, tiene la forma `changes/STORY-NNN-<slug>/` (no `changes/archive/…`) y contiene `story.md`. Si no:
-   ```
-   ❌ La ruta {story_path} no es una historia de changes/ (se esperaba changes/STORY-NNN-<slug>/)
-   ```
-   Detener la ejecución sin escribir ningún archivo.
-2. Glob `changes/{story_id}-*/` — primera coincidencia cuyo nombre comienza con el ID seguido de guion (nunca se consulta el layout legado ni `changes/archive/`)
+1. `{story_path}` vale solo si, relativa a `REPO_ROOT`, es `changes/STORY-NNN-<slug>/` (no `changes/archive/…`) con `story.md`; si no, emitir `❌ La ruta {story_path} no es una historia de changes/ (se esperaba changes/STORY-NNN-<slug>/)` y detener sin escribir.
+2. Glob `changes/{story_id}-*/`: primera coincidencia con el ID seguido de guion (nunca `changes/archive/` ni el layout legado). Sin coincidencia, emitir y detener:
 
-Si no se encuentra:
 ```
 ❌ No se encontró la historia {story_id} en changes/
 
 Verifica el ID o ejecuta /epic-generate-stories para generar la historia.
 ```
-Detener la ejecución.
 
 #### 1c. Verificar existencia de story.md
 
@@ -185,20 +134,14 @@ Si falta `story.md`, detener con error descriptivo.
 
 #### 1d. Verificar precondición de estado
 
-Leer el campo `kind` del frontmatter de `story.md` y registrar `$STORY_KIND`; no inferirlo ni escribirlo.
+Leer `kind` del frontmatter de `story.md` y registrar `$STORY_KIND`, sin inferirlo ni escribirlo. Precondición válida:
 
-Leer el frontmatter de `story.md` y verificar:
+- `status: CODE-REVIEW` y `substatus: DONE` ← camino normal desde story-code-review
+- `status: IMPLEMENT` y `substatus: DONE` ← mínimo aceptable
+- `status: VERIFY` y `substatus: BLOCKED` ← reintento tras resolver el bloqueo
 
-```
-Precondición válida si:
-  (status: CODE-REVIEW  AND substatus: DONE)            ← camino normal desde story-code-review
-  OR
-  (status: IMPLEMENT      AND substatus: DONE)       ← mínimo aceptable (AC-4)
-  OR
-  (status: VERIFY         AND substatus: BLOCKED)    ← reintento tras resolver el bloqueo
-```
+Si no se cumple, emitir y detener sin modificar ningún archivo:
 
-Si la precondición NO se cumple:
 ```
 ❌ La historia {story_id} no está en un estado válido para VERIFY.
 
@@ -213,362 +156,171 @@ Si la precondición NO se cumple:
    Ejecuta story-code-review antes de continuar.
 ```
 
-Detener sin modificar ningún archivo.
+Si se cumple, mostrar:
 
-Mostrar confirmación de inicio:
 ```
 🚀 Iniciando verificación para: {story_id}
    Directorio: {ruta}
    Estado válido: {status}/{substatus} ✓
 ```
 
----
-
 ### Paso 2 — Actualizar story.md → VERIFY/IN-PROGRESS
 
-Si se pidió `--dry-run`, antes de escribir, listar los comandos y esperados de `tasks.md` con `kind: docs` según el subpaso de comandos del Paso 6 y terminar la simulación sin ejecutar comandos ni pruebas ni escribir archivos. La ausencia del plan se informa en esta simulación, sin cambiar estados.
+Con `--dry-run`: con `kind: docs`, listar los comandos y esperados de `tasks.md` (o informar de que falta) y terminar sin ejecutar nada, escribir archivos ni cambiar estados.
 
-Actualizar el frontmatter de `story.md`:
-- `status: VERIFY`
-- `substatus: IN-PROGRESS`
-- `updated: {fecha actual}`
-
-Mostrar:
-```
-⏳ story.md → VERIFY/IN-PROGRESS
-```
-
----
+Si no, escribir en `story.md` `status: VERIFY`, `substatus: IN-PROGRESS`, `updated: {fecha actual}` y mostrar `⏳ story.md → VERIFY/IN-PROGRESS`.
 
 ### Paso 3 — Cargar DoD VERIFY
 
-Resolver el DoD de la etapa `verify` según `## DoD aplicable` (config → convención).
+Resolver el DoD según `## DoD aplicable`. Si no se resuelve ningún archivo, emitir:
 
-**Si no se resuelve ningún archivo:**
 ```
 ⚠️ DoD de la etapa verify no encontrado (probado: <rutas>) → crea el archivo o ejecuta /memory-system migrate --from=dod-monolithic
    Usando criterios mínimos genéricos:
    1. Todos los tests del proyecto pasan
    2. Sin defectos CRITICAL o HIGH sin resolver
 ```
-Registrar `$DOD_VERIFY_CRITERIA = ["Todos los tests del proyecto pasan", "Sin defectos CRITICAL o HIGH sin resolver"]`.
 
-**Si el archivo existe:** extraer todas sus líneas `- [ ] <texto>` como lista de criterios → `$DOD_VERIFY_CRITERIA`
-y registrar su `enforcement` (`error` bloquea la transición a `VERIFY/DONE`; `warn` solo informa). Si el
-archivo no contiene ninguna línea `- [ ]`, emitir `⚠️ DoD de la etapa verify sin criterios — usando criterios mínimos genéricos`.
+y usar esos dos criterios como `$DOD_VERIFY_CRITERIA`. Si existe, `$DOD_VERIFY_CRITERIA` = sus líneas `- [ ] <texto>`, con su `enforcement`; sin ninguna, emitir `⚠️ DoD de la etapa verify sin criterios — usando criterios mínimos genéricos`.
 
-Mostrar:
-```
-📋 DoD VERIFY: {N} criterios cargados    (si encontrado)
-📋 DoD VERIFY: ⚠️ criterios mínimos     (si no encontrado)
-```
-
----
+Mostrar `📋 DoD VERIFY: {N} criterios cargados` (si encontrado) o `📋 DoD VERIFY: ⚠️ criterios mínimos` (si no).
 
 ### Paso 4 — Leer configuración de pruebas (sddf.config.yaml)
 
-Buscar `<REPO_ROOT>/sddf.config.yaml`.
+`$CONFIG_VERIFY_FOUND = false` salvo en el punto 5. Sin `<REPO_ROOT>/sddf.config.yaml`, seguir al Paso 5. Si existe:
 
-**Si el archivo NO existe:**
-- Registrar `$CONFIG_VERIFY_FOUND = false`
-- Continuar hacia Paso 5 (detección por archivos)
+1. `$DELIVERY_MODEL` = `defaults.delivery-model` (`batch` | `continuous`; `batch` si falta).
+2. `$TEST_EXECUTION_LIST` = cada tipo de la sección `verify` con `required: true`, con su `command` o `command_template`.
+3. Con `batch` y `verify.e2e-regression` `required: true`, asegurar `e2e-regression` en la lista; con `continuous` y `verify.e2e-sanity` `required: true`, asegurar `e2e-sanity`.
+4. Lista vacía: emitir `⚠️ sddf.config.yaml encontrado pero ninguna prueba marcada como required: true` / `   Pasando a modo de detección automática...` y seguir al Paso 5.
+5. Si no: `$CONFIG_VERIFY_FOUND = true`, `$MODO = config-driven` y mostrar:
 
-**Si el archivo existe:**
-
-1. Leer `defaults.delivery-model` → `$DELIVERY_MODEL` (valores: `batch` | `continuous`; usar `batch` si el campo está ausente)
-2. Leer la sección `verify` y construir `$TEST_EXECUTION_LIST`:
-   - Para cada tipo de test en `verify` (unit, component, integration, contract, e2e, e2e-smoke, e2e-sanity, e2e-regression, e2e-file, performance, eval):
-     - Si `required: true` → añadir a `$TEST_EXECUTION_LIST` con su `command` o `command_template`
-3. Aplicar regla según `$DELIVERY_MODEL`:
-   - Si `$DELIVERY_MODEL = batch` y existe `verify.e2e-regression` con `required: true` → asegurar que `e2e-regression` está en `$TEST_EXECUTION_LIST` (añadir si aún no está)
-   - Si `$DELIVERY_MODEL = continuous` y existe `verify.e2e-sanity` con `required: true` → asegurar que `e2e-sanity` está en `$TEST_EXECUTION_LIST` (añadir si aún no está)
-4. Si `$TEST_EXECUTION_LIST` está vacío (ningún test con `required: true`):
-   ```
-   ⚠️ sddf.config.yaml encontrado pero ninguna prueba marcada como required: true
-      Pasando a modo de detección automática...
-   ```
-   → Registrar `$CONFIG_VERIFY_FOUND = false` y continuar hacia Paso 5
-5. Si `$TEST_EXECUTION_LIST` tiene al menos un elemento:
-   - Registrar `$CONFIG_VERIFY_FOUND = true`
-   - Registrar `$MODO = config-driven`
-   - Mostrar:
-     ```
-     📄 sddf.config.yaml encontrado — usando configuración de pruebas definida
-        Delivery model: {$DELIVERY_MODEL}
-        Pruebas a ejecutar ({N}): {lista de tipos separados por coma}
-     ```
-
----
+```
+📄 sddf.config.yaml encontrado — usando configuración de pruebas definida
+   Delivery model: {$DELIVERY_MODEL}
+   Pruebas a ejecutar ({N}): {lista de tipos separados por coma}
+```
 
 ### Paso 5 — Detectar modo de ejecución
 
-> **Solo ejecutar si `$CONFIG_VERIFY_FOUND = false`** — sddf.config.yaml no encontrado o sin pruebas requeridas configuradas.
+Solo con `$CONFIG_VERIFY_FOUND = false` (config-driven tiene la precedencia máxima). `--mode manual` o `--mode auto` sobrescriben la detección. Sin override, gana la primera coincidencia:
 
-Verificar si se pasó `--mode manual` o `--mode auto` (override explícito).
-
-Si no hay override, detectar automáticamente en este orden (primera coincidencia gana):
-
-#### 1. Modo delegado — skill de testing personalizado
-Buscar en `$CLI_ROOT/skills/` un skill cuyo nombre contenga `test` o `testing`.
-Si se encuentra → `$MODO = delegado`, `$SKILL_TESTING = <nombre del skill encontrado>`
-
-#### 2. Modo automatico-e2e — frameworks E2E
-Buscar cualquiera de:
-- `playwright.config.ts`, `playwright.config.js`, `playwright.config.mjs`
-- `cypress.config.ts`, `cypress.config.js`, `cypress.json`
-- `cucumber.js`, `cucumber.cjs`, directorio `features/` con archivos `.feature`
-
-Si se encuentra → `$MODO = automatico-e2e`, `$FRAMEWORK_E2E = <nombre detectado>`
-
-#### 3. Modo automatico-unit — frameworks unit/integration
-Buscar cualquiera de:
-- `pytest.ini`, `setup.cfg` con `[tool:pytest]`, `pyproject.toml` con `[tool.pytest.ini_options]`
-- `jest.config.js`, `jest.config.ts`, `jest.config.mjs`, campo `"jest"` en `package.json`
-- `vitest.config.ts`, `vitest.config.js`
-- `go.mod` con archivos `*_test.go`
-- `.rspec`, `spec/` con `spec_helper.rb`
-- `phpunit.xml`, `phpunit.xml.dist`
-
-Si se encuentra → `$MODO = automatico-unit`, `$FRAMEWORK_UNIT = <nombre detectado>`
-
-#### 4. Modo manual — sin configuración detectada
-Si ninguna de las búsquedas anteriores produjo resultado → `$MODO = manual`
+| Precedencia | Modo | Señal | Variable |
+|---|---|---|---|
+| 1 | `delegado` | Skill en `$CLI_ROOT/skills/` cuyo nombre contiene `test` o `testing` | `$SKILL_TESTING` |
+| 2 | `automatico-e2e` | `playwright.config.*`, `cypress.config.*`, `cypress.json`, `cucumber.js`/`.cjs`, `features/*.feature` | `$FRAMEWORK_E2E` |
+| 3 | `automatico-unit` | `pytest.ini`, `[tool:pytest]` en `setup.cfg`, `[tool.pytest.ini_options]` en `pyproject.toml`; `jest.config.*` o `"jest"` en `package.json`; `vitest.config.*`; `go.mod` + `*_test.go`; `.rspec`, `spec/spec_helper.rb`; `phpunit.xml(.dist)` | `$FRAMEWORK_UNIT` |
+| 4 | `manual` | Nada de lo anterior | — |
 
 Mostrar:
+
 ```
 🔍 Modo de ejecución detectado: {$MODO}
    Framework: {$FRAMEWORK_E2E | $FRAMEWORK_UNIT | qa-engineer.agent.md | $SKILL_TESTING}
 ```
 
----
-
 ### Paso 6 — Ejecutar pruebas según el modo
 
-Inicializar `$BLOCKED_EXECUTIONS = []` como lista de pares `{origen, motivo}`. Una ejecución bloqueada es una prueba que no pudo iniciarse por falta de ejecutable, intérprete o dependencia, o cuyo comando termina con código distinto de 0 sin reportar ningún resultado de prueba. No confundirla con una prueba ejecutada que reporta fallos: esta última suma en `$FAILED`. Conservar los resultados y continuar con las demás ejecuciones. Registrar el origen y el motivo concretos en cada bloqueo.
+Inicializar `$BLOCKED_EXECUTIONS = []` (pares `{origen, motivo}`) y `$COMMAND_ROWS = []`. Una ejecución bloqueada no pudo iniciarse (ejecutable, intérprete o dependencia ausente) o terminó con código distinto de 0 sin resultados de prueba: se registra con origen y motivo concretos y se sigue con las demás. Con código distinto de 0 **y** resultados, el tipo queda fallido y suma en `$FAILED`. No inferir bloqueo de un código concreto.
 
-Si se pidió `--mode auto` y no hay pruebas configuradas ni detectadas, registrar `{origen: "--mode auto", motivo: "sin pruebas configuradas"}`; fijar `$MODO = automatico-unit` solo cuando se detectó un framework unitario, y en ausencia de framework conservar `auto` como modo descriptivo. Continuar al subpaso de comandos de este Paso 6 y después al Paso 7 con contadores de tests en cero. No invocar el modo manual en este caso.
+Con `--mode auto` sin pruebas, registrar `{origen: "--mode auto", motivo: "sin pruebas configuradas"}` (`$MODO = automatico-unit` solo si se detectó un framework unitario; si no, `auto`) y seguir al subpaso de comandos y a 6a con contadores en cero, sin modo manual.
 
-#### Modo: config-driven
+| Modo | Comando | Origen del bloqueo |
+|---|---|---|
+| config-driven | `command` o `command_template` de cada tipo de `$TEST_EXECUTION_LIST`, en el orden de `verify` | Tipo de prueba |
+| automatico-unit | `python -m pytest` (o `pytest`); `npx jest` (o `npm test` con `scripts.test`); `npx vitest run`; `go test ./...`; `bundle exec rspec`; `./vendor/bin/phpunit` | `$FRAMEWORK_UNIT` |
+| automatico-e2e | `npx playwright test`; `npx cypress run`; `npx cucumber-js` | `$FRAMEWORK_E2E` |
+| delegado | `/<skill-name> {story_id}`; resultados de su salida; si termina sin resultados, es bloqueo aunque no haya código de salida | `$SKILL_TESTING` |
 
-Ejecutar cada test en `$TEST_EXECUTION_LIST` en el orden en que aparecen en la sección `verify` del config:
+- `{{test_file_path}}` de `command_template`: el archivo de test más relevante para la historia.
+- E2E: test con el título de un AC → PASS/FAIL; AC sin test → SKIP `Sin cobertura E2E directa`.
+- Más de 30 s: cada 15 s `⏳ Tests en ejecución [{tipo}]... ({N}s transcurridos)`.
+- Acumular `$TOTAL_TESTS`, `$PASSED`, `$FAILED`, `$SKIPPED` y `$COVERAGE` (último valor).
 
-- Si el tipo tiene `command`: ejecutar el comando directamente.
-- Si el tipo tiene `command_template` con `{{test_file_path}}`: deducir la ruta del archivo de test más relevante para la historia (buscando en el directorio del proyecto archivos de test asociados al story_id o módulo) y sustituir el placeholder antes de ejecutar.
+Cada comando añade a `$COMMAND_ROWS` la fila `{n, tipo, comando, exit, resumen}`: `tipo` de `verify`, framework o skill delegado; `comando` tal como se ejecutó, entre backticks, con `\|` escapado; `exit` (`—` si no pudo iniciarse); `resumen` en una línea ≤ 80 caracteres: conteo (`648/648 pasados`), `<K> fallidos: <IDs de prueba, hasta 5>` y `+<resto>`, `no ejecutable: <motivo>` o `sin conteo del runner`. Nunca se copia la salida; `--verbose` la muestra solo en consola. En modo manual: `ℹ️ Sin comandos: modo manual (qa-engineer)`.
 
-Si la ejecución supera 30 segundos, mostrar progreso cada 15s:
-```
-⏳ Tests en ejecución [{tipo}]... ({N}s transcurridos)
-```
+**Modo manual:**
 
-Recopilar resultados acumulados de todas las ejecuciones:
-- `$TOTAL_TESTS`, `$PASSED`, `$FAILED`, `$SKIPPED` — suma de todas las ejecuciones
-- `$COVERAGE` — si algún runner lo reporta; usar el último valor disponible
-- `$TEST_OUTPUT` — salida completa concatenada por tipo
-
-Si un comando no puede iniciarse, o devuelve código distinto de 0 sin resultados de prueba, agregar `{origen: tipo de prueba, motivo: causa observada}` a `$BLOCKED_EXECUTIONS` y continuar con los demás tipos. Si devuelve código distinto de 0 **con** resultados, registrar ese tipo como fallido, sumar los fallos en `$FAILED` y continuar. No inferir bloqueo de un código de salida concreto.
-
-#### Modo: automatico-unit
-
-Detectar el comando de prueba según el framework:
-
-| Framework | Comando detectado |
-|---|---|
-| pytest | `python -m pytest` o `pytest` (si está en PATH) |
-| jest | `npx jest` o `npm test` (si `scripts.test` existe en package.json) |
-| vitest | `npx vitest run` |
-| go test | `go test ./...` |
-| rspec | `bundle exec rspec` |
-| phpunit | `./vendor/bin/phpunit` |
-
-Ejecutar el comando detectado.
-
-Si la ejecución supera 30 segundos, mostrar progreso cada 15s:
-```
-⏳ Tests en ejecución... ({N}s transcurridos)
-```
-
-Recopilar resultados:
-- `$TOTAL_TESTS`, `$PASSED`, `$FAILED`, `$SKIPPED`
-- `$COVERAGE` (si el runner lo reporta)
-- `$TEST_OUTPUT` (salida completa del runner)
-
-Si el comando no puede iniciarse o termina con código distinto de 0 sin resultados, agregar `{origen: $FRAMEWORK_UNIT, motivo: causa observada}` a `$BLOCKED_EXECUTIONS`. Si hay resultados con fallos, sumarlos en `$FAILED`.
-
-#### Modo: automatico-e2e
-
-Detectar el comando E2E:
-
-| Framework | Comando |
-|---|---|
-| Playwright | `npx playwright test` |
-| Cypress | `npx cypress run` |
-| Cucumber | `npx cucumber-js` |
-
-Ejecutar el comando. Mostrar progreso si supera 30s.
-
-Mapear resultados a escenarios Gherkin de `story.md`:
-- Si el nombre del test coincide con el título del AC → PASS/FAIL según resultado
-- Si el AC no tiene test E2E correspondiente → registrar como SKIP con nota: "Sin cobertura E2E directa"
-
-Si el comando no puede iniciarse o termina con código distinto de 0 sin resultados, agregar `{origen: $FRAMEWORK_E2E, motivo: causa observada}` a `$BLOCKED_EXECUTIONS`. Si reporta resultados con fallos, sumarlos en `$FAILED`.
-
-#### Modo: delegado
-
-Invocar el skill de testing detectado: `/skill-name {story_id}`
-
-Leer el output del skill invocado para construir los resultados.
-
-Si el skill termina sin producir resultados, agregar `{origen: $SKILL_TESTING, motivo: causa observada}` a `$BLOCKED_EXECUTIONS`. Los resultados producidos con fallos siguen sumando en `$FAILED`.
-
-#### Modo: manual
-
-Preparar el directorio `.tmp/story-verify/{story_id}/` y verificar que puede crearse.
-
-Si no puede crearse, agregar `{origen: "modo manual", motivo: "no se pudo crear .tmp/story-verify/{story_id}/"}` a `$BLOCKED_EXECUTIONS` y continuar al subpaso de comandos de este Paso 6 y después al Paso 7 con contadores de tests en cero. No invocar el agente QA.
-
-Si el directorio existe, proceder:
-
-1. Leer los escenarios Gherkin de `story.md` (la sección cuyo título empieza por `## ✅ Criterios de aceptación` (`## ✅ Criterios de aceptación (escenarios Gherkin)` en el template actual; sin sufijo en historias anteriores))
-2. Escribir `.tmp/story-verify/{story_id}/qa-input.json`:
-```json
-{
-  "story_id": "{story_id}",
-  "story_title": "{story_title}",
-  "mode": "manual",
-  "scenarios": [/* extraídos de story.md */],
-  "dod_criteria": [/* extraídos del DoD VERIFY */]
-}
-```
-3. Invocar `agents/qa-engineer.agent.md` (modo manual)
-
-   > **Mecanismo de invocación:** el agente local se lanza leyendo su archivo `agents/qa-engineer.agent.md` y creando un subagente `general-purpose` cuyo prompt es el contenido del archivo más el bloque de contexto con las variables resueltas. El subagente escribe en el `output:` declarado en su frontmatter y devuelve el control. Ver contrato completo en `docs/guides/best-practices-for-skills.md` (ADR-0002).
-
-4. Leer `.tmp/story-verify/{story_id}/qa-output.json` una vez el agente complete
-5. Por cada elemento de `scenario_results[]` con `status: BLOCKED`, agregar `{origen: scenario_id, motivo: observations}` a `$BLOCKED_EXECUTIONS`. Si `observations` está vacío, usar `sin motivo informado`. Estos escenarios no crean findings ni suman en `$FAILED`. Los escenarios `FAIL` con resultados sí generan findings y fallos.
+1. Crear `.tmp/story-verify/{story_id}/`; si no se puede, bloqueo `{origen: "modo manual", motivo: "no se pudo crear .tmp/story-verify/{story_id}/"}` y seguir al subpaso de comandos y a 6a con contadores en cero, sin agente.
+2. Escribir `.tmp/story-verify/{story_id}/qa-input.json`: `story_id`, `story_title`, `mode: "manual"`, `scenarios` (sección de `story.md` que empieza por `## ✅ Criterios de aceptación`) y `dod_criteria`.
+3. Invocar `agents/qa-engineer.agent.md`: subagente `general-purpose` con el archivo y el contexto resuelto como prompt; escribe en su `output:` (ADR-0002).
+4. Leer `.tmp/story-verify/{story_id}/qa-output.json`.
+5. `status: BLOCKED` → bloqueo `{origen: scenario_id, motivo: observations}` (`sin motivo informado` si vacío), sin finding ni fallo; `FAIL` → findings y fallos.
 
 #### Comandos de verificación de `tasks.md` (solo `kind: docs`)
 
-Después de la ejecución del modo, en todos los modos y también si hubo bloqueos, inicializar `$VERIF_ROWS = []`, `$VERIF_OK = 0`, `$VERIF_TOTAL = 0` y `$PLAN_REPAIR_TASKS = []`. Con otro `kind`, no ejecutar comandos: sección `ℹ️ No aplica — kind: <kind>` (`kind: ausente` si falta).
+Tras el modo, también con bloqueos, inicializar `$VERIF_ROWS = []`, `$VERIF_OK = 0`, `$VERIF_TOTAL = 0` y `$PLAN_REPAIR_TASKS = []`. Con otro `kind`, no ejecutar comandos: `ℹ️ No aplica — kind: <kind>` (`kind: ausente` si falta).
 
-Con `docs`, leer todas las tareas de `$STORY_DIR/tasks.md` (`[ ]`, `[x]`, `[~]`) y volver a ejecutar sus comandos según el texto común, sin reutilizar resultados de `implement-report.md` ni modificar `tasks.md`. Cada tarea suma en `$VERIF_TOTAL`, cada `✓` en `$VERIF_OK`; conservar filas con ID, comando, esperado, obtenido, estado y línea de origen. No sumar estos comandos en `$TOTAL_TESTS`, `$PASSED`, `$FAILED` ni el historial de tests.
+Con `docs`, volver a ejecutar según el texto común los comandos de todas las tareas de `$STORY_DIR/tasks.md` (`[ ]`, `[x]`, `[~]`), sin reutilizar `implement-report.md` ni modificar `tasks.md`. Cada tarea suma en `$VERIF_TOTAL` y cada `✓` en `$VERIF_OK`; conservar ID, comando, esperado, obtenido, estado y línea. No suman en los contadores de tests ni en el historial; las suites y el DoD siguen aplicándose y una fila fallida no se compensa con otras.
 
-- Sin `tasks.md`, añadir `{origen: "tasks.md", motivo: "una historia kind: docs requiere tasks.md (ADR-0024)"}` a `$BLOCKED_EXECUTIONS`.
-- Sin comando válido, fila `❌`, añadir el ID a `$PLAN_REPAIR_TASKS` y crear el defecto HIGH de 6d. Es un defecto del plan: su autor debe repararlo antes de volver al ejecutor, que no puede editar `tasks.md` durante el rework.
+- Sin `tasks.md`: bloqueo `{origen: "tasks.md", motivo: "una historia kind: docs requiere tasks.md (ADR-0024)"}`.
+- Sin comando válido: fila `❌`, el ID a `$PLAN_REPAIR_TASKS` y defecto HIGH de 6d: lo repara el autor del plan, porque el ejecutor no edita `tasks.md` en el rework.
+- No ejecutable: fila `no ejecutable: <motivo>`, estado `⚠️ bloqueada` y bloqueo `{origen: "<ID> (verificación)", motivo}`, sin defecto.
 
-**Ruta de reparación del plan** (única fuente; la reproducen 6c, 6d, 6h y el Paso 7): el **autor del plan** corrige solo la cláusula `Verificación:` de las tareas de `$PLAN_REPAIR_TASKS`, conservando IDs, estados y el resto del plan, a mano o con `/story-analyze {story_id}` → `/story-fix-plan {story_id}` (que mantiene IDs y checkboxes); después revalida con `/story-analyze {story_id}`. `/story-tasking` no sirve: regenera `tasks.md` entero con todas las tareas en `[ ]`. Con `APPROVED`, `/story-analyze` deja `story.md` en `PLAN/DONE`; `fix-directives.md` sigue presente y el ejecutor retoma el rework desde ese estado. VERIFY no repara el plan ni invoca esos skills.
-- No ejecutable, fila con `no ejecutable: <motivo>`, estado `⚠️ bloqueada` y bloqueo `{origen: "<ID> (verificación)", motivo}`, sin defecto.
-- Con `--dry-run`, leer y listar los comandos y esperados antes de la salida de simulación, sin ejecutarlos, sin escribir reportes ni cambiar estados. No pasar por el Paso 2.
-
-Las suites `required: true` y el DoD VERIFY siguen aplicándose: los comandos se suman como evidencia. Una fila fallida no se compensa con otras filas verdes.
-
-Después del Paso 2, todo camino de ejecución continúa hasta escribir `verify-report.md`; una prueba no ejecutable se expresa con `BLOCKED` en el reporte. Los errores anteriores al Paso 2 y `--dry-run` conservan su salida sin reporte.
-
----
+**Ruta de reparación del plan** (única fuente; la reproducen 6c, 6d, 6h.3 y 7b): el **autor del plan** corrige solo la cláusula `Verificación:` de las tareas de `$PLAN_REPAIR_TASKS`, conservando IDs, estados y el resto del plan, a mano o con `/story-analyze {story_id}` → `/story-fix-plan {story_id}`, y revalida con `/story-analyze {story_id}`. `/story-tasking` no sirve: regenera `tasks.md` con todas las tareas en `[ ]`. Con `APPROVED`, `story.md` queda en `PLAN/DONE` y `fix-directives.md` sigue disparando el rework. VERIFY no repara el plan ni invoca esos skills.
 
 ### Paso 7 — Generar verify-report.md
 
 #### 6a. Verificar si verify-report.md ya existe (idempotencia — AC-7)
 
-Si `$STORY_DIR/verify-report.md` existe:
-- Intentar leer el frontmatter, `## Summary`, `## Findings` y el contenido de `## Historial de Ejecuciones Anteriores`; registrar si el frontmatter trae `verdict` (reporte alineado) o no (heredado). Un reporte ilegible no impide continuar: usar historial vacío.
-- Registrar la sección histórica como `$HISTORY_CONTENT`. Reescribir cada línea heredada `- **Resultado**: <valor>` como ``- **Veredicto emitido**: `<canónico>` `` usando las equivalencias de `story-verify` en §5 de `docs/policies/validation-contract-policy.md`. Si el valor no está allí, escribir `` `desconocido` ``. No copiar el literal heredado al nuevo reporte.
-
-Si no existe: `$HISTORY_CONTENT = "(sin ejecuciones anteriores)"`
+Si `$STORY_DIR/verify-report.md` existe, leer su frontmatter, `## Summary`, `## Findings` y `## Historial de Ejecuciones Anteriores`; anotar si trae `verdict` (alineado) o no (heredado). Si es ilegible, historial vacío. `$HISTORY_CONTENT` = la sección histórica, con cada `- **Resultado**: <valor>` heredado reescrito como ``- **Veredicto emitido**: `<canónico>` `` según las equivalencias de `story-verify` en §5 de `docs/policies/validation-contract-policy.md` (`` `desconocido` `` si no está). Si no existe: `$HISTORY_CONTENT = "(sin ejecuciones anteriores)"`.
 
 #### 6b. Leer el template
 
-Buscar en este orden:
-1. `assets/verify-report-template.md` — ubicación canónica
-
-Si ninguno existe, usar una estructura mínima integrada con frontmatter `type: verify-report`, `story` y `verdict`; `# Test Report: …`; `## Veredicto` como primer encabezado de nivel 2; `## Summary` (incluye `| Comandos de verificación | {verif_summary} |`); `## Test Scope`; `## Comandos de verificación` con `{verification_commands}`; `## Findings`; `## DoD VERIFY Criteria`; y `## Historial de Ejecuciones Anteriores`. Aplicar la misma línea de motivo y los mismos placeholders de 6c.
+Usar `assets/verify-report-template.md`. Si no existe, una estructura mínima: frontmatter `type: verify-report`, `story` y `verdict`; `# Test Report: …`; y, en orden, `## Veredicto`, `## Summary` (con `| Comandos de verificación | {verif_summary} |`), `## Comandos ejecutados`, `## Comandos de verificación`, `## Findings`, `## DoD VERIFY Criteria`, `## Recommendations` y `## Historial de Ejecuciones Anteriores`, con los placeholders de 6c.
 
 #### 6c. Construir el contenido del reporte
 
-Completar los placeholders del template con los valores recopilados:
+Sustituir los placeholders después de evaluar 6e y construir 6f, aplicando las reglas de redacción de `## Reglas`:
 
 | Placeholder | Valor |
 |---|---|
-| `{story_id}` | ID de la historia |
-| `{story_title}` | Título de la historia |
-| `{verdict}` | `$VERDICT`, calculado en 6e antes de sustituir el template |
-| `{verdict_reason}` | Motivo determinista de 6e según el veredicto |
-| `{verdict_details}` | Si hay bloqueos, una línea `- {origen}: {motivo}` por ejecución de `$BLOCKED_EXECUTIONS`; si no, cadena vacía. Incluirla también si el veredicto es `NEEDS-CHANGES`. No incluir bloqueos en `## Findings`. |
-| `{date}` | Fecha actual (YYYY-MM-DD) |
-| `{mode}` | Modo de ejecución detectado |
-| `{dod_version}` | Campo `updated` del DoD de la etapa verify |
-| `{total_tests}` | Total de tests ejecutados |
-| `{passed}` | Tests que pasaron |
-| `{failed}` | Tests que fallaron |
-| `{skipped}` | Tests omitidos |
-| `{coverage}` | Cobertura (si disponible, sino "N/A") |
-| `{unit_tests_check}` | `[x]` si se ejecutaron, `[ ]` si no |
-| `{integration_tests_check}` | `[x]` si aplica |
-| `{e2e_tests_check}` | `[x]` si modo e2e |
-| `{performance_tests_check}` | `[ ]` (fuera del scope) |
-| `{security_tests_check}` | `[ ]` (fuera del scope) |
-| `{findings_by_severity}` | Findings ordenados CRITICAL→LOW, o "(Sin findings)" |
-| `{coverage_analysis}` | Cobertura por módulo o "(No disponible en modo manual)" |
-| `{dod_criteria_rows}` | Tabla evaluada de criterios DoD |
-| `{dod_passed}` | Criterios que pasaron |
-| `{dod_total}` | Total de criterios |
-| `{recommendations}` | Lista priorizada de acciones |
-| `{sign_off_critical}` | `[x]` si sin findings CRITICAL |
-| `{sign_off_coverage}` | `[x]` si coverage >= 80% |
-| `{sign_off_performance}` | `[ ]` (requiere evaluación manual) |
+| `{story_id}`, `{story_title}`, `{date}` | ID, título, fecha (YYYY-MM-DD) |
+| `{verdict}`, `{verdict_reason}` | `$VERDICT` y su motivo (6e) |
+| `{verdict_details}` | Una línea `- {origen}: {motivo}` por `$BLOCKED_EXECUTIONS` (también con `NEEDS-CHANGES`); si no, vacío. Los bloqueos no van a `## Findings` |
+| `{mode}`, `{dod_version}` | Modo; `updated` del DoD |
+| `{total_tests}`, `{passed}`, `{failed}`, `{skipped}`, `{coverage}` | Contadores del Paso 6; cobertura o `N/A` |
+| `{verif_summary}` | `$VERIF_OK/$VERIF_TOTAL` con docs; si no, `N/A` |
+| `{executed_commands}` | Tabla `# \| Tipo \| Comando \| Exit \| Resumen` con `$COMMAND_ROWS` |
+| `{verification_commands}` | Tabla `Tarea \| Comando \| Esperado \| Obtenido \| Estado` con `$VERIF_ROWS`, o la línea `No aplica` |
+| `{findings_by_severity}` | Findings de 6d, CRITICAL→LOW |
+| `{dod_criteria_rows}`, `{dod_passed}`, `{dod_total}` | Todas las filas DoD de 6e; criterios ✓ y total |
+| `{recommendations}` | ≤ 3 líneas; con `$PLAN_REPAIR_TASKS`, la primera es `Reparación del plan requerida` con IDs y líneas, según la ruta del Paso 6 |
 | `{history}` | `$HISTORY_CONTENT` |
-| `{verification_commands}` | Tabla `Tarea \| Comando \| Esperado \| Obtenido \| Estado` con `$VERIF_ROWS`; fuera de docs, `ℹ️ No aplica — kind: <kind>` (ausente si falta) |
-| `{verif_summary}` | `$VERIF_OK/$VERIF_TOTAL` con docs; `N/A` en otro caso |
-
-Las filas `Story`, `Date`, `Mode` y `DoD Version` de `## Summary` reutilizan `{story_id}`, `{date}`, `{mode}` y `{dod_version}`. Sustituir los placeholders después de evaluar 6e y construir 6f.
-
-Si `$PLAN_REPAIR_TASKS` no está vacía, encabezar `{recommendations}` con `Reparación del plan requerida` y los IDs y líneas afectados: el **autor del plan** sigue la «Ruta de reparación del plan» del Paso 6: corrige solo la cláusula `Verificación:`, a mano o con `/story-analyze {story_id}` → `/story-fix-plan {story_id}`, conservando IDs, estados y el resto del plan, y revalida con `/story-analyze {story_id}` (con `APPROVED`, `story.md` queda en `PLAN/DONE` y `fix-directives.md` sigue disparando el rework); solo con el plan corregido y revalidado vuelve a `/story-implement {story_id}` (o `/story-implement-tasks {story_id}`). VERIFY no repara el plan ni invoca esos skills: conserva los defectos, el rechazo y las directivas hasta repetir los gates.
 
 #### 6d. Construcción de findings
 
-Formato de cada finding (CRITICAL/HIGH/MEDIUM/LOW):
+Cada finding (CRITICAL/HIGH/MEDIUM/LOW) ocupa cinco líneas:
 
 ```markdown
 ### [{SEVERITY}] {title}
 - **Location**: {location}
-- **Steps to Reproduce**:
-{steps_to_reproduce}
-- **Expected**: {expected}
-- **Actual**: {actual}
-- **Impact**: {impact}
+- **Steps to Reproduce**: {pasos en una línea, separados por «; »; con prueba automática, el comando y su exit code}
+- **Expected**: {expected} · **Actual**: {actual}
 - **Fix**: {fix}
 ```
 
-Con `$STORY_KIND = docs`, añadir por cada fila `❌` un defecto `[HIGH]`:
+Con `$STORY_KIND = docs`, cada fila `❌` añade un defecto `[HIGH]`:
 
 - Por resultado: título `Comando de verificación de <ID> sin el resultado esperado`; `Location` = `<ID> (tasks.md:<línea>)` (no comienza por una ruta); `Expected` = esperado; `Actual` = obtenido; `Fix` = `Haz que <comando entre backticks> dé <esperado> corrigiendo lo que aplica <ID>`. En 6h.2 corresponde `Archivo:Línea = —`: la corrección va al componente del criterio, sin editar el plan.
 - Por falta de comando válido: título `Comando de verificación de <ID> ausente o inválido`; `Location` = `changes/<STORY-NNN>-<slug>/tasks.md:<línea>`; esperado = línea Verificación: válida; actual = obtenido; Fix = `Reparación del plan requerida: el autor del plan corrige la cláusula Verificación: de <ID> a mano o con /story-analyze {story_id} → /story-fix-plan {story_id}, conservando IDs, estados y el resto del plan; después revalida con /story-analyze {story_id} antes de volver a implementación`. En 6h.2 la fila apunta a `tasks.md` como evidencia del defecto del plan, sin autorizar al ejecutor a editarlo.
-- No ejecutables y falta de `tasks.md` son bloqueos, sin defecto. No convertirlos en fallos por ausencia de resultados.
+- No ejecutables y falta de `tasks.md` son bloqueos, sin defecto.
 
-Si no hay findings: incluir `> Sin defectos encontrados en esta ejecución.`
+Sin findings: `> Sin defectos encontrados en esta ejecución.`
 
 #### 6e. Evaluación de criterios DoD VERIFY y veredicto
 
-Para cada criterio en `$DOD_VERIFY_CRITERIA`, evaluar contra los resultados:
-- `✓` — evidencia clara de cumplimiento (ej. todos los tests pasan)
-- `❌` — evidencia clara de incumplimiento (ej. tests fallidos, defecto CRITICAL sin resolver)
-- `⚠️` — no evaluable desde los artefactos o requiere verificación manual
+Cada criterio de `$DOD_VERIFY_CRITERIA` es `✓` (evidencia clara de cumplimiento), `❌` (evidencia clara de incumplimiento) o `⚠️` (no evaluable o manual). Si depende de una ejecución bloqueada, `⚠️` con evidencia `Bloqueado: <origen> — <motivo>`; `❌` solo con evidencia de fallo, conservando ambas si también hay bloqueo.
 
-Si la evidencia de un criterio depende de una ejecución bloqueada, marcarlo `⚠️` con evidencia `Bloqueado: <origen> — <motivo>`. Marcar `❌` solo cuando exista evidencia de fallo; si también hay un bloqueo, conservar ambas evidencias. La ausencia de resultados por bloqueo no es fallo del código.
+Con `$STORY_KIND = docs` y sin `testcases.md`, el criterio sobre sus casos es `✓` con evidencia `sin testcases.md — kind: docs (ADR-0024); comandos de verificación <ok>/<total>`; los comandos siguen aportando defectos y bloqueos.
 
-Con `$STORY_KIND = docs` y sin `testcases.md`, evaluar el criterio sobre los casos de ese archivo como `✓`, con evidencia `sin testcases.md — kind: docs (ADR-0024); comandos de verificación <ok>/<total>`. Esta exención de `testcases.md` no exime los comandos: un fallo aporta un defecto HIGH y un comando no ejecutable aporta un bloqueo, además de las suites requeridas y los demás criterios.
+`$DOD_OK` = criterios `✓`; `$DOD_ERROR` = criterios `❌`; `$N_CRITICAL_HIGH` = findings CRITICAL o HIGH abiertos. `$VERDICT`, en este orden (precedencia G-05 de `docs/policies/validation-contract-policy.md`):
 
-Calcular:
-- `$DOD_OK` = criterios con `✓`
-- `$DOD_ERROR` = criterios con `❌`
-- `$N_CRITICAL_HIGH` = findings CRITICAL o HIGH abiertos de esta ejecución
-
-Derivar `$VERDICT` en este orden (precedencia G-05 de `docs/policies/validation-contract-policy.md`):
-
-1. Si `$DOD_ERROR > 0` o `$N_CRITICAL_HIGH > 0`: `NEEDS-CHANGES`.
-2. Si `$BLOCKED_EXECUTIONS` no está vacía: `BLOCKED`.
+1. `$DOD_ERROR > 0` o `$N_CRITICAL_HIGH > 0`: `NEEDS-CHANGES`.
+2. `$BLOCKED_EXECUTIONS` no vacía: `BLOCKED`.
 3. En otro caso: `APPROVED`.
 
-Un criterio `⚠️` por sí solo no cambia el veredicto. Construir `{verdict_reason}` exactamente así:
+Un criterio `⚠️` por sí solo no cambia el veredicto. `{verdict_reason}` es exactamente:
 
 | Veredicto | Motivo |
 |---|---|
@@ -580,9 +332,8 @@ Un criterio `⚠️` por sí solo no cambia el veredicto. Construir `{verdict_re
 
 #### 6f. Construir el historial
 
-El historial solo describe ejecuciones anteriores. Si el reporte previo tiene `verdict` en su frontmatter, añadir a `$HISTORY_CONTENT` una entrada construida **desde ese reporte previo**. `N` es el número de encabezados `### Ejecución` en `$HISTORY_CONTENT` más 1; `date`, `mode` y `verdict` salen del frontmatter previo; `passed`, `total` y `failed` de sus filas `## Summary`; y el número y severidad de findings de sus encabezados `### [SEVERITY]` en `## Findings`. Usar `N/A` para datos ausentes. Si el reporte previo es heredado o ilegible, no añadir entrada, porque el formato heredado ya incluía la ejecución anterior. Nunca añadir la ejecución actual.
+Solo ejecuciones anteriores, nunca la actual. Si el reporte previo tiene `verdict`, añadir a `$HISTORY_CONTENT` una entrada **desde ese reporte previo**: `N` = encabezados `### Ejecución` + 1; `date`, `mode` y `verdict` de su frontmatter; `passed`, `total` y `failed` de sus filas `Total Tests`, `Passed` y `Failed` de `## Summary`; findings por severidad de sus `### [SEVERITY]` en `## Findings`; `N/A` si falta. Heredado o ilegible: sin entrada (ya incluía la ejecución anterior).
 
-Formato de la entrada previa:
 ```markdown
 ### Ejecución {N} — {date}
 - **Modo**: {mode}
@@ -597,7 +348,7 @@ Escribir `$STORY_DIR/verify-report.md` con el contenido construido.
 
 #### 6h. [NEEDS-CHANGES] Generar `fix-directives.md`
 
-**Condición:** solo si `$VERDICT = NEEDS-CHANGES`. Con `APPROVED` o `BLOCKED` no se escribe ni se modifica `fix-directives.md`. Este paso lee los datos que ya calcularon 6d y 6e: `verify-report.md` no cambia. Este skill nunca borra `fix-directives.md`: solo `story-code-review` lo elimina, al aprobar (ADR-0025).
+Solo con `$VERDICT = NEEDS-CHANGES`; con `APPROVED` o `BLOCKED` no se toca `fix-directives.md`. Usa los datos de 6d y 6e sin cambiar `verify-report.md`. Nunca borra `fix-directives.md`: lo elimina `story-code-review` al aprobar (ADR-0025).
 
 **6h.1 — Calcular la ronda de corrección (antes de instanciar el template):**
 
@@ -611,7 +362,7 @@ Regla de ronda (ADR-0025; el mismo texto en `story-code-review` y `story-verify`
 
 **6h.2 — Construir las filas y la lista blanca:**
 
-Las filas se numeran correlativamente en este orden, todas con `Dimensión` = `verify-defect`:
+Filas numeradas correlativamente en este orden, todas con `Dimensión` = `verify-defect`:
 
 | Origen | `Archivo:Línea` | `Severidad` | `Hallazgo` | `Acción requerida` |
 |---|---|---|---|---|
@@ -625,75 +376,26 @@ Las filas se numeran correlativamente en este orden, todas con `Dimensión` = `v
 
 **6h.3 — Instanciar el template:**
 
-Resolver la plantilla de `fix-directives.md` (primera coincidencia):
+Plantilla (primera coincidencia): `docs/templates/fix-directives-template.md`; si no existe, la semilla `assets/fix-directives-template.md` con el aviso `⚠️ Usando template seed del skill. Copia assets/fix-directives-template.md a docs/templates/ para personalizarlo.`; si no existe ninguna, `❌ Template fix-directives-template.md no encontrado` (el gate escribe su reporte y el estado de `story.md`, pero no `fix-directives.md`).
 
-1. `docs/templates/fix-directives-template.md` (plantilla común del proyecto).
-2. Si no existe, la semilla `assets/fix-directives-template.md` de este skill, con el aviso:
-   ```
-   ⚠️ Usando template seed del skill. Copia assets/fix-directives-template.md a docs/templates/ para personalizarlo.
-   ```
-3. Si no existe ninguna: `❌ Template fix-directives-template.md no encontrado`. El gate escribe su reporte y el estado de `story.md`, pero no `fix-directives.md`.
+Placeholders: `{{STORY_ID}}`, `{{STORY_TITLE}}`, `{{DATE}}` (fecha actual), `{{MAX_SEVERITY}}` = `$MAX_SEVERITY`, `{{ROUND}}` = `$ROUND`, `{{BASED_ON}}` = `verify-report.md`, `{{TOTAL_BLOCKING}}` = `$TOTAL_BLOCKING`, `{{INSTRUCTIONS_TABLE}}` y `{{WHITELIST}}` de 6h.2. Las anotaciones `escritor:` (líneas `# escritor:` y demás comentarios `#` del frontmatter, y `<!-- escritor: … -->` del cuerpo) no se copian (principio 13 de `docs/constitution.md`).
 
-Completar los placeholders: `{{STORY_ID}}`, `{{STORY_TITLE}}`, `{{DATE}}` (fecha actual), `{{MAX_SEVERITY}}` = `$MAX_SEVERITY`, `{{ROUND}}` = `$ROUND`, `{{BASED_ON}}` = `verify-report.md`, `{{TOTAL_BLOCKING}}` = `$TOTAL_BLOCKING`, `{{INSTRUCTIONS_TABLE}}` = las filas de 6h.2 y `{{WHITELIST}}` = la lista blanca de 6h.2. Las anotaciones `escritor:` de la plantilla (las líneas `# escritor:` y los demás comentarios `#` del frontmatter, y los comentarios `<!-- escritor: … -->` del cuerpo) no se copian a `fix-directives.md`: se omiten esas líneas (principio 13 de `docs/constitution.md`).
+Si `$PLAN_REPAIR_TASKS` no está vacía, el primer paso del ciclo de corrección del documento generado (no de la plantilla) pasa a ser: `1. Reparación del plan requerida: el autor del plan corrige la cláusula Verificación: de <IDs> a mano o con /story-analyze {story_id} → /story-fix-plan {story_id}, conservando IDs, estados y el resto del plan, y revalida con /story-analyze {story_id} (con APPROVED, story.md queda en PLAN/DONE y este archivo sigue disparando el rework); solo después vuelve a /story-implement {story_id} o /story-implement-tasks {story_id}.` La lista blanca no permite al ejecutor reparar `tasks.md`.
 
-Si `$PLAN_REPAIR_TASKS` no está vacía, adaptar únicamente el primer paso del ciclo de corrección del documento generado: `1. Reparación del plan requerida: el autor del plan corrige la cláusula Verificación: de <IDs> a mano o con /story-analyze {story_id} → /story-fix-plan {story_id}, conservando IDs, estados y el resto del plan, y revalida con /story-analyze {story_id} (con APPROVED, story.md queda en PLAN/DONE y este archivo sigue disparando el rework); solo después vuelve a /story-implement {story_id} o /story-implement-tasks {story_id}.` Mantener la estructura de la plantilla y sus demás pasos, sin editar el archivo de plantilla. La lista blanca localiza el defecto; no cambia el contrato que prohíbe al ejecutor reparar `tasks.md`.
-
-Guardar en `$STORY_DIR/fix-directives.md`, sobrescribiendo si ya existe (la versión previa se reemplaza completa; solo `round` conserva continuidad).
-
-Mostrar:
-```
-📋 Fix directives: <ruta>/fix-directives.md (ronda <N>)
-```
-
----
+Guardar en `$STORY_DIR/fix-directives.md`, sobrescribiendo la versión previa (solo `round` conserva continuidad). `📋 Fix directives:` lo emite 7b.
 
 ### Paso 8 — Transición de estado y resumen
 
 #### 7a. Actualizar frontmatter de story.md
 
-**Si `$VERDICT = APPROVED`**:
-```
-status: VERIFY
-substatus: DONE
-updated: {fecha}
-```
+Escribir en `story.md` el estado de `## Reglas` según el veredicto y `updated: {fecha}`. `$TASKS_EXISTS` = existe `$STORY_DIR/tasks.md`. No escribe en `tasks.md` ni invoca al ejecutor ni al autor del plan; el ejecutor parte de `fix-directives.md`, la única señal de rework, y nunca lee `verify-report.md`.
 
-**Si `$VERDICT = NEEDS-CHANGES`**:
-```
-status: IMPLEMENT
-substatus: TODO
-updated: {fecha}
-```
+Línea de veredicto:
 
-Calcular `$TASKS_EXISTS = true` si existe `$STORY_DIR/tasks.md`, `false` si no. Este skill no escribe en `tasks.md` ni invoca al ejecutor.
-
-Mostrar en pantalla:
-```
-⚠️ Veredicto: NEEDS-CHANGES — {verdict_reason} Revisa verify-report.md para detalles.
-📋 Fix directives: {$STORY_DIR}/fix-directives.md (ronda {N})      (si 6h lo escribió)
-→ Ejecuta /story-implement {story_id}
-   Alternativa (tasks.md presente): /story-implement-tasks {story_id}      (solo si $TASKS_EXISTS = true)
-```
-
-Si `$PLAN_REPAIR_TASKS` no está vacía, sustituir las dos líneas que recomiendan ejecutar implementación por `→ Reparación del plan requerida: autor del plan — <IDs>; corrige la cláusula Verificación: a mano o con /story-analyze {story_id} → /story-fix-plan {story_id} y revalida con /story-analyze {story_id} (APPROVED deja story.md en PLAN/DONE) antes de volver al ejecutor`. Esta condición también rige en 7b: no mostrar la recomendación inmediata de implementación ni su alternativa. VERIFY escribe `NEEDS-CHANGES`, `IMPLEMENT/TODO` y las directivas de 6h, sin invocar al escritor del plan ni al ejecutor; la revalidación de `/story-analyze` cambia después el estado a `PLAN/DONE` y las directivas siguen vigentes hasta repetir los gates.
-
-Sin reparación del plan pendiente, la línea de alternativa se omite por completo cuando `$TASKS_EXISTS = false`. El ejecutor parte de `fix-directives.md` (6h), la única señal de rework: nunca lee `verify-report.md`.
-
-**Si `$VERDICT = BLOCKED`**:
-```
-status: VERIFY
-substatus: BLOCKED
-updated: {fecha}
-```
-
-Mostrar en pantalla:
-```
-⛔ Veredicto: BLOCKED — {verdict_reason} Resuelve el bloqueo y vuelve a ejecutar /story-verify.
-```
+- `NEEDS-CHANGES`: `⚠️ Veredicto: NEEDS-CHANGES — {verdict_reason} Revisa verify-report.md para detalles.`
+- `BLOCKED`: `⛔ Veredicto: BLOCKED — {verdict_reason} Resuelve el bloqueo y vuelve a ejecutar /story-verify.`
 
 #### 7b. Mostrar resumen final
-
-Solo con `$STORY_KIND = docs`, añadir tras `Tests:` la línea ` Comandos de verificación: <ok>/<total> ✓ (kind: docs)`.
 
 ```
 ─────────────────────────────────────────────────────────────
@@ -707,29 +409,28 @@ Solo con `$STORY_KIND = docs`, añadir tras `Tests:` la línea ` Comandos de ver
  DoD VERIFY: {dod_ok}/{dod_total} criterios ✓
  Veredicto: {verdict}
 ─────────────────────────────────────────────────────────────
-
-📄 Reporte: {$STORY_DIR}/verify-report.md (verdict: {verdict})
-📋 Estado story.md: VERIFY/DONE ✓                         (si APPROVED)
-→ Siguiente paso: /story-delivery {story_id}  (si APPROVED)
-📋 Estado story.md: IMPLEMENT/TODO (NEEDS-CHANGES) ⚠️     (si NEEDS-CHANGES)
-📋 Fix directives: {$STORY_DIR}/fix-directives.md (ronda {N})   (si NEEDS-CHANGES y 6h lo escribió)
-→ Reparación del plan requerida: autor del plan — <IDs>; corrige la cláusula Verificación: a mano o con /story-analyze {story_id} → /story-fix-plan {story_id} y revalida con /story-analyze {story_id} (APPROVED deja story.md en PLAN/DONE) antes de volver al ejecutor (si NEEDS-CHANGES y $PLAN_REPAIR_TASKS no está vacía)
-→ Ejecuta /story-implement {story_id}                     (si NEEDS-CHANGES y $PLAN_REPAIR_TASKS está vacía)
-   Alternativa (tasks.md presente): /story-implement-tasks {story_id}   (si NEEDS-CHANGES y $TASKS_EXISTS = true y $PLAN_REPAIR_TASKS está vacía)
-📋 Estado story.md: VERIFY/BLOCKED ⛔                      (si BLOCKED)
-
-✅ Verificación completa                   (si APPROVED)
-⚠️ Verificación con cambios requeridos    (si NEEDS-CHANGES)
-⛔ Verificación bloqueada                  (si BLOCKED)
 ```
+
+Solo con `$STORY_KIND = docs`, tras `Tests:` va ` Comandos de verificación: <ok>/<total> ✓ (kind: docs)`. Después, cada línea una vez, en orden, si se cumple su condición (NC = `NEEDS-CHANGES`; PR = `$PLAN_REPAIR_TASKS` no vacía):
+
+| Condición | Línea |
+|---|---|
+| Siempre | `📄 Reporte: {$STORY_DIR}/verify-report.md (verdict: {verdict})` |
+| `APPROVED` | `📋 Estado story.md: VERIFY/DONE ✓` · `→ Siguiente paso: /story-delivery {story_id}` |
+| NC | `📋 Estado story.md: IMPLEMENT/TODO (NEEDS-CHANGES) ⚠️` |
+| NC y 6h escribió el archivo | `📋 Fix directives: <ruta>/fix-directives.md (ronda <N>)` |
+| NC y PR | `→ Reparación del plan requerida: autor del plan — <IDs>; corrige la cláusula Verificación: a mano o con /story-analyze {story_id} → /story-fix-plan {story_id} y revalida con /story-analyze {story_id} (APPROVED deja story.md en PLAN/DONE) antes de volver al ejecutor` |
+| NC sin PR | `→ Ejecuta /story-implement {story_id}` |
+| NC sin PR y `$TASKS_EXISTS = true` | `   Alternativa (tasks.md presente): /story-implement-tasks {story_id}` |
+| `BLOCKED` | `📋 Estado story.md: VERIFY/BLOCKED ⛔` |
+| Tras una línea en blanco, según el veredicto | `✅ Verificación completa` / `⚠️ Verificación con cambios requeridos` / `⛔ Verificación bloqueada` |
 
 ## Salida
 
-Con `kind: docs`, `verify-report.md` incluye «Comandos de verificación» con los comandos de `tasks.md`, esperados y resultados actuales, además de las suites requeridas y el DoD. Fuera de docs, su sección indica que no aplica. Un resultado fallido produce HIGH y `NEEDS-CHANGES → IMPLEMENT/TODO`; un bloqueo sin defectos produce `BLOCKED`.
-
-- `changes/<STORY-NNN>-<slug>/verify-report.md` — reporte de verificación con `verdict`, sección `## Veredicto`, summary, findings por severidad, criterios DoD evaluados e historial de ejecuciones.
-- `changes/<STORY-NNN>-<slug>/fix-directives.md` — solo si el veredicto es `NEEDS-CHANGES` (Paso 6h): plantilla común con `based-on: verify-report.md`, `round` continuo entre los dos gates que lo escriben, `story-code-review` y `story-verify` (ADR-0025) y una fila `verify-defect` por defecto `CRITICAL`/`HIGH` abierto y por criterio DoD VERIFY `❌`. Es la señal de rework que consumen `story-implement` y `story-implement-tasks`; solo `story-code-review` lo elimina, al aprobar.
-- `story.md` frontmatter actualizado:
-  - `status: VERIFY / substatus: DONE` — si el veredicto es `APPROVED`
-  - `status: IMPLEMENT / substatus: TODO` — si el veredicto es `NEEDS-CHANGES`
-  - `status: VERIFY / substatus: BLOCKED` — si el veredicto es `BLOCKED`
+| Artefacto | Condición |
+|---|---|
+| `verify-report.md` | Tras el Paso 2 (6b-6g) |
+| `fix-directives.md` | Solo con `NEEDS-CHANGES` (6h); lo consumen `story-implement` y `story-implement-tasks` |
+| `story.md` → `VERIFY/DONE` | `APPROVED` |
+| `story.md` → `IMPLEMENT/TODO` | `NEEDS-CHANGES` |
+| `story.md` → `VERIFY/BLOCKED` | `BLOCKED` |

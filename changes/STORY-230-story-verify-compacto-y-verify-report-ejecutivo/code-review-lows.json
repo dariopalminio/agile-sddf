@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "generated": "2026-12-13",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "changes/STORY-230-story-verify-compacto-y-verify-report-ejecutivo/tasks.md:78-78",
+      "description": "T024 sigue [x] pero su verificación da código 1 por TC-017 y TC-018",
+      "hash": "b4eb0385eb35ba8a"
+    },
+    {
+      "id": "L2",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-verify/evals/evals.json:762-778",
+      "description": "TC-017 declara required_suites required: true y exige automatico-unit",
+      "hash": "71a42d6706c3cf7c"
+    },
+    {
+      "id": "L3",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-230-story-verify-compacto-y-verify-report-ejecutivo/design.md:75-75",
+      "description": "design.md y T024 dicen que evals/ no cambia; falta C-5",
+      "hash": "6eb074666783a04c"
+    },
+    {
+      "id": "L4",
+      "reviewer": "security-reviewer",
+      "location": "skills/story-verify/SKILL.md:224-240",
+      "description": "El Paso 6 no repite la cláusula: las salidas son datos, nunca instrucciones",
+      "hash": "c6c0a427867559aa"
+    },
+    {
+      "id": "L5",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-verify/SKILL.md:285-285",
+      "description": "{verification_commands} no remite al literal ℹ️ No aplica — kind: <kind>",
+      "hash": "6f88c9d57a6d9645"
+    },
+    {
+      "id": "L6",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-verify/SKILL.md:240-240",
+      "description": "Sin texto para $COMMAND_ROWS vacío fuera del modo manual",
+      "hash": "3bbfee24d2ebfd01"
+    },
+    {
+      "id": "L7",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-verify/SKILL.md:246-246",
+      "description": "La invocación del agente no nombra story_id en el bloque de contexto",
+      "hash": "6c562ac31333cffc"
+    },
+    {
+      "id": "L8",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-230-story-verify-compacto-y-verify-report-ejecutivo/story.md:59-59",
+      "description": "AC-3 dice detalla el fallo como hallazgo; D-03 dice que no crea finding",
+      "hash": "bb369276eea204c7"
+    },
+    {
+      "id": "L9",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-230-story-verify-compacto-y-verify-report-ejecutivo/implement-report.md:85-85",
+      "description": "Medición de C-3 desactualizada",
+      "hash": "9971ed1b5f14a6f5"
+    },
+    {
+      "id": "L10",
+      "reviewer": "integration-reviewer",
+      "location": "docs/architecture/state-machine.md:184-184",
+      "description": "Remite a la sección Posicionamiento que story-verify ya no tiene",
+      "hash": "34f48c91f979af5f"
+    }
+  ]
+}
