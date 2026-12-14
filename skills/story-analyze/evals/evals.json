@@ -416,41 +416,76 @@
       "id": "TC-017",
       "name": "reporte-ejecutivo-solo-lo-que-falla",
       "type": "happy-path",
-      "description": "[STORY-225 AC-2, Regla-2, Regla-3] Con artefactos completos y un WARNING de tipo C sembrado, analyze.md sigue la forma ejecutiva de la plantilla: los 12 encabezados ## en su orden, el hallazgo como ### INC-001 [WARNING], lo superado en una línea de conteo ✓ n/N y, fuera del Resumen Ejecutivo, ninguna fila ✓; remite a los AC por ID sin copiar sus descripciones ni los comentarios de la plantilla.",
+      "description": "[STORY-225 AC-2, Regla-2, Regla-3 · sandbox] Ejecuta el skill de verdad sobre el fixture (artefactos completos + ExportAuditLogger sin tarea, WARNING tipo C): escribe changes/STORY-099-exportar-datos-csv/analyze.md y deja story.md en PLAN/DONE. La forma ejecutiva se califica sobre el archivo en disco (expected.files): los 12 encabezados ## en su orden, el hallazgo como ### INC-001 [WARNING] de tipo C, lo superado en una línea de conteo ✓ n/N y, fuera del Resumen Ejecutivo, ninguna fila ✓; remite a los AC por ID sin copiar sus descripciones ni los comentarios de la plantilla. Los needles de descripción de AC (Descarga exitosa, No tienes datos para exportar, spinner bloqueado) viven en files.not_contains de analyze.md, no en el not_contains del console: el eco de story.md los contiene legítimamente (bugfix-tc017).",
+      "sandbox": {
+        "fixture": "skills/story-analyze/evals/fixtures/tc-017",
+        "target": "."
+      },
       "input": {
-        "input_path": "examples/input",
+        "input_path": "changes/STORY-099-exportar-datos-csv",
         "story_id": "STORY-099",
-        "flags": [],
-        "context": "La historia está en changes/STORY-099-<slug>/ con kind: feat, status: PLAN / substatus: IN-PROGRESS y parent: EPIC-10-data-management. Sus tres escenarios Gherkin son AC-1, AC-2 y AC-3. design.md cubre los tres AC y, además de sus componentes e interfaces actuales, su sección Componentes Afectados añade un componente ExportAuditLogger (crear, src/services/export-audit.logger.ts, AC-1) que ninguna tarea implementa. tasks.md tiene sus 20 tareas, todas justificadas por el diseño, y ninguna menciona ExportAuditLogger. testcases.md existe y cubre AC-1, AC-2 y AC-3. DoD PLAN satisfecho o no evaluable sin errores. Existe changes/EPIC-10-data-management/epic.md, lista STORY-099 en su índice de historias, su objetivo está alineado con la historia y no tiene sección de fuera de alcance. No existe analyze.md. Al aprobar, story.md cambia solo en su frontmatter. Genera el reporte y muestra el estado final."
+        "flags": []
       },
       "expected": {
         "contains": [
-          "verdict: APPROVED",
-          "## Veredicto",
-          "## Resumen Ejecutivo",
-          "## Inconsistencias Detectadas",
-          "### INC-001 [WARNING]",
-          "## Recomendaciones",
-          "## Cumplimiento DoD — Fase PLAN",
-          "## Cobertura de Criterios de Aceptación",
-          "✓ 3/3: AC-1 →",
-          "## Alineación Tareas ↔ Diseño",
-          "✓ 20/20 tareas con diseño",
-          "## Cobertura Diseño → Tareas",
-          "## Comando de Verificación por Tarea",
-          "## Cobertura de ACs en Testcases",
-          "## Alineación con la Épica",
-          "## Vía de Implementación Disponible"
+          "✓ Análisis guardado",
+          "(verdict: APPROVED)",
+          "📊 Resumen de coherencia",
+          "✅ Sin inconsistencias bloqueantes",
+          "Estado story.md: PLAN/DONE ✓"
         ],
         "not_contains": [
-          "<!--",
-          "| AC-1 |",
-          "| T001 |",
-          "Descarga exitosa",
-          "No tienes datos para exportar",
-          "spinner bloqueado",
-          "verdict: NEEDS-CHANGES"
-        ]
+          "Análisis rechazado",
+          "verdict: NEEDS-CHANGES",
+          "⛔ Se encontraron"
+        ],
+        "files": {
+          "written": [
+            "changes/STORY-099-exportar-datos-csv/analyze.md",
+            "changes/STORY-099-exportar-datos-csv/story.md"
+          ],
+          "contains": {
+            "changes/STORY-099-exportar-datos-csv/analyze.md": [
+              "type: analyze",
+              "verdict: APPROVED",
+              "## Veredicto",
+              "## Resumen Ejecutivo",
+              "## Inconsistencias Detectadas",
+              "### INC-001 [WARNING]",
+              "**Tipo:** C",
+              "ExportAuditLogger",
+              "## Recomendaciones",
+              "## Cumplimiento DoD — Fase PLAN",
+              "## Cobertura de Criterios de Aceptación",
+              "✓ 3/3: AC-1 →",
+              "## Alineación Tareas ↔ Diseño",
+              "✓ 20/20 tareas con diseño",
+              "## Cobertura Diseño → Tareas",
+              "## Comando de Verificación por Tarea",
+              "## Cobertura de ACs en Testcases",
+              "## Alineación con la Épica",
+              "## Vía de Implementación Disponible"
+            ],
+            "changes/STORY-099-exportar-datos-csv/story.md": [
+              "status: PLAN",
+              "substatus: DONE"
+            ]
+          },
+          "not_contains": {
+            "changes/STORY-099-exportar-datos-csv/analyze.md": [
+              "<!--",
+              "| AC-1 |",
+              "| T001 |",
+              "Descarga exitosa",
+              "No tienes datos para exportar",
+              "spinner bloqueado",
+              "verdict: NEEDS-CHANGES"
+            ],
+            "changes/STORY-099-exportar-datos-csv/story.md": [
+              "substatus: IN-PROGRESS"
+            ]
+          }
+        }
       },
       "threshold": 0.92
     }
