@@ -5,11 +5,11 @@ id: STORY-226
 kind: chore
 slug: STORY-226-story-implement-tasks-compacto-e-implement-report-ejecutivo
 title: "story-implement-tasks compacto e implement-report ejecutivo"
-status: CODE-REVIEW
+status: VERIFY
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
-updated: 2026-12-13
+updated: 2026-12-14
 related:
   - EPIC-034-compactar-skills-criticos-y-reportes
   - STORY-223-guia-de-redaccion-lean-de-skills-y-reportes

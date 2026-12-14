@@ -7,7 +7,7 @@ title: "Tasks: Guía de redacción lean de skills y reportes"
 story: STORY-223
 design: STORY-223
 status: PLAN
-substatus: IN-PROGRESS
+substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
 updated: 2026-12-12
