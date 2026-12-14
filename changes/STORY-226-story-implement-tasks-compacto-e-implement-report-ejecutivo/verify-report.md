@@ -75,7 +75,7 @@ No aplica — kind: chore
 
 ## Historial de Ejecuciones Anteriores
 
-### Eval Report: story-implement-tasks --only TC-007,TC-008
+### Eval Report: story-implement-tasks --only TC-007,TC-008 ✅ PASS
 
 npm run test:eval -- story-implement-tasks --only TC-007 --eval-runner opencode --timeout 3600 --report
 npm run test:eval -- story-implement-tasks --only TC-008 --eval-runner opencode --timeout 3600 --report
