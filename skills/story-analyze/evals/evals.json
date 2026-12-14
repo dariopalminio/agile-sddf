@@ -19,20 +19,20 @@
           "story: STORY-099",
           "Reporte de Coherencia",
           "Resumen Ejecutivo",
-          "Cobertura de Criterios de Aceptacion",
-          "Alineacion Tareas",
-          "Cobertura Diseno",
+          "## Cobertura de Criterios de Aceptación",
+          "## Alineación Tareas ↔ Diseño",
+          "## Cobertura Diseño → Tareas",
           "Inconsistencias Detectadas",
           "Recomendaciones",
-          "Via de Implementacion Disponible",
+          "## Vía de Implementación Disponible",
           "Cumplimiento DoD",
           "PLAN/DONE",
           "## Veredicto",
           "(verdict: APPROVED)"
         ],
         "not_contains": [
-          "Analisis rechazado",
-          "Entorno invalido",
+          "Análisis rechazado",
+          "Entorno inválido",
           "Estado general",
           "NEEDS-CHANGES"
         ]
@@ -77,7 +77,7 @@
       },
       "expected": {
         "contains": [
-          "Analisis rechazado",
+          "Análisis rechazado",
           "testcases.md",
           "tasks.md",
           "story-testcases",
@@ -111,7 +111,7 @@
           "Tipo: A",
           "ERROR",
           "AC-3",
-          "Cobertura de Criterios de Aceptacion",
+          "## Cobertura de Criterios de Aceptación",
           "Recomendaciones",
           "PLAN",
           "(verdict: NEEDS-CHANGES)",
@@ -145,11 +145,11 @@
           "Cobertura de ACs en Testcases",
           "tasks.md no presente",
           "story-implement",
-          "Via de Implementacion Disponible",
+          "## Vía de Implementación Disponible",
           "(verdict: APPROVED)"
         ],
         "not_contains": [
-          "Analisis rechazado",
+          "Análisis rechazado",
           "story-implement-tasks"
         ]
       },
