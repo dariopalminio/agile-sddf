@@ -108,7 +108,7 @@
           "type: analyze",
           "Resumen Ejecutivo",
           "Inconsistencias Detectadas",
-          "Tipo: A",
+          "**Tipo:** A",
           "ERROR",
           "AC-3",
           "## Cobertura de Criterios de Aceptación",

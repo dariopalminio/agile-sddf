@@ -99,13 +99,14 @@ npm run test:eval -- story-analyze --only TC-017 --eval-runner opencode --timeou
 
 Gates deterministas posteriores: `npm test` → 625/625 exit 0 · `npm run verify:repository` → «Verificación determinista del repositorio aprobada».
 
-*Fecha:** 2026-12-14 | **Total:** 1 | ✅ Passed: 2 | Failed: 0 | **Pass rate:** 100%
+*Fecha:** 2026-12-14 | **Total:** 3 | ✅ Passed: 3 | Failed: 0 | **Pass rate:** 100%
 **Ejecutor:** opencode
 
 | ID | Nombre | Tipo | Threshold | Estado | Notas |
 |---|---|---|---|---|---|
 | TC-001 | happy-path-artefactos-completos-coherentes | happy-path | 0.9 | ✅ PASS | — |
 | TC-002 | fail-fast-sin-design-md | fail-fast | 1 | ✅ PASS | — |
+| TC-004 | happy-path-ac-sin-cobertura-en-design | happy-path | 0.92 | ✅ PASS | — |
 
-✅ Todos los 2 casos pasaron. El skill está listo.
+✅ Todos los 3 casos pasaron. El skill está listo.
 
