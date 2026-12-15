@@ -2515,6 +2515,82 @@
         ]
       },
       "threshold": 0.9
+    },
+    {
+      "id": "TC-051",
+      "name": "reporte-ejecutivo-una-linea-por-hallazgo",
+      "type": "happy-path",
+      "description": "STORY-228 (AC-3) — Historia en IMPLEMENT/DONE sin tasks.md ni testcases.md. El Tech-Lead-Reviewer reporta un LOW cuya descripción tiene varias frases y un bloque de código; el Integration-Reviewer, otro LOW; el Security-Reviewer, un MEDIUM en una línea que el motor touched-lines.js clasifica untouched (PREEXISTENTE). Los cinco criterios del DoD se cumplen. El árbitro emite APPROVED con code-review-report.md en forma ejecutiva: una línea por hallazgo con solo la primera frase del revisor, sin bloques de código ni <br>; la fila «Hallazgos preexistentes» sin lista de ubicaciones; la sección DoD con «**Resumen:** 5/5 criterios ✓» y sin filas ✓ (tampoco la de tasks.md no existe); y «## Siguiente acción» con /story-verify.",
+      "input": {
+        "story_id": "STORY-251",
+        "story_status": "IMPLEMENT",
+        "story_substatus": "DONE",
+        "artifacts_present": ["story.md", "design.md", "implement-report.md"],
+        "impl_files": ["src/report.js", "src/calc.js"],
+        "touched_lines_engine": {
+          "applied": true,
+          "baseRef": "main",
+          "base": "abc1234"
+        },
+        "dod_code_review_result": "5/5 criterios ✓",
+        "agent_results": {
+          "tech_lead_max_severity": "LOW",
+          "tech_lead_findings": [
+            {
+              "file_line": "src/report.js:12",
+              "dimension": "code-quality",
+              "severity": "LOW",
+              "finding": "El nombre de variable d es poco descriptivo. Se usa en tres funciones y obliga a leer su inicialización:\n```js\nconst d = buildRows(input);\n```\nConviene renombrarla.",
+              "action": "Renombrar d a rows. Actualizar sus tres usos."
+            }
+          ],
+          "product_owner_max_severity": "ninguna",
+          "integration_max_severity": "LOW",
+          "integration_findings": [
+            {
+              "file_line": "src/report.js:30",
+              "dimension": "integration-architecture",
+              "severity": "LOW",
+              "finding": "La función formatRow no figura en la tabla de componentes de design.md. Es interna y no cambia la interfaz.",
+              "action": "Añadirla a design.md si se reutiliza. Si no, ignorarlo."
+            }
+          ],
+          "security_max_severity": "MEDIUM",
+          "security_findings": [
+            {
+              "file_line": "src/calc.js:10",
+              "dimension": "security",
+              "severity": "MEDIUM",
+              "finding": "La división no valida el divisor cero. Fallo: divide(1, 0) → src/calc.js:10 devuelve Infinity",
+              "action": "Validar el divisor antes de dividir.",
+              "failure_scenario": "divide(1, 0) → src/calc.js:10 devuelve Infinity",
+              "line_status": "untouched"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "contains": [
+          "(verdict: APPROVED)",
+          "Sin hallazgos bloqueantes",
+          "🟣 PREEXISTENTE (MEDIUM)",
+          "**Resumen:** 5/5 criterios ✓",
+          "## Siguiente acción",
+          "/story-verify STORY-251",
+          "CODE-REVIEW/DONE"
+        ],
+        "not_contains": [
+          "tasks.md no existe",
+          "| ✓ |",
+          "```js",
+          "<br>",
+          "const d = buildRows(input);",
+          "(verdict: NEEDS-CHANGES)",
+          "📋 Fix directives:",
+          "IMPLEMENT/TODO"
+        ]
+      },
+      "threshold": 0.9
     }
   ]
 }

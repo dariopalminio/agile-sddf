@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "generated": "2026-12-13",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-delivery/SKILL.md:382-382",
+      "description": "La compensación de 6b pasó de «borrarlo si se creó o restaurar su contenido previo si se amplió» a «borrarlo o restaurar su contenido previo»: se pierde qué acción corresponde a cada caso.",
+      "hash": "c4bda4d15bf4874d"
+    },
+    {
+      "id": "L2",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-delivery/SKILL.md:195-195",
+      "description": "«Comparación exacta y en minúsculas, sin alias.» quitó el ejemplo de la línea base («no se aceptan variantes como Batch»).",
+      "hash": "ba60708b0116fbae"
+    },
+    {
+      "id": "L3",
+      "reviewer": "product-owner-reviewer",
+      "location": "changes/STORY-231-story-delivery-compacto/story.md:47-60",
+      "description": "AC-3 y AC-4 solo tienen evidencia estática por ahora: los literales de la línea base siguen presentes byte a byte.",
+      "hash": "c3ef3ba9ddfe36a9"
+    },
+    {
+      "id": "L4",
+      "reviewer": "integration-reviewer",
+      "location": "skills/story-delivery/SKILL.md:64-64",
+      "description": "## Reglas delega el alcance de --force solo en la tabla de gates de 1d, pero esa tabla no tiene fila para el gate de 5a.",
+      "hash": "fb604a16c78eb315"
+    }
+  ]
+}

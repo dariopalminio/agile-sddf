@@ -124,6 +124,30 @@
         ]
       },
       "threshold": 1.0
+    },
+    {
+      "id": "TC-006",
+      "name": "happy-path-design-acotado-sin-copias-de-story",
+      "type": "happy-path",
+      "description": "Genera design.md con la forma acotada de la plantilla: remite a story.md por ID sin copiar su narrativa, su Gherkin ni los comentarios de la plantilla, y conserva los encabezados nuevos y las anotaciones satisface: AC-n.",
+      "input": {
+        "input_path": ".claude/skills/story-design/examples/input/story.md",
+        "story_id": "STORY-057",
+        "flags": []
+      },
+      "expected": {
+        "contains": [
+          "## Puntos de Variación y Fallos",
+          "## Decisions",
+          "satisface: AC-"
+        ],
+        "not_contains": [
+          "```gherkin",
+          "**Como**",
+          "<!--"
+        ]
+      },
+      "threshold": 0.90
     }
   ]
 }

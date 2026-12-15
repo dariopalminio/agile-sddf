@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated": "2026-12-13",
+  "entries": [
+    {
+      "id": "L1",
+      "reviewer": "tech-lead-reviewer",
+      "location": "skills/story-analyze/evals/evals.json:424-451",
+      "description": "not_contains de TC-017 con texto de AC que no está en el context del caso",
+      "hash": "399cda358622d1af"
+    },
+    {
+      "id": "L2",
+      "reviewer": "product-owner-reviewer",
+      "location": "skills/story-analyze/evals/evals.json:415-456",
+      "description": "threshold 0.92 de TC-017 deja pasar el caso sin ### INC-001 [WARNING]; orden de ## y presupuesto fuera del eval",
+      "hash": "f3d078d5cb876137"
+    },
+    {
+      "id": "L3",
+      "reviewer": "integration-reviewer",
+      "location": "changes/STORY-225-story-analyze-compacto-y-analyze-md-ejecutivo/design.md:71-78",
+      "description": "Componentes Afectados sin fila para evals.json (TC-017)",
+      "hash": "42d155ee618ecfbe"
+    }
+  ]
+}

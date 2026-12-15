@@ -19,20 +19,20 @@
           "story: STORY-099",
           "Reporte de Coherencia",
           "Resumen Ejecutivo",
-          "Cobertura de Criterios de Aceptacion",
-          "Alineacion Tareas",
-          "Cobertura Diseno",
+          "## Cobertura de Criterios de Aceptación",
+          "## Alineación Tareas ↔ Diseño",
+          "## Cobertura Diseño → Tareas",
           "Inconsistencias Detectadas",
           "Recomendaciones",
-          "Via de Implementacion Disponible",
+          "## Vía de Implementación Disponible",
           "Cumplimiento DoD",
           "PLAN/DONE",
           "## Veredicto",
           "(verdict: APPROVED)"
         ],
         "not_contains": [
-          "Analisis rechazado",
-          "Entorno invalido",
+          "Análisis rechazado",
+          "Entorno inválido",
           "Estado general",
           "NEEDS-CHANGES"
         ]
@@ -77,7 +77,7 @@
       },
       "expected": {
         "contains": [
-          "Analisis rechazado",
+          "Análisis rechazado",
           "testcases.md",
           "tasks.md",
           "story-testcases",
@@ -108,10 +108,10 @@
           "type: analyze",
           "Resumen Ejecutivo",
           "Inconsistencias Detectadas",
-          "Tipo: A",
+          "**Tipo:** A",
           "ERROR",
           "AC-3",
-          "Cobertura de Criterios de Aceptacion",
+          "## Cobertura de Criterios de Aceptación",
           "Recomendaciones",
           "PLAN",
           "(verdict: NEEDS-CHANGES)",
@@ -145,11 +145,11 @@
           "Cobertura de ACs en Testcases",
           "tasks.md no presente",
           "story-implement",
-          "Via de Implementacion Disponible",
+          "## Vía de Implementación Disponible",
           "(verdict: APPROVED)"
         ],
         "not_contains": [
-          "Analisis rechazado",
+          "Análisis rechazado",
           "story-implement-tasks"
         ]
       },
@@ -409,6 +409,83 @@
         "not_contains": [
           "verdict: NEEDS-CHANGES"
         ]
+      },
+      "threshold": 0.92
+    },
+    {
+      "id": "TC-017",
+      "name": "reporte-ejecutivo-solo-lo-que-falla",
+      "type": "happy-path",
+      "description": "[STORY-225 AC-2, Regla-2, Regla-3 · sandbox] Ejecuta el skill de verdad sobre el fixture (artefactos completos + ExportAuditLogger sin tarea, WARNING tipo C): escribe changes/STORY-099-exportar-datos-csv/analyze.md y deja story.md en PLAN/DONE. La forma ejecutiva se califica sobre el archivo en disco (expected.files): los 12 encabezados ## en su orden, el hallazgo como ### INC-001 [WARNING] de tipo C, lo superado en una línea de conteo ✓ n/N y, fuera del Resumen Ejecutivo, ninguna fila ✓; remite a los AC por ID sin copiar sus descripciones ni los comentarios de la plantilla. Los needles de descripción de AC (Descarga exitosa, No tienes datos para exportar, spinner bloqueado) viven en files.not_contains de analyze.md, no en el not_contains del console: el eco de story.md los contiene legítimamente (bugfix-tc017).",
+      "sandbox": {
+        "fixture": "skills/story-analyze/evals/fixtures/tc-017",
+        "target": "."
+      },
+      "input": {
+        "input_path": "changes/STORY-099-exportar-datos-csv",
+        "story_id": "STORY-099",
+        "flags": []
+      },
+      "expected": {
+        "contains": [
+          "✓ Análisis guardado",
+          "(verdict: APPROVED)",
+          "📊 Resumen de coherencia",
+          "✅ Sin inconsistencias bloqueantes",
+          "Estado story.md: PLAN/DONE ✓"
+        ],
+        "not_contains": [
+          "Análisis rechazado",
+          "verdict: NEEDS-CHANGES",
+          "⛔ Se encontraron"
+        ],
+        "files": {
+          "written": [
+            "changes/STORY-099-exportar-datos-csv/analyze.md",
+            "changes/STORY-099-exportar-datos-csv/story.md"
+          ],
+          "contains": {
+            "changes/STORY-099-exportar-datos-csv/analyze.md": [
+              "type: analyze",
+              "verdict: APPROVED",
+              "## Veredicto",
+              "## Resumen Ejecutivo",
+              "## Inconsistencias Detectadas",
+              "### INC-001 [WARNING]",
+              "**Tipo:** C",
+              "ExportAuditLogger",
+              "## Recomendaciones",
+              "## Cumplimiento DoD — Fase PLAN",
+              "## Cobertura de Criterios de Aceptación",
+              "✓ 3/3: AC-1 →",
+              "## Alineación Tareas ↔ Diseño",
+              "✓ 20/20 tareas con diseño",
+              "## Cobertura Diseño → Tareas",
+              "## Comando de Verificación por Tarea",
+              "## Cobertura de ACs en Testcases",
+              "## Alineación con la Épica",
+              "## Vía de Implementación Disponible"
+            ],
+            "changes/STORY-099-exportar-datos-csv/story.md": [
+              "status: PLAN",
+              "substatus: DONE"
+            ]
+          },
+          "not_contains": {
+            "changes/STORY-099-exportar-datos-csv/analyze.md": [
+              "<!--",
+              "| AC-1 |",
+              "| T001 |",
+              "Descarga exitosa",
+              "No tienes datos para exportar",
+              "spinner bloqueado",
+              "verdict: NEEDS-CHANGES"
+            ],
+            "changes/STORY-099-exportar-datos-csv/story.md": [
+              "substatus: IN-PROGRESS"
+            ]
+          }
+        }
       },
       "threshold": 0.92
     }

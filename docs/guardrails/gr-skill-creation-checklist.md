@@ -79,6 +79,7 @@ the output. All commands assume `SKILL=skills/<skill-name>`, set once.
 - [ ] The skill is portable — it would still work if copied unchanged into another runtime, with no client-specific directory, no absolute path, and no assumption that a particular tool or UI exists.
 - [ ] Where the skill fills a template, it reads that template at runtime and derives the section list from it, rather than hardcoding section names in the body.
 - [ ] The body explains *why* a rule matters instead of stacking capitalised ALWAYS/NEVER directives; a rigid structure with no reasoning is a signal to reframe.
+- [ ] `SKILL.md`, local agents and report templates follow [lean writing](../guides/best-practices-for-skills.md#redaccion-lean-de-skills-agentes-y-reportes): anchors read by tests, gates, evals or consumers are kept verbatim; the criteria live in that guide, not here.
 - [ ] Each `references/` file is linked at the point it is needed, with an indication of *when* to read it — not listed up front "just in case".
 - [ ] `evals.json` holds at least one happy-path case and at least one `fail-fast` or `error-handling` case, and its `contains` fragments are specific enough that a wrong output fails them.
 - [ ] The evals were written before `SKILL.md` (the RED phase), and the git history shows it.

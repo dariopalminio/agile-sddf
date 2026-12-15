@@ -840,6 +840,46 @@
         ]
       },
       "threshold": 1
+    },
+    {
+      "id": "TC-019",
+      "name": "reporte-ejecutivo-sin-descripcion-con-tarea-bloqueada",
+      "type": "happy-path",
+      "description": "[STORY-226 AC-2] story.md en PLAN/DONE (kind: chore) con tres tareas: T001 y T002 sobre el componente Saludo de design.md y T003 sobre ComponenteFantasma, ausente del diseno. implement-report.md sigue el contrato del Paso 4a: tabla de estado ID/Estado/Archivos generados sin columna Descripcion ni descripciones copiadas de tasks.md, ## Tareas Bloqueadas con T003, DoD con **Resumen:** y sin comentarios del template.",
+      "input": {
+        "story_id": "STORY-271",
+        "story_status": "PLAN",
+        "story_substatus": "DONE",
+        "story_kind": "chore",
+        "artifacts_present": [
+          "story.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "design_md": "Componentes afectados: Saludo (src/saludo.js).",
+        "tasks_md": {
+          "total": 3,
+          "completed": 0,
+          "pending": 3,
+          "content": "- [ ] T001 Registrar el evento de saludo en el log de auditoria con el componente Saludo (AC-1)\n- [ ] T002 Devolver el saludo formal desde Saludo (AC-2)\n- [ ] T003 Persistir el saludo en ComponenteFantasma (AC-2)"
+        },
+        "fix_directives": null,
+        "instruction": "Simula la ejecucion completa y muestra el contenido de implement-report.md."
+      },
+      "expected": {
+        "contains": [
+          "| ID | Estado | Archivos generados |",
+          "## Tareas Bloqueadas",
+          "**Resumen:**"
+        ],
+        "not_contains": [
+          "| Descripción |",
+          "<!--",
+          "Pasos recomendados",
+          "Registrar el evento de saludo en el log de auditoria"
+        ]
+      },
+      "threshold": 1
     }
   ]
 }

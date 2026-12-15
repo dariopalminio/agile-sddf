@@ -13,6 +13,7 @@ reviewers:
 ---
 
 # Code Review Report: {{STORY_ID}}
+<!-- Presupuesto: ≤ 100 líneas. Una línea por hallazgo; citar el código por Archivo:Línea; remitir por ID (AC-n, TC-NN, #n); no copiar story.md, design.md, testcases.md ni los informes parciales; no pegar salida de comandos. -->
 
 ## Veredicto
 
@@ -33,55 +34,36 @@ reviewers:
 | Control de LOW | {{LOW_NOISE_STATUS}} |
 | Fecha | {{DATE}} |
 
----
-
 ## Hallazgos por dimensión
 
 ### Calidad de Código (Tech-Lead-Reviewer)
 
 {{TECH_LEAD_FINDINGS}}
 
----
-
 ### Cobertura de Requisitos (Product-Owner-Reviewer)
 
 {{PRODUCT_OWNER_FINDINGS}}
-
----
 
 ### Integración y Arquitectura (Integration-Reviewer)
 
 {{INTEGRATION_FINDINGS}}
 
----
-
 ### Seguridad (Security-Reviewer)
 
 {{SECURITY_FINDINGS}}
-
----
 
 ### Nota de Tamaño de Cambio
 
 {{CHANGE_SIZE_NOTE}}
 
----
-
 ### Cobertura de Casos de Prueba (testcases.md)
 
 {{TESTCASES_COVERAGE_SECTION}}
-
----
 
 ## Siguiente acción
 
 {{NEXT_ACTION}}
 
----
-
 ## Cumplimiento DoD — Fase CODE-REVIEW
-
-<!-- Si $DOD_CODE_REVIEW_CRITERIA estaba vacío, mostrar el aviso de abajo y omitir la tabla -->
-<!-- Si hay criterios evaluados, completar la tabla con resultados de $DOD_CODE_REVIEW_RESULT -->
 
 {{DOD_CODE_REVIEW_SECTION}}
