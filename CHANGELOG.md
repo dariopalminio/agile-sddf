@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-<!-- epic-ship:EPIC-034:start -->
+## [7.1.0] — 2026-12-14
+
 ### EPIC-034 — Compactar los skills críticos del pipeline y sus reportes
 
 Reducir los tokens y la cuota que consume cada historia recortando el texto redundante y verboso de los siete skills críticos del pipeline y de los reportes que escriben, sin cambiar su comportamiento ni sus contratos.
@@ -22,7 +23,6 @@ Reducir los tokens y la cuota que consume cada historia recortando el texto redu
 - **Changed** — Revisores de story-code-review compactos (STORY-229)
 - **Changed** — story-verify compacto y verify-report ejecutivo (STORY-230)
 - **Changed** — story-delivery compacto (STORY-231)
-<!-- epic-ship:EPIC-034:end -->
 
 ## [7.0.0] — 2026-12-09
 
@@ -39,7 +39,6 @@ Reducir los tokens y la cuota que consume cada historia recortando el texto redu
 - FR-045 pasa a `deprecated`.
 - Migración manual: cada historia activa en `ACCEPTANCE/*` se edita a mano a `VERIFY/DONE`. `/skill-preflight` emite un `[WARNING]` por cada una hasta 8.0.0 y deja de avisar de `READY-FOR-*`.
 
-<!-- epic-ship:EPIC-033:start -->
 ### EPIC-033 — Retirar el estado ACCEPTANCE y el skill story-acceptance
 
 Simplificar el final del pipeline de historia para que una historia verificada pase directo a `DELIVER`.
@@ -50,7 +49,6 @@ Simplificar el final del pipeline de historia para que una historia verificada p
 - **Changed** — ADR de workflow sin ACCEPTANCE (STORY-217)
 - **Changed** — Dominio, requisitos y máquina de estados sin ACCEPTANCE (STORY-218)
 - **Changed** — Guías, README y diagramas sin ACCEPTANCE (STORY-222)
-<!-- epic-ship:EPIC-033:end -->
 
 ## [6.2.0] — 2026-12-08
 
@@ -58,7 +56,6 @@ Simplificar el final del pipeline de historia para que una historia verificada p
 
 - `story-code-review --sequential`: lanza los cuatro revisores uno tras otro (Tech-Lead → Product-Owner → Integration → Security), con una sola delegación por mensaje y sin reintentar al que falle, para runtimes con contexto limitado o LLM locales (p. ej. llama-server con 131K, donde cuatro subagentes a la vez agotan el contexto). El modo paralelo sigue siendo el predeterminado; informes, árbitro y veredicto no cambian.
 
-<!-- epic-ship:EPIC-032:start -->
 ### EPIC-032 — Agrupar las historias de la épica por feature
 
 Mejorar épicas logrando que el índice de historias de cada épica muestre qué features entrega, identificadas por su dominio y su capacidad, y qué historias implementan cada una, y que el pipeline de épicas escriba, valide y corrija ese agrupamiento; además de incluir la sección opcional «Fuera de alcance» para dejar explícito qué no aborda la épica.
@@ -72,7 +69,6 @@ Mejorar épicas logrando que el índice de historias de cada épica muestre qué
 - **Added** — Historias generadas con las exclusiones de la épica que las nombran (STORY-215)
 - **Added** — Lanzamiento secuencial de revisores con `story-code-review --sequential` (STORY-216)
 - **Changed** — Modelo dominio-capacidad-feature en la documentación del dominio (STORY-212)
-<!-- epic-ship:EPIC-032:end -->
 
 ## [6.1.0] — 2026-12-05
 
@@ -82,7 +78,6 @@ Mejorar épicas logrando que el índice de historias de cada épica muestre qué
 - Títulos de AC con guion (STORY-201): el template, los ejemplos de `story-creation`, `epic-generate-stories` y `epic-generate-all-stories` y el AC de cierre que añade `epic-refine` (SAL-01/SAL-02) usan `### AC-<n> - …` en lugar de la raya `—`.
 - Compatibilidad con los títulos anteriores (STORY-201): `story-acceptance`, `story-verify`, `story-evaluation` (componentes 1 y 2 de la rúbrica F, sin cambiar scores), `story-refine` y `epic-refine` localizan las secciones por su comienzo común (`## ✅ Criterios de aceptación`, `## 🔗 Notas` / `## 📎 Notas`) o aceptan `## 📖 Historia` y el par `# 📖 Historia:` + `## Narrativa`. `epic-analyze` (evidencia E1), `epic-refine` (regla E1 y `depends-on:`) y `epic-validate` (historias dueñas de un smoke) siguen excluyendo la sección de no-objetivos con el título nuevo: reconocen `## 🚫 Fuera de alcance` y `## Fuera de alcance`. Las historias existentes no se migran y siguen siendo válidas: no es un cambio BREAKING.
 
-<!-- epic-ship:EPIC-031:start -->
 ### EPIC-031 — Optimizar el desglose de épicas en historias
 
 Reducir el costo total de proceso de una épica (artefactos, puertas humanas y cuota de tokens) haciendo que su desglose busque el tamaño de lote óptimo y no la historia más pequeña posible, y que las historias de documentación no paguen `testcases.md` ni TDD, sin perder la cobertura del contrato de salida, la trazabilidad ni los gates.
@@ -93,7 +88,6 @@ Reducir el costo total de proceso de una épica (artefactos, puertas humanas y c
 - **Added** — Planificación de historias docs sin testcases.md (STORY-205)
 - **Added** — Implementación y verificación de historias docs sin TDD (STORY-206)
 - **Added** — Tipo docs en la plantilla, el dominio y las guías (STORY-207)
-<!-- epic-ship:EPIC-031:end -->
 
 ## [6.0.0] — 2026-11-22
 
