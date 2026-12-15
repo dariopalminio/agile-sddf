@@ -3,11 +3,11 @@ type: epic
 id: EPIC-034
 slug: EPIC-034-compactar-skills-criticos-y-reportes
 title: "Compactar los skills críticos del pipeline y sus reportes"
-status: DEVELOP
+status: VALIDATE
 substatus: DONE
 parent: null
 created: 2026-12-12
-updated: 2026-12-13
+updated: 2026-12-14
 related: []
 ---
 

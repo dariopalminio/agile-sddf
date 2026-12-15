@@ -4,12 +4,7 @@ description: >-
   Genera architecture/c4/context-diagram.puml (C4 Nivel 1 en PlantUML) desde
   las capas del producto, requisitos o una entrevista. Úsalo para comunicar el
   alcance a stakeholders.
-triggers:
-  - /project-context-diagram
-  - /context-diagram
-  - diagrama de contexto
-  - context diagram
-  - C4 context
+  Invocar para "project-context-diagram", "context-diagram", "diagrama de contexto", "context diagram" o "C4 context".
 ---
 
 # Skill: `/project-context-diagram`
