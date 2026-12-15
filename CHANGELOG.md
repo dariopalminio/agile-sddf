@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+<!-- epic-ship:EPIC-034:start -->
+### EPIC-034 — Compactar los skills críticos del pipeline y sus reportes
+
+Reducir los tokens y la cuota que consume cada historia recortando el texto redundante y verboso de los siete skills críticos del pipeline y de los reportes que escriben, sin cambiar su comportamiento ni sus contratos.
+
+- **Changed** — Guía de redacción lean de skills y reportes (STORY-223)
+- **Changed** — story-design compacto y design.md acotado (STORY-224)
+- **Changed** — story-analyze compacto y analyze.md ejecutivo (STORY-225)
+- **Changed** — story-implement-tasks compacto e implement-report ejecutivo (STORY-226)
+- **Changed** — story-implement compacto (STORY-227)
+- **Changed** — story-code-review compacto y code-review-report ejecutivo (STORY-228)
+- **Changed** — Revisores de story-code-review compactos (STORY-229)
+- **Changed** — story-verify compacto y verify-report ejecutivo (STORY-230)
+- **Changed** — story-delivery compacto (STORY-231)
+<!-- epic-ship:EPIC-034:end -->
+
 ## [7.0.0] — 2026-12-09
 
 ### BREAKING — Workflow de historia sin ACCEPTANCE (EPIC-033, requiere 7.0.0)
