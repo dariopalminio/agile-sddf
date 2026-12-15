@@ -5,7 +5,7 @@ id: STORY-227
 kind: chore
 slug: STORY-227-story-implement-compacto
 title: "story-implement compacto"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12

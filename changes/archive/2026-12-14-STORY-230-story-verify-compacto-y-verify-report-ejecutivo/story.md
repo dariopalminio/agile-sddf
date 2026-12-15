@@ -5,7 +5,7 @@ id: STORY-230
 kind: chore
 slug: STORY-230-story-verify-compacto-y-verify-report-ejecutivo
 title: "story-verify compacto y verify-report ejecutivo"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12

@@ -5,7 +5,7 @@ id: STORY-231
 kind: chore
 slug: STORY-231-story-delivery-compacto
 title: "story-delivery compacto"
-status: DELIVER
+status: COMPLETED
 substatus: DONE
 parent: EPIC-034-compactar-skills-criticos-y-reportes
 created: 2026-12-12
